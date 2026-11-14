@@ -1,0 +1,1015 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers arXiv 提交日期：31 Oct 2022（发表于 ICLR 2023） 代码：gptq GitHub repo 作者：    摘要  生成式预训练 Transformer 模型（如 GPT 或 OPT）">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/1079614631/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers arXiv 提交日期：31 Oct 2022（发表于 ICLR 2023） 代码：gptq GitHub repo 作者：    摘要  生成式预训练 Transformer 模型（如 GPT 或 OPT）">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/1079614631/image-20261114212721076.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/1079614631/image-20261114212743303.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/1079614631/image-20261114212757296.png">
+<meta property="article:published_time" content="2026-11-14T12:45:54.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:28:18.247Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LLM Quantization">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/1079614631/image-20261114212721076.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:45" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          15 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2210.17323">GPTQ: Accurate
+Post-Training Quantization for Generative Pre-trained
+Transformers</a></li>
+<li>arXiv 提交日期：31 Oct 2022（发表于 ICLR 2023）</li>
+<li>代码：<a target="_blank" rel="noopener" href="https://github.com/IST-DASLab/gptq">gptq GitHub
+repo</a></li>
+<li>作者：</li>
+</ul>
+<img src="/posts/2026/11/1079614631/image-20261114212721076.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114212721076">
+<p><br></p>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>生成式预训练 Transformer 模型（如 GPT 或
+OPT）凭借在复杂语言建模任务中的突破性表现脱颖而出，但也伴随着极高的计算与存储成本。具体而言，由于其庞大的参数规模，即便是为大型、高精度的
+GPT 模型执行推理，也可能需要多张高性能
+GPU，这限制了此类模型的实用性。尽管目前已有研究尝试通过模型压缩来缓解这一压力，但现有的压缩技术在面对
+GPT 模型的巨大规模和复杂性时，适用性与性能表现均受到限制。</p>
+<p>在本文中，我们针对这一挑战，提出了一种基于近似二阶信息的全新单次（One-shot）权重量化方法——GPTQ，该方法兼具极高的精度与极高的效率。具体来说，GPTQ
+仅需约 4 个 GPU 小时即可完成拥有 1750 亿参数的 GPT
+模型的量化，将每个权重的比特位宽降至 3 或 4
+bit，且相较于未压缩的基线模型，精度下降几乎可以忽略不计。相比此前提出的单次量化方法，我们的方法在保持精度的同时将压缩收益提高了一倍以上，使我们能够首次在单张
+GPU 内运行 1750 亿参数模型进行生成式推理。</p>
+<p>此外，我们还证明了该方法在极端量化场景下（即权重被量化至 2-bit
+甚至三进制/Ternary 水平）仍能保持可观的精度。实验表明，相较于 FP16
+精度，这些改进可转化为端到端的推理加速：在高端 GPU（如 NVIDIA
+A100）上可实现约 3.25 倍的加速，而在性价比更高的 GPU（如 NVIDIA
+A6000）上可实现约 4.5 倍的加速。</p>
+<p>代码实现已开源：<a
+target="_blank" rel="noopener" href="https://github.com/IST-DASLab/gptq">https://github.com/IST-DASLab/gptq</a>。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li>问题与背景：
+<ul>
+<li>GPT 模型在 NLP
+任务上性能很好，但是由于模型参数量巨大带来的计算和存储成本，导致模型的训练和推理成本高昂，即使是推理对于
+GPT-3 175B 规模的模型，也需要多 GPU。</li>
+<li>已有方法存在的不足：
+<ul>
+<li>部分方法需要模型重新训练（require model retraining），对 Billion
+级参数量模型成本高昂。</li>
+<li>部分方法训练代价低（post-training），但是难以扩展到 Billion
+参数级模型。</li>
+<li>最基础的量化方法（round-to-nearest quantization）无法应用到低于 8
+bits 的量化精度。</li>
+</ul></li>
+</ul></li>
+<li>本文提出的 Solution：
+<ul>
+<li>提出了一种后训练量化方法 GPTQ，可在几小时内完成几百 Billion
+参数模型的量化，同时在量化到 3～4 bits 仍能够不明显降低模型正确率。</li>
+<li>拥有量化到极端情况的能力：2 bits 甚至三元值（ternary values）。</li>
+<li>开发了定制的动态解量化 CUDA Kernel，大幅减少了显存搬运，在 A100
+上实现了 3.25 倍的端到端加速，在性价比更高的 A6000 上实现了 4.5
+倍的加速。</li>
+</ul></li>
+</ul>
+<h2 id="background">2. Background</h2>
+<h3 id="layer-wise-quantization">2.1 Layer-Wise Quantization</h3>
+<p>逐层量化形式化表示：</p>
+<p><span class="math display">\[
+\arg\min_{\hat{W}_l} \| W_l X_l - \hat{W}_l X_l \|_2^2 \quad \quad (1)
+\]</span></p>
+<p>其中：</p>
+<ul>
+<li><span class="math inline">\(W_l\)</span> 为线性层 <span
+class="math inline">\(l\)</span> 对应的权重矩阵</li>
+<li><span class="math inline">\(X_l\)</span> 表示包含 <span
+class="math inline">\(m\)</span>
+个样本数据穿过网络时产生的该层输入特征矩阵</li>
+<li><span class="math inline">\(\hat{W}_l\)</span>
+为优化目标：量化权重矩阵</li>
+</ul>
+<h3 id="optimal-brain-quantization">2.2 Optimal Brain Quantization</h3>
+<p>GPTQ 基于 Optimal Brain Quantization (OBQ)
+方法，用于求解上述逐层量化问题。</p>
+<p>OPQ Motivation：</p>
+<ul>
+<li>公式 (1) 可以重写为针对权重矩阵 <span
+class="math inline">\(W\)</span> 的每一行误差平方和。因此，OBQ
+独立处理每一行 <span
+class="math inline">\(w\)</span>，每次量化一个权重，同时始终更新所有尚未量化的权重，以补偿因量化单个权重而引入的误差。</li>
+<li>由于对应的目标函数是一个二次函数，其 Hessian 矩阵为 <span
+class="math inline">\(H_F = 2 X_F X_F^T\)</span>（其中 <span
+class="math inline">\(F\)</span>
+表示剩余全精度权重的集合），下一个被贪心选择进行量化的最优权重（记为
+<span class="math inline">\(w_q\)</span>）以及对应的所有 <span
+class="math inline">\(F\)</span> 中未量化权重的最优补偿更新量（记为
+<span class="math inline">\(\delta_F\)</span>），由以下公式给出（其中
+<span class="math inline">\(\text{quant}(w)\)</span> 表示将 <span
+class="math inline">\(w\)</span>
+四舍五入映射到量化网格上最近的网格点）：</li>
+</ul>
+<p><span class="math display">\[
+w_q = \arg\min_{w_q} \frac{(\text{quant}(w_q) -
+w_q)^2}{[H_F^{-1}]_{qq}}, \quad \delta_F = - \frac{w_q -
+\text{quant}(w_q)}{[H_F^{-1}]_{qq}} \cdot (H_F^{-1})_{:, q} \quad \quad
+(2)
+\]</span></p>
+<ul>
+<li>OBQ 使用这两个公式迭代地量化权重，直到 <span
+class="math inline">\(w\)</span> 中的所有权重都被量化完成。</li>
+<li>为了避免每次都重新对 <span class="math inline">\(H\)</span>
+求逆的高昂代价，OBQ 通过在逆矩阵上直接执行一步高斯消元（Gaussian
+Elimination），在量化 <span class="math inline">\(w_q\)</span> 后扣除
+<span class="math inline">\(H\)</span> 的第 <span
+class="math inline">\(q\)</span> 行和第 <span
+class="math inline">\(q\)</span> 列。更新后的逆矩阵可由下式给出：</li>
+</ul>
+<p><span class="math display">\[
+H_{-q}^{-1} = H^{-1} - \frac{1}{[H^{-1}]_{qq}} H^{-1}_{:, q} H^{-1}_{q,
+:} \quad \quad (3)
+\]</span></p>
+<ul>
+<li>该方法配备了向量化实现，可以并行处理权重矩阵 <span
+class="math inline">\(W\)</span> 的多行。</li>
+</ul>
+<p>OPQ 问题：</p>
+<ul>
+<li>对于一个形状为 <span class="math inline">\(d_{\text{row}} \times
+d_{\text{col}}\)</span> 的矩阵 <span
+class="math inline">\(W\)</span>，OBQ 的运行时间具有立方级输入依赖关系
+<span class="math inline">\(O(d_{\text{row}} \cdot
+d_{\text{col}}^3)\)</span>，这意味着将其直接应用到数十亿甚至数百亿参数级别的模型上是极其昂贵的。</li>
+</ul>
+<h2 id="the-gptq-algorithm">3. The GPTQ Algorithm</h2>
+<h3 id="step-1-arbitrary-order-insight">3.1 Step 1: Arbitrary Order
+Insight</h3>
+<img src="/posts/2026/11/1079614631/image-20261114212743303.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114212743303">
+<p><br></p>
+<p><strong>问题</strong></p>
+<p>传统的 OBQ（Optimal Brain
+Quantization）算法对权重矩阵的每一行进行独立处理，并采用<strong>贪心策略</strong>挑选当前重构误差最小的权重进行量化。由于每一行被量化的列顺序完全不同，导致逆
+Hessian 矩阵 <span class="math inline">\(H^{-1}\)</span>
+无法跨行复用，必须针对每一个权重元素独立进行高斯消元更新。这使得对于
+<span class="math inline">\(d_{\text{row}} \times
+d_{\text{col}}\)</span> 的权重矩阵，计算复杂度高达 <span
+class="math inline">\(O(d_{\text{row}} \cdot
+d_{\text{col}}^3)\)</span>，在千亿级大语言模型上计算耗时呈立方级爆发，完全无法扩展部署。</p>
+<p><strong>Solution</strong></p>
+<ul>
+<li><strong>任意固定顺序洞察</strong>：作者发现，在大参数量层中，<strong>按照任意固定的列顺序（如简单的逐列顺序）量化权重，其最终重构误差与复杂的贪心搜索几乎没有差异</strong>。前期固定顺序量化产生的少量较大误差，会被后续大量未量化的权重在更新中平摊补偿。</li>
+<li><strong>跨行共享逆 Hessian
+更新</strong>：让权重矩阵的<strong>所有行采用完全相同的列顺序（逐列）进行量化</strong>。由于逆
+Hessian 矩阵 <span class="math inline">\(H^{-1}\)</span>
+仅取决于该层的输入特征 <span
+class="math inline">\(X\)</span>，与具体的权重数值无关，因此 <span
+class="math inline">\(H^{-1}\)</span> 对所有行都是完全一致的。</li>
+<li><strong>复杂度剧降</strong>：<span
+class="math inline">\(H^{-1}\)</span> 的更新计算从按元素更新 <span
+class="math inline">\(d_{\text{row}} \cdot d_{\text{col}}\)</span>
+次剧减为<strong>按列更新</strong> <span
+class="math inline">\(d_{\text{col}}\)</span>
+<strong>次</strong>。算法总复杂度从 <span
+class="math inline">\(O(d_{\text{row}} \cdot d_{\text{col}}^3)\)</span>
+直接降低至 <span class="math inline">\(O(\max(d_{\text{row}} \cdot
+d_{\text{col}}^2, d_{\text{col}}^3))\)</span>，运行速度提升了 <span
+class="math inline">\(\min(d_{\text{row}}, d_{\text{col}})\)</span>
+倍（数个数量级）。</li>
+</ul>
+<h3 id="step-2-lazy-batch-updates">3.2 Step 2: Lazy Batch-Updates</h3>
+<p><strong>问题</strong></p>
+<p>虽然 Step 1 降低了理论复杂度，但如果直接在 GPU
+上按列循环更新权重，实际运行速度依然非常缓慢。这是因为逐列更新时，每次仅对巨大矩阵的元素执行极少数
+FLOPs 计算，<strong>计算访存比（Compute-to-memory-access
+ratio）极低</strong>，导致计算性能完全受限于 GPU 的显存读取带宽。</p>
+<p><strong>Solution</strong></p>
+<ul>
+<li><strong>延迟批处理机制（Lazy Batching）</strong>：观察到第 <span
+class="math inline">\(i\)</span>
+列的量化四舍五入决策仅受作用于该列的累积更新影响，对后续列的更新在当前时刻无需立刻写入全局矩阵。</li>
+<li><strong>Block
+级局部与全局更新分离</strong>：将权重矩阵按列分为若干块（Block，如块大小
+<span class="math inline">\(B=128\)</span>）。在当前 Block
+内部，逐列量化并仅更新 Block 内部右侧的未量化列；待整个 Block
+处理完毕后，积累该 Block 产生的量化误差矩阵 <span
+class="math inline">\(E\)</span>，利用多权重版本的公式通过 GPU
+原生高效的大矩阵乘法（GEMM）一次性对 Block
+右侧所有剩余权重进行全局批量更新。</li>
+<li><strong>消除吞吐瓶颈</strong>：在理论计算量不变的前提下，将散乱低效的访存转化为连续吞吐的
+GEMM 操作，为超大模型量化带来了一个数量级的实际运行加速。</li>
+</ul>
+<h3 id="step-3-cholesky-reformulation">3.3 Step 3: Cholesky
+Reformulation</h3>
+<p><strong>问题</strong></p>
+<p>在大模型规模下，随着 Block
+更新与逆矩阵更新公式的反复迭代应用，浮点数累积误差会导致逆 Hessian 矩阵
+<span class="math inline">\(H^{-1}\)</span> <strong>失去正定性（Become
+Indefinite）</strong>。矩阵一旦非正定，算法就会向错误方向激进更新剩余权重，导致整层量化精度严重崩溃（在大模型上极易发生）。</p>
+<p><strong>Solution</strong></p>
+<ul>
+<li><strong>对角线阻尼（Damping）</strong>：在 Hessian
+矩阵对角线元素上加入小常数阻尼 <span class="math inline">\(\lambda
+I\)</span>（通常取对角线均值的
+1%），确保矩阵强正定，防止数值不稳定。</li>
+<li><strong>Cholesky 预计算</strong>：观察到量化权重时仅需要 <span
+class="math inline">\(H^{-1}\)</span> 从对角线开始的行信息，而对称逆
+Hessian 矩阵的逐行扣除在数学上<strong>完全等价于 Cholesky
+分解</strong>。因此利用高性能 GPU Cholesky
+Kernel，在循环开始前预先一次性计算出逆 Hessian 的 Cholesky 分解矩阵
+<span class="math inline">\(G = \text{Cholesky}((2XX^T + \lambda
+I)^{-1})^T\)</span>。</li>
+<li><strong>彻底解决数值稳定性</strong>：消除了循环中反复做矩阵求逆带来的累积数值误差，极大地增强了算法在大模型上的鲁棒性，同时借助高度优化的
+Cholesky 算子获得了额外加速。</li>
+</ul>
+<h3 id="the-full-algorithm">3.4 The Full Algorithm</h3>
+<img src="/posts/2026/11/1079614631/image-20261114212757296.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114212757296">
+<h2 id="conclusion">4. Conclusion</h2>
+<ul>
+<li>GPTQ
+<ul>
+<li>基于 OBQ 并做以下改进：
+<ul>
+<li>Arbitrary Order Insight</li>
+<li>Lazy Batch-Updates</li>
+<li>Cholesky Reformulation</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LLM-Quantization/">#LLM Quantization</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</div>
+      <div>https://arcsin2.cloud/posts/2026/11/1079614631/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/1604884967/" title="OnlineSoftmax: Online normalizer calculation for softmax">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">OnlineSoftmax: Online normalizer calculation for softmax</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/4214254391/" title="LLM Systems 24: Efficient LLM Inference with PagedAttention and vLLM">
+                        <span class="hidden-mobile">LLM Systems 24: Efficient LLM Inference with PagedAttention and vLLM</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

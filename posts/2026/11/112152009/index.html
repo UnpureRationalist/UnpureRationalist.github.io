@@ -1,0 +1,1126 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="LoRA: Low-Rank Adaptation of Large Language Models arXiv 提交日期：17 Jun 2021 代码：LoRA 作者：    摘要  自然语言处理的一个重要范式是在通用领域数据上进行大规模预训练，随后针对特定任务或领域进行适配。随着预训练模型规模的不断增大，重新训练所有模型参数的全参数微调（Full Fine-Tuning）">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LoRA: Low-Rank Adaptation of Large Language Models">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/112152009/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="LoRA: Low-Rank Adaptation of Large Language Models arXiv 提交日期：17 Jun 2021 代码：LoRA 作者：    摘要  自然语言处理的一个重要范式是在通用领域数据上进行大规模预训练，随后针对特定任务或领域进行适配。随着预训练模型规模的不断增大，重新训练所有模型参数的全参数微调（Full Fine-Tuning）">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/112152009/image-20261114214511267.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/112152009/image-20261114214523550.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/112152009/image-20261114214544870.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/112152009/image-20261114214553921.png">
+<meta property="article:published_time" content="2026-11-14T12:48:28.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:46:17.544Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LoRA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/112152009/image-20261114214511267.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>LoRA: Low-Rank Adaptation of Large Language Models - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LoRA: Low-Rank Adaptation of Large Language Models"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:48" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          5.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          19 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">LoRA: Low-Rank Adaptation of Large Language Models</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation
+of Large Language Models</a></li>
+<li>arXiv 提交日期：17 Jun 2021</li>
+<li>代码：<a target="_blank" rel="noopener" href="https://github.com/microsoft/LoRA">LoRA</a></li>
+<li>作者： <img src="/posts/2026/11/112152009/image-20261114214511267.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214511267"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>自然语言处理的一个重要范式是在通用领域数据上进行大规模预训练，随后针对特定任务或领域进行适配。随着预训练模型规模的不断增大，重新训练所有模型参数的全参数微调（Full
+Fine-Tuning）变得越来越不可行。以 1750 亿参数的 GPT-3
+为例，为每个下游任务独立部署一套拥有 1750
+亿参数的微调模型实例，其成本高昂到难以承受。</p>
+<p>为此，我们提出了<strong>低秩适应（Low-Rank Adaptation，简称
+LoRA）</strong>。该方法通过冻结预训练模型的权重，并在 Transformer
+架构的每一层注入可训练的秩分解矩阵，大幅减少了下游任务的可训练参数量。与使用
+Adam 优化器全微调的 GPT-3 175B 相比，LoRA 可将可训练参数量减少 10,000
+倍，并将 GPU 显存需求降低 3 倍。</p>
+<p>尽管可训练参数更少且训练吞吐量更高，LoRA 在 RoBERTa、DeBERTa、GPT-2
+和 GPT-3 上的模型表现仍与全微调持平甚至更优。此外，与传统 Adapter
+不同，LoRA
+不会引入任何额外的推理延迟。我们还对语言模型适配中的“秩亏缺”（Rank-Deficiency）现象进行了实证研究，揭示了
+LoRA 有效性的内在原因。</p>
+<p>我们发布了一个便于将 LoRA 集成到 PyTorch 模型中的工具包，并在 <a
+target="_blank" rel="noopener" href="https://www.google.com/url?sa=E&amp;q=https%3A%2F%2Fgithub.com%2Fmicrosoft%2FLoRA">https://github.com/microsoft/LoRA</a>
+开源了针对 RoBERTa、DeBERTa 和 GPT-2
+的具体实现与模型检查点（Checkpoints）。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li>NLP 任务范式：大规模预训练 + 下游特定任务微调。</li>
+<li>存在的问题：
+<ul>
+<li>微调需要重新训练全部参数，成本高昂。</li>
+<li>每个下游任务对应一个大模型 checkpoint，给推理部署也带来困难。</li>
+</ul></li>
+<li>已有方法及优缺点：
+<ul>
+<li>已有方法：仅微调部分参数或者增加新的可学习参数。</li>
+<li>优点：仅需要保存/加载修改的部分参数，降低 checkpoint
+存储和模型部署成本。</li>
+<li>缺点：
+<ul>
+<li>带来了额外的推理时延：通常由增加模型深度或减少了模型可用上下文长度带来。</li>
+<li>对比全量微调效果一般有 loss。</li>
+</ul></li>
+</ul></li>
+<li>本文方法：
+<ul>
+<li>Motivation：
+<ul>
+<li>已有工作证明了模型的参数是过度参数话的，其内在维度其实较低。</li>
+<li>作者认为在模型针对特定任务微调时，参数变化也满足内在维度较低这一特性。</li>
+</ul></li>
+<li>方法：Low-Rank Adaptation (LoRA)
+<ul>
+<li>如下图所示：冻结预训练参数，使用低秩分解矩阵作为可学习参数进行微调。</li>
+</ul></li>
+</ul></li>
+<li>效果：
+<ul>
+<li>减少微调模型显存/计算成本。</li>
+<li>低秩分解矩阵在推理时可融合到预训练参数，无额外推理时延。</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/11/112152009/image-20261114214523550.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214523550">
+<p><br></p>
+<h2 id="problem-statement">2. Problem Statement</h2>
+<p>假设给定一个由参数 <span class="math inline">\(\Phi\)</span>
+参数化的预训练语言模型 <span class="math inline">\(P_{\Phi}(y \mid
+x)\)</span>，下游特定任务的训练集由上下文-目标序列对 <span
+class="math inline">\(Z = \{(x_i, y_i)\}_{i=1..N}\)</span> 组成。</p>
+<p>在传统的全参数微调范式中，模型参数从预训练权重 <span
+class="math inline">\(\Phi_0\)</span>
+开始初始化，通过在训练集上最大化条件语言模型对数概率更新至 <span
+class="math inline">\(\Phi_0 + \Delta\Phi\)</span>：</p>
+<p><span class="math display">\[
+\max_{\Phi} \sum_{(x,y) \in Z} \sum_{t=1}^{|y|} \log P_{\Phi}(y_t \mid
+x, y_{&lt;t})
+\]</span></p>
+<p>全参数微调的核心瓶颈在于：针对<strong>每个</strong>不同的下游任务，都会训练并产生一套独立的增量参数
+<span
+class="math inline">\(\Delta\Phi\)</span>，且其参数维度与原始预训练模型一致，即
+<span class="math inline">\(|\Delta\Phi| = |\Phi_0|\)</span>。对于像
+GPT-3（1750
+亿参数）这样的超大模型，独立存储和部署多个针对不同任务的微调检查点极其昂贵甚至不可行。</p>
+<p>为了解决存储与部署难题，论文提出使用一组规模远小于原始模型参数的参数集
+<span class="math inline">\(\Theta\)</span>（满足 <span
+class="math inline">\(|\Theta| \ll
+|\Phi_0|\)</span>）来隐式编码任务特定的参数增量 <span
+class="math inline">\(\Delta\Phi(\Theta)\)</span>。训练过程从全参数优化转化为对参数集
+<span class="math inline">\(\Theta\)</span> 的极大似然估计：</p>
+<p><span class="math display">\[
+\max_{\Theta} \sum_{(x,y) \in Z} \sum_{t=1}^{|y|} \log P_{\Phi_0 +
+\Delta\Phi(\Theta)}(y_t \mid x, y_{&lt;t})
+\]</span></p>
+<p>LoRA 正是这一重构下的具体实现方法，本文通过低秩分解（Low-Rank
+Representation）来构造 <span
+class="math inline">\(\Delta\Phi(\Theta)\)</span>，成功将 GPT-3 175B
+的可训练参数量 <span class="math inline">\(|\Theta|\)</span>
+压缩至原始参数量的 0.01%。</p>
+<h2 id="arent-existing-solutions-good-enough">3. Aren't Existing
+Solutions Good Enough?</h2>
+<p>已有的 LLM 微调方法主要分为两类：</p>
+<ul>
+<li>增加适配器层。
+<ul>
+<li>虽然适配器层参数量 &amp; FLOPS
+都很小，但是还是会对推理时延产生明显影响。
+<ul>
+<li>串行处理新增 adapter 层，且 dim 一般较小，无法利用 GPU
+的并行计算能力。</li>
+<li>在线服务 batch size
+较小时，此时硬件并行度受限，串行延迟被显著放大。在 GPT-2 Medium
+上的测试显示，在 Batch Size = 1、序列长度 128 的条件下，引入
+Adapter（Adapter L 或 Adapter H）会导致单次前向传播延迟增加 20.7% 至
+30.3%。</li>
+<li>当超大模型需要跨多张 GPU 进行分片部署（Model Parallelism /
+Sharding）时，增加的网络深度要求更多的跨卡同步节点（如 AllReduce 和
+Broadcast 操作），进一步拉高了延迟，除非在每张卡上冗余存储 Adapter
+参数。</li>
+</ul></li>
+</ul></li>
+<li>优化输入层激活值的某种形式。
+<ul>
+<li>优化非常稳定（非单调性）：Prefix-Tuning
+对超参数极其敏感，模型表现随可训练参数量的增加呈现非单调变化（Non-monotonic），过量增加前缀
+Token 甚至会导致性能骤降。</li>
+<li>挤占有效上下文序列长度：Prefix-Tuning 必须显式占用 Transformer
+的输入序列位置来放置可训练的前缀向量。由于模型的最大序列长度固定，这必然减少了实际可用于处理
+downstream 任务输入 Token 的有效上下文空间。</li>
+</ul></li>
+</ul>
+<h2 id="our-method">4. Our Method</h2>
+<h3 id="low-rank-parametrized-update-matrices">4.1 Low-Rank-Parametrized
+Update Matrices</h3>
+<ul>
+<li><strong>核心参数化公式</strong>：对于预训练模型中的任意全秩矩阵
+<span class="math inline">\(W_0 \in \mathbb{R}^{d \times
+k}\)</span>，LoRA 将其适应下游任务时的累积梯度更新量 <span
+class="math inline">\(\Delta W\)</span> 约束为低秩分解结构 <span
+class="math inline">\(\Delta W = BA\)</span>。其中 <span
+class="math inline">\(B \in \mathbb{R}^{d \times r}, A \in \mathbb{R}^{r
+\times k}\)</span>，且秩 <span class="math inline">\(r \ll \min(d,
+k)\)</span>。</li>
+<li><strong>前向传播与初始化</strong>：在前向传播中，<span
+class="math inline">\(W_0\)</span> 保持冻结不接收梯度更新，仅优化 <span
+class="math inline">\(A\)</span> 和 <span
+class="math inline">\(B\)</span>。两路径输出逐坐标相加：</li>
+</ul>
+<p><span class="math display">\[
+h = W_0 x + \Delta W x = W_0 x + BAx
+\]</span></p>
+<p>矩阵 <span class="math inline">\(A\)</span> 采用高斯分布 <span
+class="math inline">\(\mathcal{N}(0, \sigma^2)\)</span> 初始化，矩阵
+<span class="math inline">\(B\)</span> 初始置为 0，确保训练开始时 <span
+class="math inline">\(\Delta W = BA =
+0\)</span>，模型输出与预训练状态完全一致。</p>
+<ul>
+<li><strong>缩放因子</strong> <span
+class="math inline">\(\frac{\alpha}{r}\)</span>：在前向计算中对 <span
+class="math inline">\(\Delta W x\)</span> 乘以常数因子 <span
+class="math inline">\(\frac{\alpha}{r}\)</span>。将 <span
+class="math inline">\(\alpha\)</span> 设定为常数后，在调整不同的秩 <span
+class="math inline">\(r\)</span>
+时，学习率的缩放基本无需重新调参，简化超参数搜索。</li>
+<li><strong>全微调的泛化</strong>：LoRA
+是全参数微调的一般化扩展。当逐步增大 <span
+class="math inline">\(r\)</span> 直至达到原始矩阵 <span
+class="math inline">\(W_0\)</span> 的秩时，LoRA
+的表达能力收敛于全微调。相比之下，Adapter 方法收敛至 MLP，而 Prefix
+方法则受限于序列长度。</li>
+<li><strong>零额外推理延迟</strong>：在生产部署时，可以直接显式计算合并矩阵
+<span class="math inline">\(W = W_0 + BA \in \mathbb{R}^{d \times
+k}\)</span>，维持原有的推理速度，没有任何结构性延时。当需要切换任务时，只需减去
+<span class="math inline">\(BA\)</span> 并加回新的 <span
+class="math inline">\(B&#39;A&#39;\)</span> 即可。</li>
+</ul>
+<h3 id="applying-lora-to-transformer">4.2 Applying LoRA to
+Transformer</h3>
+<ul>
+<li><strong>重点作用模块</strong>： Transformer 的自注意力模块包含 4
+个权重矩阵（<span class="math inline">\(W_q, W_k, W_v,
+W_o\)</span>），MLP 模块包含 2 个矩阵。</li>
+<li><strong>实验裁剪范围</strong>：为了保持参数极简洁与高效，论文将研究范围限制在<strong>仅对自注意力层的权重矩阵施加
+LoRA</strong>，而将 MLP 模块、LayerNorm 及偏置项完全冻结。</li>
+</ul>
+<p><strong>优缺点</strong></p>
+<ul>
+<li><strong>优点：</strong>：
+<ol type="1">
+<li><strong>显存与存储剧降</strong>：以 GPT-3 175B（Adam
+优化器）为例，训练阶段的 GPU 显存消耗从 1.2TB 降至 350GB（降低约
+2/3），因为无需为 99.99% 的冻结参数维护优化器状态。在 <span
+class="math inline">\(r=4\)</span> 且仅作用于 <span
+class="math inline">\(W_q, W_v\)</span> 时，检查点体积从350GB 压缩至
+35MB（缩小约 10,000 倍）。</li>
+<li><strong>训练吞吐量提升</strong>：由于绝大部分参数无需计算梯度，GPT-3
+175B 的训练吞吐量比全微调提升了约 25%。</li>
+<li><strong>便捷的在线多任务切换</strong>：在云端部署时，只需将 350GB
+的主干模型常驻 GPU 显存，即可在毫秒级内动态切换不同任务的几十兆 LoRA
+模块。</li>
+</ol></li>
+<li><strong>缺点：</strong>：
+<ul>
+<li>若为了消除推理延时而将 <span class="math inline">\(W_0 + BA\)</span>
+合并为单个矩阵，在单次前向传播中混杂处理不同任务（不同 <span
+class="math inline">\(A, B\)</span>）的并发请求（Multi-task
+Batching）变得不够直接。如果不合并权重以支持动态 Batch
+处理，就必须保留旁路计算。</li>
+</ul></li>
+</ul>
+<h2 id="understanding-the-low-rank-updates">5. Understanding the
+Low-Rank Updates</h2>
+<h3
+id="which-weight-matrices-in-transformer-should-we-apply-lora-to">5.1
+Which Weight Matrices in Transformer Should We Apply LoRA to?</h3>
+<img src="/posts/2026/11/112152009/image-20261114214544870.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214544870">
+<p><br></p>
+<ul>
+<li><strong>实验设计</strong>：在 GPT-3 175B 上固定 18M 参数预算（约
+35MB FP16 显存开销）。对比两种策略：
+<ol type="1">
+<li><strong>集中策略</strong>：仅对单一类型的注意力矩阵施加较粗的秩（如仅对
+<span class="math inline">\(W_q\)</span> 或 <span
+class="math inline">\(W_k\)</span> 施加 <span
+class="math inline">\(r=8\)</span>）。</li>
+<li><strong>分散策略</strong>：同时对多种类型的注意力矩阵施加较小的秩（如对
+<span class="math inline">\(\{W_q, W_v\}\)</span> 施加 <span
+class="math inline">\(r=4\)</span>，或对 <span
+class="math inline">\(\{W_q, W_k, W_v, W_o\}\)</span> 施加 <span
+class="math inline">\(r=2\)</span>）。</li>
+</ol></li>
+<li><strong>实证结果</strong>：
+<ul>
+<li>将所有参数预算用在单一矩阵上（如仅微调 <span
+class="math inline">\(W_q\)</span>）表现最差（WikiSQL 准确率为
+70.4%）。</li>
+<li>同时微调 <span class="math inline">\(W_q\)</span> 和 <span
+class="math inline">\(W_v\)</span>（<span
+class="math inline">\(r=4\)</span>），或同时微调全部 4
+个注意力矩阵（<span
+class="math inline">\(r=2\)</span>），表现显著提升（WikiSQL 准确率提升至
+73.7%）。</li>
+</ul></li>
+<li><strong>核心结论</strong>：在固定参数预算的前提下，<strong>“分散对更多权重矩阵施加更小的秩”远比“集中对单一权重矩阵施加更大的秩”更为高效</strong>。</li>
+</ul>
+<h3 id="what-is-the-optimal-rank-r-for-lora">5.2 What is the Optimal
+Rank <span class="math inline">\(r\)</span> for LoRA?</h3>
+<img src="/posts/2026/11/112152009/image-20261114214553921.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214553921">
+<p><br></p>
+<ul>
+<li><strong>时延结果</strong>： 当同时对 <span
+class="math inline">\(\{W_q, W_v\}\)</span> 施加 LoRA
+时，极小的秩（<span class="math inline">\(r=1\)</span> 或 <span
+class="math inline">\(r=2\)</span>）就已经能取得与 <span
+class="math inline">\(r=64\)</span> 相当的性能（例如在 MultiNLI
+上，<span class="math inline">\(r=1\)</span> 为 91.3%，<span
+class="math inline">\(r=64\)</span> 为 91.4%）。</li>
+<li><strong>基于 Grassmann 距离的子空间相似度分析</strong>：
+为了解释为什么增大 <span class="math inline">\(r\)</span>
+无法带来额外收益，作者对不同秩（如 <span
+class="math inline">\(r=8\)</span> 与 <span
+class="math inline">\(r=64\)</span>）学习到的更新矩阵进行奇异值分解（SVD），并利用基于
+Grassmann 距离的归一化子空间相似度 <span
+class="math inline">\(\phi\)</span> 来测量它们右奇异向量矩阵 <span
+class="math inline">\(U_{A_{r=8}}\)</span> 和 <span
+class="math inline">\(U_{A_{r=64}}\)</span> 之间的重合度：</li>
+</ul>
+<p><span class="math display">\[
+\phi(A_{r=8}, A_{r=64}, i, j) = \frac{\|U_{A_{r=8}}^{i\top}
+U_{A_{r=64}}^j\|_F^2}{\min(i, j)}
+\]</span></p>
+<ul>
+<li><strong>数学洞察</strong>：
+<ul>
+<li><span class="math inline">\(r=8\)</span> 与 <span
+class="math inline">\(r=64\)</span> 在<strong>最高阶的第 1
+个主奇异向量方向上呈现出极高的重合度（归一化相似度</strong> <span
+class="math inline">\(&gt;
+0.5\)</span><strong>）</strong>，而在后续的高阶方向上迅速解耦。</li>
+<li>对比不同随机种子训练出的模型亦验证了这一现象：<strong>特定任务的固有增量子空间极小</strong>，增大
+<span class="math inline">\(r\)</span>（如增至 <span
+class="math inline">\(r=64\)</span>）并没有覆盖更多有意义的表达空间，反而引入了更多在训练过程中累积的梯度噪声。</li>
+</ul></li>
+</ul>
+<h3 id="how-does-the-adaptation-matrix-delta-w-compare-to-w">5.3 How
+Does the Adaptation Matrix <span class="math inline">\(\Delta W\)</span>
+Compare to <span class="math inline">\(W\)</span>?</h3>
+<p>将预训练矩阵 <span class="math inline">\(W\)</span> 投影到增量矩阵
+<span class="math inline">\(\Delta W\)</span> 的 <span
+class="math inline">\(r\)</span> 维主奇异向量空间上（即计算 Frobenius
+范数 <span class="math inline">\(\|U^\top W V\|_F\)</span>），测量 <span
+class="math inline">\(\Delta W\)</span> 与 <span
+class="math inline">\(W\)</span> 的空间重合度与能量放大效应：</p>
+<ol type="1">
+<li><strong>选择性提纯与非重叠</strong>： <span
+class="math inline">\(\Delta W\)</span> 与 <span
+class="math inline">\(W\)</span> 的相关性显著高于随机矩阵，但 <span
+class="math inline">\(\Delta W\)</span> 并没有重叠 <span
+class="math inline">\(W\)</span>
+中最强的主奇异向量方向。它专门挑选并强调那些在预训练阶段已经学到、但在通用任务中未被突出的特征方向。</li>
+<li><strong>巨额的“特征放大倍数”（Amplification Factor）</strong>：
+<ul>
+<li>将特征放大系数定义为增量范数与投影范数的比值 <span
+class="math inline">\(\frac{\|\Delta W\|_F}{\|U^\top W
+V\|_F}\)</span>。</li>
+<li>对于 <span class="math inline">\(r=4\)</span>，该放大系数高达 21.5
+倍（即 <span class="math inline">\(\frac{6.91}{0.32}\)</span>）。</li>
+<li>对于 <span class="math inline">\(r=64\)</span>，放大系数剧降至约 2
+倍。</li>
+</ul></li>
+<li><strong>几何本质总结</strong>： 在预训练模型庞大的特征空间中，每个
+Transformer 层通常只需要挑选出约 4 个关键的下游特征方向，并将其强行放大
+20 倍以上，即可完成向特定下游任务的精准迁移。当 <span
+class="math inline">\(r\)</span>
+过大时，多余的方向无法获得高倍率放大，验证了低秩结构的必然性。</li>
+</ol>
+<h2 id="conclusion">6. Conclusion</h2>
+<ul>
+<li>LoRA
+<ul>
+<li>训练：<span class="math inline">\(h = W_0 x + \Delta W x = W_0 x +
+BAx\)</span> 。</li>
+<li>推理：<span class="math inline">\(h = W_0 x + \Delta W x = W_0 x +
+BAx = (W_0 + BA)x\)</span> ，参数 <span
+class="math inline">\(BA\)</span>
+融合进预训练权重，不带来额外推理时延。</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LoRA/">#LoRA</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LoRA: Low-Rank Adaptation of Large Language Models</div>
+      <div>https://arcsin2.cloud/posts/2026/11/112152009/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/4224266858/" title="QLoRA: Efficient Finetuning of Quantized LLMs">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">QLoRA: Efficient Finetuning of Quantized LLMs</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/2460294148/" title="SGLang: Efficient Execution of Structured Language Model Programs">
+                        <span class="hidden-mobile">SGLang: Efficient Execution of Structured Language Model Programs</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

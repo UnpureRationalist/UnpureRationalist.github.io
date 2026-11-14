@@ -1,0 +1,1160 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="1. Overview of LLM Inference Server    LLM Serving 系统总体架构如上图所示  Web Server 接收用户请求，并发送给后端推理引擎； 推理引擎进行模型推理 &amp; KV Cache 存储与管理等。   LLM Serving Pattern  单轮多用户生成 (Multi-user Single Round Ge">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Systems 23: Design of Efficient LLM Inference Server">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/3800657141/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="1. Overview of LLM Inference Server    LLM Serving 系统总体架构如上图所示  Web Server 接收用户请求，并发送给后端推理引擎； 推理引擎进行模型推理 &amp; KV Cache 存储与管理等。   LLM Serving Pattern  单轮多用户生成 (Multi-user Single Round Ge">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211615447.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211629393.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211642809.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211654338.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211706992.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211717261.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211729935.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211741459.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211752051.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211803086.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211821857.png">
+<meta property="article:published_time" content="2026-11-14T12:44:22.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:19:03.917Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LLM Inference">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/3800657141/image-20261114211615447.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>LLM Systems 23: Design of Efficient LLM Inference Server - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LLM Systems 23: Design of Efficient LLM Inference Server"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:44" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.1k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          24 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">LLM Systems 23: Design of Efficient LLM Inference Server</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="overview-of-llm-inference-server">1. Overview of LLM Inference
+Server</h2>
+<img src="/posts/2026/11/3800657141/image-20261114211615447.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211615447">
+<p><br></p>
+<ul>
+<li>LLM Serving 系统总体架构如上图所示
+<ul>
+<li>Web Server 接收用户请求，并发送给后端推理引擎；</li>
+<li>推理引擎进行模型推理 &amp; KV Cache 存储与管理等。</li>
+</ul></li>
+</ul>
+<p><strong>LLM Serving Pattern</strong></p>
+<ul>
+<li><strong>单轮多用户生成 (Multi-user Single Round
+Generation)</strong>：不同用户独立提交请求（Prompt 1 → Answer 1, Prompt
+2 → Answer 2）。核心观察是<strong>不同用户可能提交相同的 Prompt
+或包含大量重复前缀</strong>（如通用的 System Prompt）。</li>
+<li><strong>多轮对话 (Multi-round
+Chat)</strong>：同一用户与模型进行多轮交互（Prompt 1 → Answer 1 → Prompt
+2 → Answer 2 ...）。</li>
+<li><strong>多生成 / 少样本示例 (Multi-Generation / In-context
+Examples)</strong>：同一 Prompt 需生成多个不同回答，或带有 In-context
+Examples 的复杂 Prompt。</li>
+</ul>
+<p><strong>Design Goals of Efficient LLM Server</strong></p>
+<ul>
+<li><strong>支持多用户并发会话</strong>：在海量并发下高效维持会话状态。</li>
+<li><strong>应对复杂的请求特征</strong>：高效处理请求序列长度差异悬殊（Varying
+sequence generation lengths）以及不同请求具备公共前缀（Common prompt
+prefix）的情况。</li>
+<li><strong>优化吞吐量与延迟</strong>：在最大化系统吞吐量（Throughput）与降低用户延迟（Latency）之间取得平衡。
+<ul>
+<li><strong>TTFT (Time-To-First-Token)</strong>：首 Token 延迟，主要由
+Prefill 阶段的计算量决定。</li>
+<li><strong>TPOT (Time-Per-Output-Token) / ITL (Inter-Token
+Latency)</strong>：逐 Token 生成延迟，主要受 Decode
+阶段的显存带宽限制。</li>
+</ul></li>
+<li><strong>利用异构设备</strong>：CPU/GPU。</li>
+<li><strong>代表性系统实现</strong>：如 ORCA、vLLM、SGLang 等。</li>
+</ul>
+<h2 id="llm-request-scheduler">2. LLM Request Scheduler</h2>
+<p><strong>LLM Server Architecture</strong></p>
+<img src="/posts/2026/11/3800657141/image-20261114211629393.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211629393">
+<p><br></p>
+<p>vLLM/SGLang 等推理系统遵从相似的整体架构：</p>
+<ul>
+<li><strong>Client API 接入层</strong>：提供 Native API、OpenAI
+兼容接口以及结构化语言前端（Structured language frontend）。</li>
+<li><strong>FastAPI Server &amp; 调度控制层</strong>：包含 FastAPI
+框架接收 HTTP 请求、Tokenizer 将文本转换为 Token 序列、Request Queue
+请求队列、Scheduler 调度器以及 Detokenizer 输出解码。</li>
+<li><strong>Model Worker 计算层</strong>：运行在 GPU
+上的核心计算引擎，包含 Memory Pool（显存池）、Radix Tree
+Cache（前缀树缓存）以及 Attention
+Backend（注意力计算后端）。整个架构基于 Python/PyTorch
+构建，轻量且易于定制扩展。</li>
+</ul>
+<p><strong>LLM Request Scheduler</strong></p>
+<p>核心功能：</p>
+<ul>
+<li><strong>接收输入消息</strong>：处理客户端发来的请求（<code>recv_requests</code>）。</li>
+<li><strong>流式输出模型结果</strong>：处理 Model Worker
+返回的计算结果并写回客户端（<code>process_batch_result</code>）。</li>
+<li><strong>停止条件检查</strong>：判定请求是否生成结束（如遇到
+<code>EOS</code> 或达到最大 Token 数）。</li>
+<li><strong>请求重排序与前缀匹配</strong>：维护缓存树并重新挑选优先级最高的请求。</li>
+<li><strong>显存分配与 Batch 构建</strong>：为当前 Step 及下一个 Batch
+分配 GPU 显存。</li>
+</ul>
+<p>伪代码描述：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">while</span> <span class="hljs-literal">True</span>:<br>	recv_reqs = recv_requests()<br>	process_input_requests(recv_reqs)<br>	batch = get_next_batch_to_run()<br>	result = run_batch(batch)<br>	process_batch_result(batch, result)<br></code></pre></td></tr></table></figure>
+<p>SGLang schedule 主循环代码：</p>
+<img src="/posts/2026/11/3800657141/image-20261114211642809.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211642809">
+<p><br></p>
+<p>整体流程如下：</p>
+<ul>
+<li>接收 requests 并进行预处理。</li>
+<li>获取要运行的 batch。</li>
+<li>将当前 batch 发射给 GPU Worker 计算（非阻塞/异步）。</li>
+<li>将当前 batch 及其异步结果句柄推入结果双端队列
+<code>result_queue</code>。</li>
+<li>处理【上一个批次】(last_batch) 的 GPU 计算结果。</li>
+<li>当服务器完全空闲（没有待处理 Batch）时，做内存自检与状态重置。</li>
+<li>状态迭代：将当前 batch 记录为下一次循环的 last_batch。</li>
+<li><strong>核心技巧</strong>：
+<ul>
+<li>当前循环刚发射给 GPU 的 <code>batch</code>
+不立刻读取结果，而是在当前 Step 异步让 GPU
+算着，同时去解析处理上一次迭代（ last_batch）的 GPU 输出结果，从而实现了
+CPU 与 GPU 的 overlap。</li>
+</ul></li>
+</ul>
+<h2 id="scheduler-with-continuous-batching">3. Scheduler with Continuous
+Batching</h2>
+<img src="/posts/2026/11/3800657141/image-20261114211654338.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211654338">
+<p><br></p>
+<ul>
+<li>朴素调度实现存在的问题：
+<ul>
+<li>一个 Batch 中的不同请求生成长度参差不齐。朴素实现必须等待 Batch
+中最长的序列生成完毕，导致已结束请求的通道出现 GPU 算力空转。</li>
+</ul></li>
+<li><strong>Continuous Batching</strong>
+<ul>
+<li>由 ORCA 论文（OSDI 2022）提出，在 <strong>Token
+迭代级别（Iteration-level）</strong> 进行调度。在每一个 Token 生成 Step
+中，只要有请求生成完毕（遇到
+<code>END</code>），立即从等待队列中注入新的 Prefill
+请求或展开新请求。示意图如下：</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/11/3800657141/image-20261114211706992.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211706992">
+<p><br></p>
+<p><strong>Selective Batching</strong></p>
+<img src="/posts/2026/11/3800657141/image-20261114211717261.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211717261">
+<p><br></p>
+<ul>
+<li>将所有<strong>非 Attention 操作</strong>（如 Linear
+线性层、LayerNorm、GeLU）统一拼成一个大 Batch 计算（Padding-free
+拼合）。如上图左侧所示。</li>
+<li>将<strong>Attention 操作</strong>剥离出来，单独交由专门的 Attention
+引擎（如 PagedAttention）基于各自的 KV Cache
+进行计算。如上图右侧所示。</li>
+</ul>
+<p><strong>Inside Scheduler of SGLang</strong></p>
+<ul>
+<li><strong>get_next_batch_to_run()</strong>：
+<ul>
+<li><strong>Prefill 转 Decode</strong>：若已有 Prefill
+结束，将其移动至运行中的 Decode Batch。</li>
+<li><strong>加入新 Prefill</strong>：通过
+<code>get_new_batch_prefill</code> 结合等待队列优先级与剩余 Batch
+容量加入新请求。</li>
+<li><strong>继续 Decode</strong>：若无新 Prefill，调用
+<code>update_running_batch()</code> 继续迭代 Decode。</li>
+</ul></li>
+<li><strong>check_decode_mem</strong>
+<strong>（显存检查与抢占机制）</strong>：
+<ul>
+<li>若 GPU 显存足够：执行 <code>prepare_for_decode</code>，调低
+<code>new_token_ratio</code>。</li>
+<li>若显存溢出：触发 <code>batch.retract_decode</code>，调高
+<code>new_token_ratio</code>，并将被撤回的请求重新放回
+<code>prefill_waiting_list</code>。</li>
+</ul></li>
+<li><strong>process_batch_result</strong>：检查请求是否完成；完成时释放其
+KV Cache（仅减少 RadixTree 引用计数，并不物理清空显存）。</li>
+</ul>
+<h2 id="kv-cache-management-with-radixattention">4. KV Cache Management
+with RadixAttention</h2>
+<p><strong>KV Cache Management</strong></p>
+<ul>
+<li><strong>为何传统 NN/RNN 不需要，而 Transformer
+极度依赖</strong>：标准神经网络仅保存当前层输出，RNN 维持隐藏状态；但
+Transformer 自回归生成每个新 Token 时，都需要前向依赖<strong>之前所有
+Token 在每一层</strong>的 Key 和 Value。</li>
+<li><strong>显存膨胀定量计算</strong>：以 LLaMA3-70B（80 层
+Transformer、隐藏维度 8192）为例，在 FP32 精度下，单 Token 产生的 KV
+Cache 就需 2.5MB 显存。对于 8k 的上下文长度，仅一条请求的 KV Cache
+就高达 20GB，极易导致 GPU 显存 OOM。</li>
+</ul>
+<p><strong>Managing KV Cache with RadixAttention</strong></p>
+<ul>
+<li><strong>CPU-GPU 双层架构</strong>：
+<ul>
+<li>RadixTree（前缀树）维护在 CPU 内存中。</li>
+<li><strong>树的边（Edge）</strong>：代表连续的 Token 字符串/序列。</li>
+<li><strong>树的节点（Node）</strong>：存放指向 GPU 物理显存中对应 KV
+Cache 的内存指针。</li>
+<li><strong>路径前缀</strong>：从根节点到某一节点的完整路径字符串即代表该位置的前缀。</li>
+</ul></li>
+<li><strong>前缀快速检索（Lookup）</strong>：新 Prompt
+到达时，通过边匹配快速查找到树中的<strong>最长公共前缀</strong>，返回匹配的
+Token 数量及对应的节点指针，省去已匹配部分的 Prefill 计算。</li>
+</ul>
+<p><strong>Radix Tree</strong></p>
+<img src="/posts/2026/11/3800657141/image-20261114211729935.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211729935">
+<p><br></p>
+<img src="/posts/2026/11/3800657141/image-20261114211741459.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211741459">
+<p><br></p>
+<ul>
+<li><strong>插入新请求 (Add KV)</strong>：首轮对话生成后，将新的 Token
+序列与对应的 KV 指针挂载为树节点。</li>
+<li><strong>多轮扩展
+(Extend)</strong>：同一会话的下一轮交互到来时，直接在原有回答节点下方追加新的子节点。</li>
+<li><strong>节点分裂 (Node
+Split)</strong>：当新请求与现有节点仅匹配部分前缀时（例如共享 System
+Prompt 但后续 Prompt
+不同），<strong>系统将原节点切断分裂为父节点（公共前缀）与两个独立子节点</strong>。</li>
+<li><strong>缓存淘汰 (Eviction)</strong>：当 GPU
+显存满载（Overflow）时，调度器基于 <strong>LRU / Least-Used
+策略</strong>将最久未使用或访问频率最低的节点从 GPU
+显存中释放（上图中以虚线 <code>X</code> 标记），树结构同步剪枝。</li>
+<li><strong>少样本示例共享 (In-context Examples)</strong>：包含多组
+Question/Answer 示例的系统 Prompt
+被挂载为高频父节点，下游多个不同的问答分支共同继承该节点，实现 0 重复
+Prefill。</li>
+</ul>
+<h2 id="cache-aware-scheduling-and-load-balancing">5. Cache-aware
+scheduling and load balancing</h2>
+<p><strong>KV Cache-aware Scheduler with RadixAttention</strong></p>
+<ul>
+<li><strong>Motivation</strong>：在请求队列中，根据请求的前缀批评长度排序进行
+request 调度，而不是简单的 FIFO，以提升 cache 命中率。</li>
+<li><strong>调度算法与伪代码</strong> (<code>get_next_batch</code>)：
+<ul>
+<li><strong>前缀匹配</strong>：遍历等待队列中的每个请求
+<code>req</code>，在 RadixTree 中检索其可复用的最长前缀长度
+<code>req.prefix_length = match_prefil(req, radix_tree_cache)</code>。</li>
+<li><strong>队列重排序</strong>：执行
+<code>waiting_queue.sort()</code>，优先调度前缀匹配度更高（prefix_length
+更长）的请求。</li>
+<li><strong>构建
+Batch</strong>：在显存约束内（<code>can_run(req)</code>），优先将这些高命中率的请求装入下一个
+Prefill Batch 运行。</li>
+</ul></li>
+</ul>
+<p><strong>Cache-aware Load Balancer</strong></p>
+<img src="/posts/2026/11/3800657141/image-20261114211752051.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211752051">
+<p><br></p>
+<ul>
+<li><strong>传统 Round-Robin（SGLang v0.3）的局限</strong>：
+<ul>
+<li>采用传统的轮询（Round-Robin Data Parallel）方式分发请求，无法感知各
+Worker 节点的缓存状态。</li>
+<li><strong>结果</strong>：具有相同前缀的请求（如 Prefix 1、Prefix
+2）被随机打散到不同的 Worker
+节点上，导致集群全局缓存命中率极其低下（仅约 20%）。</li>
+</ul></li>
+<li><strong>缓存感知数据并行（SGLang v0.4 Cache-Aware Data
+Parallel）</strong>：
+<ul>
+<li><strong>核心架构</strong>：在入口 Router 端维护各个 Worker
+节点的“近似树（Approximate Tree）”，而各 Worker 节点维护各自实际的
+RadixTree（Actual Tree）。</li>
+<li><strong>定向路由</strong>：Router 在分发请求前，基于 Approximate
+Tree 预测该请求在各个 Worker 上的 KV Cache
+命中率，并将请求分配给匹配率最高的 Worker 节点。（KV Cache 命中率提升到
+75%）</li>
+</ul></li>
+</ul>
+<h2 id="zero-overhead-scheduler-and-worker">6. Zero-overhead scheduler
+and worker</h2>
+<p><strong>CPU Overhead with Scheduler</strong></p>
+<p>Blocking Scheduler 与 Overlapped Scheduler 实现示意图如下所示：</p>
+<img src="/posts/2026/11/3800657141/image-20261114211803086.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211803086">
+<p><br></p>
+<ul>
+<li>Blocking Scheduler 存在的问题：
+<ul>
+<li>CPU 与 GPU 串行执行，导致 GPU 存在大量空闲。</li>
+</ul></li>
+<li>Overlapped Scheduler：实现 GPU 与 CPU 同时运行，消除 GPU bubble。
+<ul>
+<li><strong>延迟停止条件检查（Delaying Stop Condition
+Check）</strong>：解除 CPU 必须“实时同步检查 EOS 终止符”的强依赖。</li>
+<li><strong>细粒度 CUDA 事件流管理（CUDA Events &amp;
+Streams）</strong>：利用 CUDA Stream 与 Event 实现 CPU-GPU
+间的细粒度调度。</li>
+</ul></li>
+</ul>
+<p><strong>Full Execution Flow on SGLang</strong></p>
+<p>参考：</p>
+<ul>
+<li><a
+target="_blank" rel="noopener" href="https://github.com/zhaochenyang20/Awesome-ML-SYS-Tutorial/blob/main/sglang/code-walk-through/readme-CN.md">Awesome-ML-SYS-Tutorial:
+sglang code-walk-through</a></li>
+<li><a
+target="_blank" rel="noopener" href="https://github.com/zhaochenyang20/Awesome-ML-SYS-Tutorial/blob/main/sglang/scheduler/readme.md">Awesome-ML-SYS-Tutorial:
+sglang scheduler</a></li>
+</ul>
+<img src="/posts/2026/11/3800657141/image-20261114211821857.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211821857">
+<p><br></p>
+<p>SGLang 请求的处理过程如下：</p>
+<ol type="1">
+<li>用户启动 Server ，初始化 FastAPI
+App、TokenizerManager、DetokenizerManager 和
+Scheduler，每个组件运行各自的无限事件循环（infinite event loop）。</li>
+<li>用户向 FastAPI Server 发送 <code>/v1/chat/completions</code>
+请求，Server 通过 <code>v1_chat_completions</code> endpoint 将请求转发到
+TokenizerManager。</li>
+<li><code>v1_chat_completions</code> 函数将请求转换为
+<code>ChatCompletionRequest</code>，再转换为
+<code>GenerateReqInput</code>，并调用 TokenizerManager 的
+<code>generate_request</code> 方法。</li>
+<li>TokenizerManager 对请求进行 tokenization，并以 Python
+对象（<code>pyobj</code>）形式将其转发给 Scheduler，同时调用
+TokenizerManager 的 <code>_wait_one_response</code> 方法。</li>
+<li>Scheduler 在事件循环 <code>event_loop_normal</code> 中处理请求：
+<ul>
+<li>Scheduler 通过 <code>recv_requests</code> 接收请求，调用
+<code>process_input_requests</code> 处理输入，通过
+<code>handle_generate_request</code> 管理生成请求的逻辑，并将其加入
+<code>waiting_queue</code>。</li>
+<li>从 <code>waiting_queue</code> 中，Scheduler 使用
+<code>get_next_batch_to_run</code> 为即将处理的请求创建
+<code>ScheduleBatch</code>。</li>
+<li>Scheduler 执行 <code>run_batch</code> 函数，将
+<code>ScheduleBatch</code> 转换为 <code>ModelWorkerBatch</code>。</li>
+<li>Scheduler 调用 TpModelWorker 的
+<code>forward_batch_generation</code>，等待 <code>logits_output</code>
+和 <code>next_token_ids</code>。</li>
+<li>TpModelWorker 初始化 <code>ForwardBatch</code>，将其转发至
+ModelRunner，并等待 <code>logits_output</code>。</li>
+<li>ModelRunner 处理 <code>ForwardBatch</code>，调用
+<code>forward_extend</code> 执行模型的前向计算（forward pass）。</li>
+<li>模型通过 <code>AttentionBackend</code> 加速生成 logits，返回给
+ModelRunner，进而返回给 TpModelWorker。</li>
+<li>TpModelWorker 从 ModelRunner 接收 <code>logits_output</code>，调用
+ModelRunner 的 <code>sample</code> 方法生成
+<code>next_token_ids</code>，并将其发送回 Scheduler。</li>
+<li>Scheduler 通过 <code>process_batch_result</code> 处理批次结果，使用
+<code>tree_cache.cache_finished_req(req)</code> 缓存请求，并通过
+<code>check_finished</code> 验证完成状态。对于未完成的请求，Scheduler
+继续其事件循环，直到这个请求满足结束条件；对于已完成的请求，则转发到
+Scheduler 的 <code>stream_output</code>。</li>
+<li>在 <code>stream_output</code> 函数中，Scheduler 处理输出，将其包装成
+<code>BatchTokenIDOut</code>，并发送给 DetokenizerManager。</li>
+</ul></li>
+<li>DetokenizerManager 在其事件循环中接收
+<code>BatchTokenIDOut</code>，处理后生成 <code>BatchStrOut</code>
+并返回给 TokenizerManager。</li>
+<li>TokenizerManager 在其事件循环中接收结果，通过
+<code>handle_loop</code> 处理并更新内部状态，然后将响应返回给Server
+。</li>
+<li>FastAPI Server 最后封装完成的响应并将其返回给用户。</li>
+</ol>
+<p><strong>Additional Features of LLM Server</strong></p>
+<ul>
+<li><strong>SpecForge (Speculative Decoding)</strong>：用轻量级小模型
+Draft 大批量生成 Candidate Tokens，大模型仅需 1 次 Forward
+即可并行验证多个 Tokens，突破 Memory-bound 瓶颈。</li>
+<li><strong>XGrammar (Efficient Constraint
+Decoding)</strong>：在要求输出 JSON 或特定语法树的场景下，通过 CPU
+端高效的 DFA / Trie Tree 提前过滤 Token 概率掩码（Logit Mask），且不卡顿
+GPU 计算。</li>
+<li><strong>DeepEP (Expert Parallelism)</strong>：针对 DeepSeek 等 MoE
+模型在多卡间频繁高并发的全互连（All-to-All）通信开销专门优化的 GPU
+通信库。</li>
+<li><strong>MLA (Multi-head Latent Attention)</strong>：DeepSeek
+提出的低秩 Key-Value 联合压缩机制，将 KV Cache 显存压缩一个数量级。</li>
+</ul>
+<h2 id="conclusion">7. Conclusion</h2>
+<ul>
+<li>Basic LLM Request Scheduler</li>
+<li>Continuous Batching
+<ul>
+<li>handling requests with varying lengths</li>
+</ul></li>
+<li>KV Cache Management with RadixAttention
+<ul>
+<li>using radix tree to maintain KVs based on prompt prefix</li>
+</ul></li>
+<li>Cache-aware scheduling and load balancing</li>
+<li>Reducing overhead by overlap scheduling and worker compute</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LLM-Inference/">#LLM Inference</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LLM Systems 23: Design of Efficient LLM Inference Server</div>
+      <div>https://arcsin2.cloud/posts/2026/11/3800657141/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/4214254391/" title="LLM Systems 24: Efficient LLM Inference with PagedAttention and vLLM">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">LLM Systems 24: Efficient LLM Inference with PagedAttention and vLLM</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/3300237491/" title="LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware">
+                        <span class="hidden-mobile">LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

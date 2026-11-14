@@ -1,0 +1,1074 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="ORCA: A Distributed Serving System for Transformer-Based Generative Models 发表于 OSDI 2022 作者：    摘要  用于生成任务的大规模 Transformer 模型（例如 GPT-3）近年来引发了巨大关注，凸显了为此类模型提供系统级服务（Serving）支持的迫切需求。由于这类模型以自回归的">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ORCA: A Distributed Serving System for Transformer-Based Generative Models">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/574365390/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="ORCA: A Distributed Serving System for Transformer-Based Generative Models 发表于 OSDI 2022 作者：    摘要  用于生成任务的大规模 Transformer 模型（例如 GPT-3）近年来引发了巨大关注，凸显了为此类模型提供系统级服务（Serving）支持的迫切需求。由于这类模型以自回归的">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213417576.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213437982.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213447013.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213456463.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213508003.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213523317.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213534985.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213546704.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213558437.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213610637.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213622402.png">
+<meta property="article:published_time" content="2026-11-14T12:47:31.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:37:21.798Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LLM Inference">
+<meta property="article:tag" content="ORCA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/574365390/image-20261114213417576.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>ORCA: A Distributed Serving System for Transformer-Based Generative Models - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="ORCA: A Distributed Serving System for Transformer-Based Generative Models"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:47" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          15 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">ORCA: A Distributed Serving System for Transformer-Based Generative Models</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://www.usenix.org/system/files/osdi22-yu.pdf">ORCA: A
+Distributed Serving System for Transformer-Based Generative
+Models</a></li>
+<li>发表于 OSDI 2022</li>
+<li>作者： <img src="/posts/2026/11/574365390/image-20261114213417576.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213417576"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>用于生成任务的大规模 Transformer 模型（例如
+GPT-3）近年来引发了巨大关注，凸显了为此类模型提供系统级服务（Serving）支持的迫切需求。由于这类模型以自回归的方式生成下一个
+Token，系统必须多次运行模型前向传播才能完成单个推理请求，其中每一次模型迭代仅生成一个输出
+Token。然而，现有的推理服务系统在处理这种具有“多迭代”特征的工作负载时表现不佳。根本原因在于其调度机制过于僵硬，无法在运行过程中动态调整正在处理的请求
+Batch：同一个 Batch
+中提前生成完毕的请求无法即时返回给客户端，而新到达的请求又必须一路排队，直到当前
+Batch 完全执行完毕。</p>
+<p>在本文中，我们提出了<strong>迭代级调度（Iteration-level
+Scheduling）</strong>，这是一种以迭代（而非请求）为粒度调度执行的新型机制，调度器每次仅调用执行引擎运行
+Batch 的单次迭代。此外，为了让 Transformer 模型能够同时兼容 Batching
+与迭代级调度，我们设计了<strong>选择性批处理（Selective
+Batching）</strong>，即仅对部分特定算子施加批处理。基于这两项技术，我们实现了名为
+<strong>ORCA</strong>
+的分布式服务系统，并针对千亿参数规模模型的扩展性进行了专门设计。在 GPT-3
+175B 模型上的评估结果表明，ORCA 在延迟和吞吐量上均显著超越了 NVIDIA
+FasterTransformer：在维持相同延迟水平的前提下，实现了 36.9
+倍的吞吐量提升。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li>问题：
+<ul>
+<li>LLM 生成是自回归迭代式的，每次模型 forward 仅生成一个
+token，然后这个 token 作为输入进行下一次迭代推理。</li>
+<li>现有推理系统以 batch 维度进行 request 调度，即整个 batch 的所有
+request 全部推理完成后，才返回完整的 batch result，这导致了：
+<ul>
+<li>batch 内生成长度短的 request 已经推理结束了，但是没有被及时返回给
+client，导致时延增加。</li>
+<li>排队 requests 需要等待整个 batch 推理结束，导致排队时间增加。</li>
+</ul></li>
+</ul></li>
+<li>本文提出的方法：
+<code>schedule the execution of the engine at the granularity of iteration instead of request</code>
+<ul>
+<li>一个 batch 每次运行只跑一次 forward，而非整个 batch request
+全部生成结束。</li>
+<li><code>apply batching only to a selected set of operations, which we call selective batching</code>
+<ul>
+<li>Attention 计算 batch 内每个 request 独立进行；</li>
+<li>Transformer 其他运行进行 batch 运行。</li>
+</ul></li>
+<li>基于上述两个方法，设计并实现了 ORCA：针对 Transformer
+生成式模型的分布式推理服务系统。
+<ul>
+<li>支持超大模型的 TP/PP 推理。</li>
+<li>实现了上述 iteration-level 调度算法。</li>
+</ul></li>
+</ul></li>
+<li>效果：
+<ul>
+<li>GPT-3 模型（扩展到 341B 参数）的 serving 吞吐对比 FastTransformer
+实现 36.9× 倍提升。</li>
+</ul></li>
+</ul>
+<h2 id="background">2. Background</h2>
+<img src="/posts/2026/11/574365390/image-20261114213437982.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213437982">
+<p><br></p>
+<ul>
+<li>面向系统背景读者/reviewer 的 Transformer 模型结构/自回归推理过程/KV
+Cache 介绍，略。</li>
+</ul>
+<p><strong>ML inference serving systems 示意图</strong></p>
+<img src="/posts/2026/11/574365390/image-20261114213447013.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213447013">
+<p><br></p>
+<ul>
+<li>推理服务系统主要组成
+<ul>
+<li>Scheduler：将若干个 request 组装为 batch
+并调度执行引擎进行模型推理。</li>
+<li>执行引擎：进行 batch 推理并返回生成结果给 scheduler。</li>
+</ul></li>
+</ul>
+<h2 id="challenges-and-proposed-solutions">3. Challenges and Proposed
+Solutions</h2>
+<p>针对已有系统存在的问题提出的两大解决方法：</p>
+<ul>
+<li>iteration-level scheduling</li>
+<li>selective batching</li>
+</ul>
+<h3
+id="问题-1early-finished-and-late-joining-requests-与解决方法iteration-level-scheduling">3.1
+问题 1：Early-finished and late-joining requests
+与解决方法：Iteration-level scheduling</h3>
+<img src="/posts/2026/11/574365390/image-20261114213456463.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213456463">
+<p><br></p>
+<p><strong>问题</strong></p>
+<ul>
+<li>已有系统的调度是以请求为粒度的，如上图所示，导致：
+<ul>
+<li><strong>早退计算浪费</strong>：同 Batch
+内请求所需的生成迭代数（Token 数量）不同。先生成完毕的短请求（Inactive
+requests）无法中途退出，引擎仍需对其进行空转或 Padding
+等额外的无效计算。</li>
+<li><strong>端到端延迟增长</strong>：提前完成的请求无法立刻返回给客户端，必须挂起等待最长请求完成，产生了额外延迟。</li>
+<li><strong>新请求长时间排队</strong>：在当前 Batch
+运行期间新到达的请求，无法中途“插队”，只能在队列中等待整个 Batch
+完全结束。</li>
+</ul></li>
+</ul>
+<p><strong>解决方法</strong>：Iteration-level scheduling</p>
+<img src="/posts/2026/11/574365390/image-20261114213508003.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213508003">
+<p><br></p>
+<ul>
+<li><strong>核心机制</strong>：将调度的基本单位从“请求级”下沉到
+<strong>“迭代级（Iteration-level）”</strong>。调度器每轮循环重复三步：
+<ul>
+<li>选择下一轮要运行的请求集；</li>
+<li>调用引擎仅执行模型单次迭代（Generation of 1 token）；</li>
+<li>接收该轮迭代的输出。</li>
+</ul></li>
+</ul>
+<h3
+id="问题-2batching-an-arbitrary-set-of-requests-与解决方法selective-batching">3.2
+问题 2：Batching an arbitrary set of requests 与解决方法：Selective
+batching</h3>
+<p><strong>问题</strong></p>
+<ul>
+<li><strong>问题根源</strong>：迭代级调度允许随时将不同进度的请求混拼在同一个
+Batch 中，但传统 Transformer 的 Batching
+要求所有输入张量的形状必须完全一致。</li>
+<li><strong>三种无法直接 Batching 的张量冲突场景</strong>：
+<ol type="1">
+<li><strong>同在 Initiation 阶段（Prompt 处理）</strong>：不同请求的输入
+Prompt 长度不同，导致 Token 数量维度不匹配。</li>
+<li><strong>同在 Increment 阶段（Token
+逐个生成）</strong>：不同请求已生成的历史 Token 数量不同，导致 Attention
+的 Key/Value 状态张量形状不同。</li>
+<li><strong>跨阶段混合（Initiation + Increment）</strong>：Initiation
+阶段需并行输入全部 Prompt Token，而 Increment 阶段每次只输入 1 个
+Token，输入张量维度冲突。</li>
+</ol></li>
+</ul>
+<p><strong>解决方法</strong>：Selective batching</p>
+<img src="/posts/2026/11/574365390/image-20261114213523317.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213523317">
+<p><br></p>
+<ul>
+<li><strong>核心机制</strong>：针对 Transformer
+内部不同算子的特性进行解耦，<strong>仅对特定算子实施批处理</strong>，而非强制全模型
+Batchify。</li>
+<li><strong>无参数算子展平批处理（Non-Attention
+Ops）</strong>：Linear、LayerNorm、Add、GeLU 等算子不需要区分具体的
+Request 维度。ORCA 将所有请求的 Token 展平成无显式 Batch 维度的二维张量
+[∑L, H]（其中 <code>∑L</code> 为本轮所有请求 Token
+数之和），统一进行大矩阵乘法与点素运算，最大化权重重用与 GPU
+并行度。</li>
+<li><strong>Attention 拆分独立计算（Attention Ops）</strong>：Attention
+算子需要区分 Request 维度以计算内部注意力并维护 KV 状态。ORCA 在
+Attention 前插入 <strong>Split</strong> 算子，将张量按 Request
+拆开独立计算 Attention；计算完成后通过 <strong>Merge</strong>
+算子重新合并为 <code>[∑L, H]</code> 矩阵继续后续层。</li>
+<li><strong>底层物理直觉</strong>：Attention
+算子本身没有任何模型权重参数，将其拆开独立计算完全不会损失“跨请求复用模型权重”的显存带宽收益。同时配合
+<strong>Attention K/V Manager</strong> 动态管理各请求的历史 KV
+Cache。</li>
+</ul>
+<h2 id="orca-design">4. ORCA Design</h2>
+<h3 id="distributed-architecture">4.1 Distributed Architecture</h3>
+<img src="/posts/2026/11/574365390/image-20261114213534985.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213534985">
+<p><br></p>
+<ul>
+<li>支持 TP &amp; PP 进行大规模模型参数划分到多个
+GPUs/Machines，如上图所示。</li>
+</ul>
+<p><strong>ORCA 架构</strong></p>
+<img src="/posts/2026/11/574365390/image-20261114213546704.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213546704">
+<p><br></p>
+<ul>
+<li>Execution Engine：
+<ul>
+<li><strong>Engine Master</strong>：负责接收调度器的 Batch
+指令，并将调度元数据（请求 ID、Token 索引、Initiation/Increment
+状态等）下发给第一个 Worker。</li>
+<li><strong>Worker Process</strong>：每个 Worker
+进程负责模型的一个层间切片（Inter-layer partition）。每个 Worker
+内部管理多个 CPU 线程，各自独立控制一张
+GPU（线程数由层内并行度决定）。</li>
+</ul></li>
+<li>控制面与数据面分离：
+<ul>
+<li>问题：
+<ul>
+<li>像 FasterTransformer 或 Megatron-LM 在分布式推理时，元数据（Batch
+大小、序列长度等控制信息）是通过 NCCL 随 Tensor 一起传输的。这强制 CPU
+每次发指令前都必须与 GPU 做同步，造成了 CPU-GPU 阻塞开销。</li>
+</ul></li>
+<li>ORCA Solution：
+<ul>
+<li><strong>控制面（Control Plane）</strong>：CPU 之间通过 gRPC
+传输控制消息与 Token ID。Worker 1 的 Controller 在把 GPU Kernel
+发送给本地 GPU 后，无需等待 GPU 算完，立刻通过 gRPC 将控制消息广播给
+Worker 2 的 Controller，彻底抹平 CPU 阻塞。</li>
+<li><strong>数据面（Data Plane）</strong>：GPU 之间仅在计算层间 Tensor
+传递时，使用 NCCL 传输。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="scheduling-algorithm">4.2 Scheduling Algorithm</h3>
+<p>调度算法同时考虑了：</p>
+<ul>
+<li>最大 batchsize：以在 throughout 和 latency 之间取得平衡</li>
+<li>剩余可用 KV Cache 容量</li>
+<li>按照 FCFS 顺序进行请求调度</li>
+</ul>
+<p>伪代码如下：</p>
+<img src="/posts/2026/11/574365390/image-20261114213558437.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213558437">
+<p><br></p>
+<ul>
+<li>为了限制 KV Cache 容量占用，需要设置 request 的最大 token 长度属性
+<code>max_tokens</code> 以事先为每个 request 分配 KV Cache 显存。
+<ul>
+<li>-&gt; 后续 vLLM &amp; PagedAttention 解决的问题。</li>
+</ul></li>
+</ul>
+<p><strong>Pipeline parallelism</strong></p>
+<img src="/posts/2026/11/574365390/image-20261114213610637.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213610637">
+<p><br></p>
+<ul>
+<li>已有方案及存在的问题：
+<ul>
+<li>在多 Worker（多流水线 stage）场景下，传统 FasterTransformer
+为了填满流水线，必须将一个静态 Batch 强行切分成多个
+Microbatch，这不仅降低了 Batching 效率，还容易因为 Microbatch
+数量不足而产生气泡。</li>
+</ul></li>
+<li>ORCA：
+<ul>
+<li>调度器允许当前引擎中同时在跑的 Batch 数量达到
+<code>n_workers</code>（Worker 节点数）。</li>
+<li>调度器连续向 Worker 1 注入 Batch AB、Batch CD、Batch EF；Worker 1
+算完 Batch AB 的第 1 轮迭代后，不必等待整批算完，立刻接手算 Batch CD
+的第 1 轮迭代。</li>
+<li>整个过程完全不需要对单个 Batch 做 Microbatch 切分，既保持了大 Batch
+矩乘的高硬件利用率，又彻底消除了流水线等待气泡。</li>
+</ul></li>
+</ul>
+<h2 id="evaluation">5. Evaluation</h2>
+<img src="/posts/2026/11/574365390/image-20261114213622402.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213622402">
+<p><br></p>
+<ul>
+<li>ORCA 在各个配置下均优于 FasterTransformer。</li>
+</ul>
+<h2 id="conclusion">6. Conclusion</h2>
+<ul>
+<li>ORCA
+<ul>
+<li>Contiguous Batching（iteration-level schedule 替代原本的
+request-level schedule）
+<ul>
+<li>减少了 batch 内早结束 request 的 latency；</li>
+<li>减少了请求队列内 request 排队 latency。</li>
+</ul></li>
+<li>Selective Batching
+<ul>
+<li>Attention op 不进行 request 间 batch；</li>
+<li>其他 op 进行 batch。</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LLM-Inference/">#LLM Inference</a>
+      
+        <a href="/tags/ORCA/">#ORCA</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>ORCA: A Distributed Serving System for Transformer-Based Generative Models</div>
+      <div>https://arcsin2.cloud/posts/2026/11/574365390/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/3919429635/" title="PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/1604884967/" title="OnlineSoftmax: Online normalizer calculation for softmax">
+                        <span class="hidden-mobile">OnlineSoftmax: Online normalizer calculation for softmax</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

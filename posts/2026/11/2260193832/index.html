@@ -1,0 +1,1373 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="0. Recap 之前课程主线：  LLM 简介 CUDA 编程基础 深度学习框架（自动求导） Transformer&#x2F;Pre-trained LLM LLM 前后两个辅助组件：Tokenizer 与 Decoding Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory Management Optimiza">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Systems 19: LLM Quantization: Basic methods">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/2260193832/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="0. Recap 之前课程主线：  LLM 简介 CUDA 编程基础 深度学习框架（自动求导） Transformer&#x2F;Pre-trained LLM LLM 前后两个辅助组件：Tokenizer 与 Decoding Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory Management Optimiza">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2260193832/image-20261114205451459.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2260193832/image-20261114205504315.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2260193832/image-20261114205537068.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2260193832/image-20261114205940232.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2260193832/image-20261114205951976.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2260193832/image-20261114210004747.png">
+<meta property="article:published_time" content="2026-11-14T12:42:14.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:02:39.481Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LLM Quantizatio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/2260193832/image-20261114205451459.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>LLM Systems 19: LLM Quantization: Basic methods - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LLM Systems 19: LLM Quantization: Basic methods"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:42" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.5k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          32 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">LLM Systems 19: LLM Quantization: Basic methods</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="recap">0. Recap</h2>
+<p>之前课程主线：</p>
+<ul>
+<li>LLM 简介</li>
+<li>CUDA 编程基础</li>
+<li>深度学习框架（自动求导）</li>
+<li>Transformer/Pre-trained LLM</li>
+<li>LLM 前后两个辅助组件：Tokenizer 与 Decoding</li>
+<li>Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory
+Management Optimization</li>
+<li>支线（跳过）：Guest Lecture：Google TPU/JAX 生态介绍</li>
+<li>分布式训练技术：
+<ul>
+<li>基本概念与集合通信原语</li>
+<li>DDP</li>
+<li>TP</li>
+<li>PP</li>
+<li>MoE：限制 FLOPs 前提下提升模型参数效率 &amp; EP 专家并行</li>
+<li>ZeRO：内存效率优化</li>
+</ul></li>
+</ul>
+<p>接下来的 3 个 lecture（即：lecture 19 &amp; 20 &amp;
+21）介绍模型量化与高效微调技术，即：通过将高精度数值转换为低比特格式，缩小模型体积并加速计算过程；使用低秩矩阵分解等技术，进行
+LLM 参数高效的微调。</p>
+<h2 id="low-precision-numbers-in-computer">1. Low precision numbers in
+computer</h2>
+<h3 id="background">1.1 Background</h3>
+<p><strong>问题：LLM 训练推理成本高昂</strong></p>
+<ul>
+<li>Llama-70B
+<ul>
+<li>39.3M H100-80GB GPU hours to train</li>
+<li>requires 140GB GPU memory for inference</li>
+</ul></li>
+<li>DeepSeek V3 (671GB)
+<ul>
+<li>2.8M H800 GPU hours to train</li>
+<li>requires &gt; 400GB GPU memory for inference</li>
+</ul></li>
+</ul>
+<p><strong>Solution：模型量化</strong></p>
+<ul>
+<li>量化：使用低精度存储参数和层计算结果
+<ul>
+<li>优点：
+<ul>
+<li>减少内存占用 -&gt; 更大 batch size</li>
+<li>加速计算，每个时钟周期更多运算</li>
+</ul></li>
+<li>缺点：
+<ul>
+<li>可能降低精度</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="precision-formats">1.2 Precision Formats</h3>
+<p><strong>Precision Formats</strong></p>
+<img src="/posts/2026/11/2260193832/image-20261114205451459.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114205451459">
+<p><br></p>
+<ul>
+<li>浮点数表示：符号位 + 指数位 + 尾数位，表示数字计算方式： <span
+class="math inline">\(\pm 1.\text{mantissa} \times 2^{a -
+2^{\text{exponent}-1} - 1}\)</span>
+<ul>
+<li>FP32（32位单精度浮点数）：
+<ul>
+<li><strong>位元分配</strong>：1 位符号位 + 8 位指数位 + 23
+位尾数位。</li>
+<li><strong>动态范围</strong>：<span class="math inline">\(-3.4 \times
+10^{38} \sim 3.4 \times 10^{38}\)</span>。</li>
+<li><strong>精度</strong>：约为 <span class="math inline">\(7 \times
+10^{-46}\)</span>，提供最高的数值精度但占用最大的内存与算力。</li>
+</ul></li>
+<li>FP16（16位半精度浮点数）：
+<ul>
+<li><strong>位元分配</strong>：1 位符号位 + 5 位指数位 + 10
+位尾数位。</li>
+<li><strong>动态范围</strong>：<span class="math inline">\(-8.59 \times
+10^{9} \sim 8.59 \times 10^{9}\)</span>。</li>
+<li><strong>精度</strong>：约为 <span class="math inline">\(2.98 \times
+10^{-8}\)</span>；相比 FP32
+节省一半内存，但由于指数位较少，在深层网络训练中容易发生数值上溢或下溢。</li>
+</ul></li>
+<li>BF16（16位 Brain Floating Point）：
+<ul>
+<li><strong>位元分配</strong>：1 位符号位 + <strong>8
+位指数位</strong>（与 FP32 相同）+ 7 位尾数位。</li>
+<li><strong>动态范围</strong>：与 FP32 完全相同（<span
+class="math inline">\(-3.4 \times 10^{38} \sim 3.4 \times
+10^{38}\)</span>）。</li>
+<li><strong>精度</strong>：约为 <span class="math inline">\(3.05 \times
+10^{-5}\)</span>。</li>
+<li><strong>关键结论</strong>：<strong>BF16 相比精度更注重动态范围（BF16
+favors Dynamic Range than
+Precision）</strong>。这使得它能有效避免梯度溢出，成为大语言模型（LLM）训练与推理的标配格式。</li>
+</ul></li>
+</ul></li>
+<li><strong>INT8（8位定点整数）</strong>：
+<ul>
+<li><strong>数值范围</strong>：<span class="math inline">\(-128 \sim
+127\)</span>。</li>
+<li><strong>精度</strong>：整数精度。在量化过程中，算法将高精度的浮点数（如
+FP32/FP16）压缩映射到 INT8
+的离散整数区间内，以实现存储与加速的收益。</li>
+</ul></li>
+</ul>
+<p><strong>半精度浮点数计算速度优势</strong></p>
+<img src="/posts/2026/11/2260193832/image-20261114205504315.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114205504315">
+<p><br></p>
+<ul>
+<li>GPU 内部提供了 <strong>HFMA2（Half-precision Fused Multiply-Add for
+2 elements）</strong> 指令，即半精度融合乘加指令。</li>
+<li>加速效果：能够在单个时钟周期（one cycle）内同时并行计算 2
+个元素的乘加操作，从而带来 2 倍的计算加速（2x speedup）。</li>
+</ul>
+<p><strong>CUDA APIs for Half Precision</strong></p>
+<ul>
+<li><code>__hadd2(const __half2 a, const __half2 b)</code>：
+在“舍入到最近偶数（round-to-nearest-even）”模式下，执行
+<code>__half2</code>（包含 2 个半精度浮点数的向量）的向量加法。</li>
+<li><code>__hfma2(const __half2 a, const __half2 b, const __half2 c)</code>：
+在“舍入到最近偶数”模式下，执行 <code>__half2</code>
+的向量融合乘加运算。</li>
+</ul>
+<h3 id="direct-quantization-approach">1.3 Direct Quantization
+Approach</h3>
+<ul>
+<li>使用低精度
+<ul>
+<li>将参数从 fp32 转换为 int8 或者 int4 格式</li>
+<li>在低精度下执行所有运行</li>
+</ul></li>
+<li>问题：
+<ul>
+<li><strong>精度损失（Loss of
+Precision）</strong>：引发量化噪声（Quantization
+Noise）的逐层累积。</li>
+<li><strong>数值范围错配（Range
+Mismatch）</strong>：极端数值被强制截断（Clipping），导致关键信息丢失。</li>
+<li><strong>量化误差（Quantization
+Error）</strong>：由于浮点数取整舍入（Rounding
+Errors）带来的数学偏差。</li>
+</ul></li>
+<li>量化方法：
+<ul>
+<li>Absmax quant</li>
+<li>Zero-point quant</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/11/2260193832/image-20261114205537068.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114205537068">
+<p><br></p>
+<ul>
+<li>下面的 Absmax &amp; Zero-point
+两个简单量化方法，本质是都是在做一个一次函数映射，所谓的 scale
+相当于直线斜率，所谓的零点是直线不过零点时的 <span
+class="math inline">\(y=kx + b\)</span> 中的 <span
+class="math inline">\(b\)</span>。</li>
+<li><strong>标量量化本质上就是做一次函数映射</strong> <span
+class="math inline">\(y = kx +
+b\)</span><strong>：把连续的浮点区间先按斜率</strong> <span
+class="math inline">\(k\)</span> <strong>缩放、再按截距</strong> <span
+class="math inline">\(b\)</span> <strong>平移，整体‘套’进 INT8
+的整数网格里；Scale 就是网格步长（</strong><span
+class="math inline">\(\frac{1}{k}\)</span><strong>），Zero-point
+就是把截距</strong> <span class="math inline">\(b\)</span>
+<strong>锁死成整数后的原点投影。</strong></li>
+</ul>
+<p><strong>Absmax 量化</strong></p>
+<p>Absmax
+是最基础的对称量化方法，它根据数据矩阵中最大的绝对值进行等比例缩放，将数值对称线性映射到
+<span class="math inline">\([-127, 127]\)</span> （注意：这里取最大值是
+127，而不是 int8 的表示范围 <span class="math inline">\([-128,
+127]\)</span> ，这与下面的 scale 计算方式取 <span
+class="math inline">\(\max |X|\)</span> 有关，需要取整数取值最大值 127
+作为 scale 计算参数）的 INT8 范围。</p>
+<ul>
+<li><p><strong>数学公式</strong>：</p>
+<ul>
+<li><strong>量化（Quantization）</strong>： 其中 <span
+class="math inline">\(\frac{127}{\max |X|}\)</span> 为 scale。</li>
+</ul>
+<p><span class="math display">\[
+  X_{\text{quant}} = \text{round}\left( \frac{127}{\max |X|} \cdot X
+\right)
+  \]</span></p>
+<ul>
+<li><strong>反量化（Dequantization）</strong>：</li>
+</ul>
+<p><span class="math display">\[
+  X_{\text{dequant}} = \frac{\max |X|}{127} \cdot X_{\text{quant}}
+  \]</span></p></li>
+<li><p><strong>PyTorch 代码实现</strong>：</p></li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">absmax_quantize</span>(<span class="hljs-params">X</span>):<br>    <span class="hljs-comment"># 1. 计算缩放因子 scale</span><br>    scale = <span class="hljs-number">127</span> / torch.<span class="hljs-built_in">max</span>(torch.<span class="hljs-built_in">abs</span>(X))<br>    <span class="hljs-comment"># 2. 量化并取整</span><br>    X_quant = (scale * X).<span class="hljs-built_in">round</span>()<br>    <span class="hljs-comment"># 3. 反量化恢复浮点数</span><br>    X_dequant = X_quant / scale<br>    <span class="hljs-keyword">return</span> X_quant.to(torch.int8), X_dequant<br></code></pre></td></tr></table></figure>
+<p><strong>Zero-point 量化</strong></p>
+<p>当输入数据的分布非对称（例如激活值经过 ReLU/GeLU
+后全为正数，或分布极度偏向某一侧）时，Absmax 会浪费表示空间。Zero-point
+量化通过引入<strong>零点偏移量（Zero-point）</strong>，将数据区间 <span
+class="math inline">\([\min(X), \max(X)]\)</span> 完整映射到 INT8 的
+<span class="math inline">\([-128, 127]\)</span> 全范围（区间长度为
+255）。</p>
+<ul>
+<li><p><strong>数学公式</strong>：</p>
+<ul>
+<li><strong>缩放因子（Scale）</strong>：</li>
+</ul>
+<p><span class="math display">\[
+  \text{scale} = \frac{255}{\max(X) - \min(X)}
+  \]</span></p>
+<ul>
+<li><strong>零点偏移量（Zero-point）</strong>：</li>
+</ul>
+<p><span class="math display">\[
+  \text{zeropoint} = -\text{round}(\text{scale} \cdot \min(X)) - 128
+  \]</span></p>
+<p>这一步本质在将区间的左端点 <span class="math inline">\(\text{scale}
+\cdot x_{\min}\)</span> 平移到 int8 表示范围的最左侧，即：<span
+class="math inline">\(\text{scale} \cdot x_{\min} + \text{zeropoint} =
+-128 \implies \mathbf{\text{zeropoint} = -\text{round}(\text{scale}
+\cdot x_{\min}) - 128}\)</span> ，变换后进一步得到零点表示（Zero-point
+就是真实的浮点数 <span class="math inline">\(0.0\)</span>
+在量化后的整数空间中所对应的那个整数值）。</p>
+<ul>
+<li><strong>量化（Quantization）</strong>：</li>
+</ul>
+<p><span class="math display">\[
+  X_{\text{quant}} = \text{round}(\text{scale} \cdot X +
+\text{zeropoint})
+  \]</span> 注：实际代码中会使用 clip 将数值限制在 [-128, 127]
+范围内）</p>
+<ul>
+<li><strong>反量化（Dequantization）</strong>：</li>
+</ul>
+<p><span class="math display">\[
+  X_{\text{dequant}} = \frac{X_{\text{quant}} -
+\text{zeropoint}}{\text{scale}}
+  \]</span></p></li>
+<li><p><strong>PyTorch 代码实现</strong>：</p></li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">zeropoint_quantize</span>(<span class="hljs-params">X</span>):<br>    <span class="hljs-comment"># 1. 计算数据极差</span><br>    x_range = torch.<span class="hljs-built_in">max</span>(X) - torch.<span class="hljs-built_in">min</span>(X)<br>    x_range = <span class="hljs-number">1</span> <span class="hljs-keyword">if</span> x_range == <span class="hljs-number">0</span> <span class="hljs-keyword">else</span> x_range<br>    <span class="hljs-comment"># 2. 计算 scale 与 zeropoint</span><br>    scale = <span class="hljs-number">255</span> / x_range<br>    zeropoint = (-scale * torch.<span class="hljs-built_in">min</span>(X) - <span class="hljs-number">128</span>).<span class="hljs-built_in">round</span>()<br>    <span class="hljs-comment"># 3. 量化、截断并转为 int8</span><br>    X_quant = torch.clip((X * scale + zeropoint).<span class="hljs-built_in">round</span>(), -<span class="hljs-number">128</span>, <span class="hljs-number">127</span>)<br>    <span class="hljs-comment"># 4. 反量化</span><br>    X_dequant = (X_quant - zeropoint) / scale<br>    <span class="hljs-keyword">return</span> X_quant.to(torch.int8), X_dequant<br></code></pre></td></tr></table></figure>
+<p>Reference：</p>
+<ul>
+<li><a
+target="_blank" rel="noopener" href="https://mlabonne.github.io/blog/posts/Introduction_to_Weight_Quantization.html">Introduction
+to Weight Quantization</a></li>
+<li><a
+target="_blank" rel="noopener" href="https://colab.research.google.com/drive/1DPr4mUQ92Cc-xf4GgAaB6dFcFnWIvqYi?usp=sharing">colab
+code example</a></li>
+</ul>
+<h2 id="basic-quantization-methods">2. Basic Quantization Methods</h2>
+<p>量化方法可以分为训练中和训练后两类：</p>
+<ul>
+<li><strong>Quantization-Aware Training</strong> (QAT) incorporates the
+weight conversion process during the pre-training or fine-tuning stage,
+resulting in enhanced model performance. However, QAT is computationally
+expensive and demands representative training data.</li>
+<li><strong>Post-Training Quantization</strong> (PTQ) is a
+straightforward technique where the weights of an already trained model
+are converted to lower precision without necessitating any retraining.
+Although easy to implement, PTQ is associated with potential performance
+degradation.
+<ul>
+<li>preserve accuracy（hard to scale to large parameters (billions)）
+<ul>
+<li>AdaQuant (Hubara et al., 2021)</li>
+<li>BRECQ (Li et al., 2021)</li>
+<li>OBQ (Frantar et al., 2022)</li>
+</ul></li>
+<li>scale to large parameters（accuracy loss when lower-bit precision
+(ex. 3, 4 bits per parameter)）
+<ul>
+<li>ZeroQuant (Yao et al., 2022)</li>
+<li>LLM.int8() (Dettmers et al., 2022)</li>
+</ul></li>
+</ul></li>
+</ul>
+<p><strong>Basic Approach: Layer-Wise Quantization</strong></p>
+<ul>
+<li>直接对参数量化容易引发误差累积，因此基础逐层量化提出：在逐层进行线性投影时，寻找一个量化后的权重矩阵
+<span
+class="math inline">\(\hat{W}\)</span>，使其输出尽可能贴近原始全精度矩阵
+<span class="math inline">\(W\)</span> 的输出。</li>
+<li>转化为优化问题：最小化输出误差</li>
+</ul>
+<p><span class="math display">\[
+\arg\min_{\hat{W}} \| W X - \hat{W} X \|_2^2
+\]</span></p>
+<ul>
+<li>其中：
+<ul>
+<li><span
+class="math inline">\(W\)</span>：原始全精度的线性投影权重矩阵（例如
+Transformer 中的 FFN 和 Self-Attention）。</li>
+<li><span
+class="math inline">\(\hat{W}\)</span>：所要求解的目标量化权重矩阵。</li>
+<li><span class="math inline">\(X\)</span>：当前层的输入激活值。</li>
+</ul></li>
+<li>问题：仍然会导致量化误差在逐层叠加中不断累积（accumulation of
+quantization error）。</li>
+</ul>
+<h3 id="adaquant">2.1 AdaQuant</h3>
+<ul>
+<li>上述朴素 Layer-Wise Quantization 缺点：没有考虑输入激活值 <span
+class="math inline">\(X\)</span>
+在实际推理中也会被量化的情况，并且缺少优化的自由度，因而误差仍会在深层网络中不断累积。</li>
+<li>AdaQuant 优化目标：</li>
+</ul>
+<p><span class="math display">\[
+(\hat{\Delta w}, \hat{\Delta x}, \hat{V}) = \arg\min_{(\Delta w, \Delta
+x, V)} \left\| W X - Q_{\Delta w}(W + V) \cdot Q_{\Delta x}(X)
+\right\|_2^2
+\]</span></p>
+<p>其中：</p>
+<ul>
+<li><span class="math inline">\(W X\)</span><strong>（基准
+Target）</strong>：
+<ul>
+<li>原始全精度（FP32/FP16）线性层的真实输出结果。<span
+class="math inline">\(W\)</span> 为全精度权重，<span
+class="math inline">\(X\)</span> 为传入该层的全精度激活值。</li>
+</ul></li>
+<li><span class="math inline">\(V\)</span><strong>（连续修正矩阵 /
+Continuous Offset Matrix）</strong>：
+<ul>
+<li>AdaQuant 的核心创新。因为量化函数 <span
+class="math inline">\(Q(\cdot)\)</span>
+是不可导的，直接对取整后的权重求导无法优化。</li>
+<li>AdaQuant 在量化前给原权重叠加了一个连续可微的微调矩阵 <span
+class="math inline">\(V\)</span>（即计算 <span class="math inline">\(W +
+V\)</span>）。在小批量校准数据上，通过梯度下降来微调 <span
+class="math inline">\(V\)</span>，使量化后的权重能够拟合出更好的局部极小值。</li>
+</ul></li>
+<li><span class="math inline">\(\Delta w\)</span> <strong>与</strong>
+<span class="math inline">\(\Delta x\)</span><strong>（量化步长 / Step
+Sizes）</strong>：
+<ul>
+<li>分别代表权重和激活值的量化步长（Scale）。它们决定了连续浮点数被划分到哪个离散的整数网格中。</li>
+<li>在 AdaQuant
+中，这两个步长不仅可以手动设定，还可以作为可学习参数通过梯度下降进行优化。</li>
+</ul></li>
+<li><span class="math inline">\(Q_{\Delta w}(\cdot)\)</span>
+<strong>与</strong> <span class="math inline">\(Q_{\Delta
+x}(\cdot)\)</span><strong>（量化函数）</strong>：
+<ul>
+<li>分别对“修正后的权重 <span
+class="math inline">\(W+V\)</span>”和“输入激活值 <span
+class="math inline">\(X\)</span>”执行带步长的量化与反量化操作。</li>
+</ul></li>
+<li><span class="math inline">\(\|\cdot\|_2^2\)</span><strong>（L2 范数
+/ 均方误差）</strong>：
+<ul>
+<li>衡量“全精度输出 <span class="math inline">\(W
+X\)</span>”与“量化后输出 <span class="math inline">\(Q_{\Delta w}(W + V)
+\cdot Q_{\Delta x}(X)\)</span>”之间的均方误差。</li>
+</ul></li>
+<li>量化函数如何进行反向传播：
+<ul>
+<li>使用：直通估计器（Straight-Through Estimator, STE）</li>
+<li><span class="math inline">\(V\)</span> 求导：
+<ul>
+<li><strong>前向传播（Forward）</strong>：严格执行真实的量化取整逻辑
+<span class="math inline">\(Q_{\Delta
+w}(W+V)\)</span>，得到离散的量化值。</li>
+<li><strong>反向传播（Backward）</strong>：在计算导数时，人为将取整函数的导数近似替代为
+（即恒等映射）： <span class="math inline">\(\frac{\partial
+Q(y)}{\partial y} \approx 1\)</span></li>
+<li><strong>作用</strong>：梯度不会因为取整函数而中断，损失函数 <span
+class="math inline">\(\mathcal{L} = \| W X - Q_{\Delta w}(W + V) \cdot
+Q_{\Delta x}(X) \|_2^2\)</span> 对量化输出的梯度，能够无损地穿透 <span
+class="math inline">\(Q(\cdot)\)</span> 直接传递给 <span
+class="math inline">\(V\)</span>。</li>
+</ul></li>
+<li><span class="math inline">\(\Delta w\)</span> 与 <span
+class="math inline">\(\Delta x\)</span> 求导：</li>
+</ul></li>
+</ul>
+<p>假设一个标准的量化函数为（其中 <span
+class="math inline">\(\Delta\)</span> 为 scale）： <span
+class="math display">\[
+Q_\Delta(z) = \Delta \cdot \text{round}\left(\frac{z}{\Delta}\right)
+\]</span></p>
+<p>为了书写简便，我们令 <span class="math inline">\(y =
+\frac{z}{\Delta}\)</span>，取整后的离散整数为 <span
+class="math inline">\(\hat{z} =
+\text{round}(y)\)</span>。那么量化输出就是：</p>
+<p><span class="math display">\[
+Q_\Delta(z) = \Delta \cdot \hat{z}
+\]</span></p>
+<p>现在我们对步长 <span class="math inline">\(\Delta\)</span>
+求偏导（运用乘积法则与链式法则）：</p>
+<p><span class="math display">\[
+\frac{\partial Q_\Delta(z)}{\partial \Delta} = \frac{\partial (\Delta
+\cdot \hat{z})}{\partial \Delta} = \hat{z} + \Delta \cdot \frac{\partial
+\hat{z}}{\partial \Delta}
+\]</span></p>
+<p>接下来关键的一步，利用<strong>直通估计器（STE）</strong>，将取整函数的导数近似为
+1（即 <span class="math inline">\(\frac{\partial
+\text{round}(y)}{\partial y} \approx 1\)</span>）：</p>
+<p><span class="math display">\[
+\frac{\partial \hat{z}}{\partial \Delta} = \frac{\partial
+\text{round}(y)}{\partial y} \cdot \frac{\partial y}{\partial \Delta}
+\approx 1 \cdot \left( -\frac{z}{\Delta^2} \right) = -\frac{z}{\Delta^2}
+\]</span></p>
+<p>将结果代回最上面的求导公式中，得到：</p>
+<p><span class="math display">\[
+\frac{\partial Q_\Delta(z)}{\partial \Delta} \approx \hat{z} + \Delta
+\cdot \left( -\frac{z}{\Delta^2} \right) = \hat{z} - \frac{z}{\Delta} =
+\text{round}\left(\frac{z}{\Delta}\right) - \frac{z}{\Delta}
+\]</span></p>
+<p>最后的求导结果：<span
+class="math inline">\(\text{round}\left(\frac{z}{\Delta}\right) -
+\frac{z}{\Delta}\)</span> 正好就是<strong>舍入误差（Quantization /
+Rounding Error）</strong>：</p>
+<ul>
+<li><strong>内部未截断区域（Rounding
+Area）</strong>：梯度的方向和大小完全由当前的“舍入偏差”决定。梯度下降会自动调整
+<span class="math inline">\(\Delta\)</span>
+的大小，使得网格间距尽可能去匹配数据分布，从而降低平均舍入误差。</li>
+<li><strong>边界截断区域（Clipping Area）</strong>：如果数值 <span
+class="math inline">\(z\)</span> 太大超出了 INT8 范围（即触发了
+<code>clip</code> 截断），比如被截断为最大值 <span
+class="math inline">\(q_{max}\)</span>，此时 <span
+class="math inline">\(Q_\Delta(z) = \Delta \cdot q_{max}\)</span>。
+<ul>
+<li>对 <span class="math inline">\(\Delta\)</span> 求导直接结果就是
+<span class="math inline">\(q_{max}\)</span></li>
+<li><strong>物理含义</strong>：如果有太多的数值被截断丢失了信息，梯度会产生一个强有力的推力将
+<span class="math inline">\(\Delta\)</span>
+放大，从而拓宽动态范围，减少截断损失。</li>
+</ul></li>
+</ul>
+<h3 id="zeroquant">2.2 ZeroQuant</h3>
+<ul>
+<li>逐层知识蒸馏（Layer-by-layer knowledge distillation）
+<ul>
+<li>原始高精度模型作为 Teacher</li>
+<li>量化模型作为 Student</li>
+</ul></li>
+<li>优化目标：</li>
+</ul>
+<p><span class="math display">\[
+\mathcal{L}_{LKD, k} = \left\| L_k \cdot L_{k-1} \cdot \dots \cdot L_1
+(X) - \tilde{L}_k \cdot \tilde{L}_{k-1} \cdot \dots \cdot L_1 (X)
+\right\|_2^2
+\]</span></p>
+<p>其中：</p>
+<ul>
+<li><p><span class="math inline">\(L_k\)</span>：代表教师模型第 <span
+class="math inline">\(k\)</span> 层的输出。</p></li>
+<li><p><span class="math inline">\(\tilde{L}_k\)</span>：代表学生模型第
+<span class="math inline">\(k\)</span> 层的量化输出。</p></li>
+<li><p><strong>核心逻辑</strong>：在校准第 <span
+class="math inline">\(k\)</span> 层时，输入 <span
+class="math inline">\(X\)</span> 会同时通过教师模型和学生模型的前 <span
+class="math inline">\(k-1\)</span> 层累积计算；通过最小化第 <span
+class="math inline">\(k\)</span> 层输出的 L2 范数距离（蒸馏损失 <span
+class="math inline">\(\mathcal{L}_{LKD, k}\)</span>），来精确调整第
+<span class="math inline">\(k\)</span>
+层的量化参数与步长，从而确保量化后的学生模型能最大程度复现教师模型的逐层表示。</p></li>
+<li><p>通过 kernel fuse 优化性能，示意图如下：</p></li>
+</ul>
+<img src="/posts/2026/11/2260193832/image-20261114205940232.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114205940232">
+<p><br></p>
+<ul>
+<li>原始计算形式：
+<ul>
+<li>Norm/Activation</li>
+<li>量化</li>
+<li>GEMM</li>
+<li>反量化</li>
+</ul></li>
+<li>fuse 后：
+<ul>
+<li>Norm/Activation + 量化</li>
+<li>GEMM + 反量化</li>
+</ul></li>
+<li>ZeroQuant 性能：
+<ul>
+<li>成功在 <strong>20B 规模模型（GPT-NeoX-20B）</strong>
+上验证了可扩展性。</li>
+<li>对于 1.3B 规模的模型，蒸馏校准计算时间约为 <strong>3 小时</strong>
+<ul>
+<li>校准速度仍不及后续的 <strong>GPTQ</strong>（GPTQ 可以在约 4
+小时内完成比其大 100 倍模型的量化）。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="llm.int8">2.3 LLM.int8()</h3>
+<ul>
+<li>问题与背景
+<ul>
+<li>当 Transformer 模型的参数规模突破 6.7B
+阈值时，模型的激活值中会突然涌现出极少数数值巨大（如绝对值 <span
+class="math inline">\(\ge 6.0\)</span>）的“离群特征”（Outlier
+Features）**。</li>
+<li>如果使用传统的 8-bit 均匀量化（如
+Absmax），为了把这些极大的离群值囊括进来，缩放因子 Scale
+会被拉大，导致占绝大多数（99.9% 以上）的常规数值被挤压映射到极少数 INT8
+离散网格里，造成严重的信息丢失与精度崩塌（Accuracy Degradation）。</li>
+<li>如下图所示：</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/11/2260193832/image-20261114205951976.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114205951976">
+<p><br></p>
+<ul>
+<li><strong>橙线（8-bit baseline）</strong>：在 6.7B
+参数前表现正常，但在 6.7B
+节点后由于离群特征的涌现，准确率发生“断崖式”下跌。</li>
+<li><strong>绿线（16-bit baseline）</strong> 与
+<strong>蓝线（LLM.int8()）</strong>：LLM.int8() 的准确率曲线与全精度
+FP16 曲线完全重合，成功将 INT8 量化扩展到了 175B 规模。</li>
+</ul>
+<p>方法示意图如下：</p>
+<img src="/posts/2026/11/2260193832/image-20261114210004747.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114210004747">
+<p><br></p>
+<ul>
+<li><strong>离群特征的定义</strong>：
+<ul>
+<li>满足 数值极大（<span class="math inline">\(\ge
+6.0\)</span>）、存在于超 25% 的层，且集中分布在约 6%
+的特征序列维度（即呈现列状分布）。</li>
+</ul></li>
+<li><strong>混合计算流程</strong>：普通值用 int8 计算，离群值用 fp16
+计算，然后二者结果相加
+<ul>
+<li><strong>第一步：拆分（Decomposition）</strong>：
+<ul>
+<li>将输入激活矩阵 <span class="math inline">\(X\)</span> 和权重矩阵
+<span class="math inline">\(W\)</span> 按照列/行进行拆分。</li>
+<li><strong>常规数值（上图蓝块）</strong>：占 99% 以上的普通特征，转入
+INT8 路径。</li>
+<li><strong>离群数值（上图黄块）</strong>：提取出这 6%
+包含离群值的特定列，保留 <strong>FP16 高精度</strong>。</li>
+</ul></li>
+<li>**第二步：并行矩阵乘法：
+<ul>
+<li><strong>8-bit 向量级量化路径</strong>：对常规数值执行 INT8
+矩阵乘法。这里采用了<strong>向量级缩放（Vector-wise
+Quantization）</strong>——对 <span class="math inline">\(X\)</span>
+按行计算缩放常数 <span class="math inline">\(C_x\)</span>，对 <span
+class="math inline">\(W\)</span> 按列计算 <span
+class="math inline">\(C_w\)</span>，比整个矩阵共享单个 Scale
+更精细。</li>
+<li><strong>16-bit 高精度路径</strong>：对离群列直接执行常规的 FP16
+矩阵乘法 <span class="math inline">\(X_{F16} W_{F16}\)</span>。</li>
+</ul></li>
+<li><strong>第三步：反量化与结果相加（Dequantize &amp; Add）</strong>：
+<ul>
+<li>将 INT8 矩阵乘法的结果反量化还原为 FP16，与 FP16
+离群路径的乘积直接相加（<span class="math inline">\(\text{Out}_{F16} =
+\text{Out}_{\text{INT8}} +
+\text{Out}_{\text{FP16}}\)</span>），得到最终的输出矩阵。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h2 id="conclusion">3. Conclusion</h2>
+<ul>
+<li>low-bit number representation in computer
+<ul>
+<li>BF16: 16-bit half precision floating point numbers, better for
+ML</li>
+<li>int8</li>
+</ul></li>
+<li>Direct quantization
+<ul>
+<li>Absmax: linearly scale according to max abs value</li>
+<li>Zero-point: finding zero-point and scale</li>
+</ul></li>
+<li>Layer-wise quantization approaches
+<ul>
+<li>AdaQuant</li>
+<li>KD: ZeroQuant</li>
+<li>LLM.int8()</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LLM-Quantizatio/">#LLM Quantizatio</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LLM Systems 19: LLM Quantization: Basic methods</div>
+      <div>https://arcsin2.cloud/posts/2026/11/2260193832/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/4083942997/" title="LLM Systems 20: LLM Quantization: GPTQ">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">LLM Systems 20: LLM Quantization: GPTQ</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/10/1893709119/" title="LLM Systems Assignment 5: Distributed Training and Fine-Tuning">
+                        <span class="hidden-mobile">LLM Systems Assignment 5: Distributed Training and Fine-Tuning</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

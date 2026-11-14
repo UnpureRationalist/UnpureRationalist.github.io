@@ -1,0 +1,1396 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="0. Recap 之前课程主线：  LLM 简介 CUDA 编程基础 深度学习框架（自动求导） Transformer&#x2F;Pre-trained LLM LLM 前后两个辅助组件：Tokenizer 与 Decoding Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory Management Optimiza">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/3300237491/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="0. Recap 之前课程主线：  LLM 简介 CUDA 编程基础 深度学习框架（自动求导） Transformer&#x2F;Pre-trained LLM LLM 前后两个辅助组件：Tokenizer 与 Decoding Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory Management Optimiza">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211035193.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211046640.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211058814.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211110635.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211127843.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211141784.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211155357.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211208811.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211222807.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211237076.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211249534.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211300291.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211314496.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211325288.png">
+<meta property="article:published_time" content="2026-11-14T12:43:57.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:14:49.748Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="FlashAttention">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/3300237491/image-20261114211035193.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:43" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          33 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="recap">0. Recap</h2>
+<p>之前课程主线：</p>
+<ul>
+<li>LLM 简介</li>
+<li>CUDA 编程基础</li>
+<li>深度学习框架（自动求导）</li>
+<li>Transformer/Pre-trained LLM</li>
+<li>LLM 前后两个辅助组件：Tokenizer 与 Decoding</li>
+<li>Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory
+Management Optimization</li>
+<li>支线（跳过）：Guest Lecture：Google TPU/JAX 生态介绍</li>
+<li>分布式训练技术：
+<ul>
+<li>基本概念与集合通信原语</li>
+<li>DDP</li>
+<li>TP</li>
+<li>PP</li>
+<li>MoE：限制 FLOPs 前提下提升模型参数效率 &amp; EP 专家并行</li>
+<li>ZeRO：内存效率优化</li>
+</ul></li>
+<li>量化与微调：
+<ul>
+<li>基本概念：int8 &amp; Absmax quant &amp; Zero-point quant &amp;
+Layer-wise quant</li>
+<li>GPTQ</li>
+<li>LoRA &amp; QLoRA</li>
+</ul></li>
+</ul>
+<p>接下来几课 Guest Lecture 居多，介绍一些LLM
+实际落地面临的问题和解决方案，包括：</p>
+<ul>
+<li>高效 Attention 算子实现：FlashAttention</li>
+<li>推理框架：SGLang &amp; vLLM</li>
+<li>RL 训练框架：ReaLHF</li>
+<li>PD 分离：DistServe</li>
+<li>KV Cache 存储与管理：LMCache</li>
+<li>异构硬件上 LLM serving：Mooncake &amp; kTransformer</li>
+<li>LLM 应用/Serving 完全流程：Lecture 30 App Stack and Model
+Serving</li>
+<li>Beyond LLM itself
+<ul>
+<li>AI Compiler: Triton &amp; JAX</li>
+<li>RAG: <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2005.11401">RAG</a></li>
+<li>Nearest Vector Search for Embeddings: <a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/1603.09320">HNSW</a></li>
+<li>Multimodal LLMs: <a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2204.14198">Flamingo</a></li>
+<li>Efficient Streaming Language Models with Attention Sinks: <a
+target="_blank" rel="noopener" href="https://arxiv.org/abs/2309.17453">Attention Sink</a></li>
+</ul></li>
+</ul>
+<h2 id="motivation-modeling-long-sequences">1. Motivation: Modeling Long
+Sequences</h2>
+<ul>
+<li>现实世界的任务建模需要长上下文（序列长度）</li>
+<li>问题：
+<ul>
+<li>朴素的 Attention 实现在长上下文时效率低下：
+<ul>
+<li>需要存储中间结果矩阵，显存占用与序列长度呈平方增长。</li>
+<li>来回的 HBM 读写，效率受显存带宽限制。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h2 id="background">2. Background</h2>
+<h3 id="attention">2.1 Attention</h3>
+<p>设序列长度为 <span class="math inline">\(N\)</span> ，每个 Attention
+Head 的维度为 <span class="math inline">\(d\)</span> ，则 Attention
+计算过程如下图所示：</p>
+<img src="/posts/2026/11/3300237491/image-20261114211035193.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211035193">
+<p><br></p>
+<ul>
+<li><span class="math inline">\(QK^T\)</span> 计算得到相似度得分矩阵
+<span class="math inline">\(S\)</span>；</li>
+<li>对 <span class="math inline">\(S\)</span> 每一行进行 Softmax
+得到注意力概率矩阵 <span class="math inline">\(A\)</span>；</li>
+<li><span class="math inline">\(AV\)</span> 计算得到最终输出矩阵 <span
+class="math inline">\(O\)</span> 。</li>
+</ul>
+<p><strong>Attention is Bottlenecked by Memory Reads/Writes</strong></p>
+<ul>
+<li>朴素 Attention 实现需要来回读写 <span
+class="math inline">\(S\)</span> 和 <span
+class="math inline">\(A\)</span> 矩阵，kernel 效率受 HBM 带宽限制。</li>
+</ul>
+<h3 id="gpu-compute-model-memory-hierarchy">2.2 GPU Compute Model &amp;
+Memory Hierarchy</h3>
+<img src="/posts/2026/11/3300237491/image-20261114211046640.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211046640">
+<p><br></p>
+<ul>
+<li>SRAM 带宽远高于 HBM 带宽。</li>
+<li><strong>Motivation</strong>：
+<ul>
+<li>利用存储层次的异构性来加速，将 <span
+class="math inline">\(S\)</span> 和 <span
+class="math inline">\(A\)</span> 都通过 tile 只在 SRAM 中读写，避免写入
+HBM。</li>
+</ul></li>
+<li>按块计算（tile）能够减少 HBM 读写，但同时也带来了新的挑战：
+<ul>
+<li>如何在没有完整输入的情况下计算 softmax 归一化项？
+<ul>
+<li>重构算法，逐个 tile 从 HBM 加载数据到 SRAM 计算 attention。</li>
+</ul></li>
+<li>如何在没有存储 attention score 矩阵的情况下进行 backward 计算？
+<ul>
+<li>重计算：backward 时重新计算 attention score 矩阵，而不是存储。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h2 id="flash-attention">3. Flash Attention</h2>
+<h3 id="forward">3.1 Forward</h3>
+<p><strong>1st Attempt: Computing Attention by Blocks</strong></p>
+<img src="/posts/2026/11/3300237491/image-20261114211058814.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211058814">
+<p><br></p>
+<ul>
+<li>对矩阵 <span class="math inline">\(K^T\)</span> 和 <span
+class="math inline">\(V\)</span> 沿着序列长度方向进行分块，每次计算一个
+tile；</li>
+<li>问题：
+<ul>
+<li>每个 tile 根据自己的局部相似度得分计算得到的归一化项，如何在两个
+tile 间进行转换，得到真正的正确的全局归一化项？</li>
+</ul></li>
+</ul>
+<p><strong>2nd Attempt: Computing Attention by Blocks, with Softmax
+Rescaling</strong></p>
+<img src="/posts/2026/11/3300237491/image-20261114211110635.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211110635">
+<p><br></p>
+<ul>
+<li>核心思想：
+<ul>
+<li>允许局部先用“局部分母”计算出一个暂存的局部输出，在新 Block
+读入时通过动态缩放因子（Rescaling Factor）修正历史输出。</li>
+</ul></li>
+<li><strong>阶段 1：处理 Block 1</strong>
+<ul>
+<li>在 SRAM 中算出 Block 1 的局部分母：<span
+class="math inline">\(l^{(1)} = \sum_i \exp(S^{(1)})_i\)</span> ；</li>
+<li>先用局部分母计算出 <strong>局部输出</strong>：<span
+class="math inline">\(O^{(1)} = \frac{A^{(1)}}{l^{(1)}} \cdot
+V^{(1)}\)</span> 。</li>
+</ul></li>
+<li><strong>阶段 2：读入 Block 2 并进行动态 Rescaling 校正</strong>
+<ul>
+<li>读入 Block 2 后，更新归一化分母：<span class="math inline">\(l^{(2)}
+= l^{(1)} + \sum_i \exp(S^{(2)})_i\)</span> ；</li>
+<li><strong>输出校正与叠加公式</strong>： <span
+class="math inline">\(O^{(2)} = O^{(1)} \cdot \left(
+\frac{l^{(1)}}{l^{(2)}} \right) + \frac{A^{(2)}}{l^{(2)}} \cdot
+V^{(2)}\)</span> 。</li>
+</ul></li>
+<li>数学等价推导：
+<ul>
+<li>由于 <span class="math inline">\(O^{(1)}\)</span> 原本的分母是 <span
+class="math inline">\(l^{(1)}\)</span>，乘以缩放系数 <span
+class="math inline">\(\frac{l^{(1)}}{l^{(2)}}\)</span>
+之后，相当于把旧输出 <span class="math inline">\(O^{(1)}\)</span>
+的分母动态“矫正”为了新的全局分母 <span
+class="math inline">\(l^{(2)}\)</span> 。这实现了<strong>将大 Softmax
+拆解为多个小 Softmax 增量缩放叠加</strong>，使得所有计算都能在片上 SRAM
+中完成，完全无需将庞大的中间矩阵写回 HBM。</li>
+</ul></li>
+</ul>
+<p><strong>注意</strong>：上述 slides 推导为了简化，将分子作为直接的
+<span class="math inline">\(\exp (S)\)</span> ， 实际计算时分子 exp
+计算需要减去局部最大值，推导过程如下：</p>
+<p>假设我们有两个块 Tile 1 和 Tile 2：</p>
+<ol type="1">
+<li><strong>处理 Tile 1 时</strong>：
+<ul>
+<li>局部最大值：<span class="math inline">\(m^{(1)} =
+\max(S^{(1)})\)</span></li>
+<li>局部未归一化分母：<span class="math inline">\(d^{(1)} = \sum
+e^{S^{(1)} - m^{(1)}}\)</span></li>
+<li>局部暂存输出（未归一化）：<span
+class="math inline">\(\mathbf{o}^{(1)} = \sum e^{S^{(1)} - m^{(1)}}
+V^{(1)}\)</span></li>
+</ul></li>
+<li><strong>当 Tile 2 读入时</strong>：
+<ul>
+<li>Tile 2 的局部最大值：<span class="math inline">\(m^{(2)} =
+\max(S^{(2)})\)</span></li>
+<li><strong>新的全局最大值</strong>：<span
+class="math inline">\(m^{(\text{new})} = \max(m^{(1)},
+m^{(2)})\)</span></li>
+</ul></li>
+</ol>
+<p>由于基准最大值由 <span class="math inline">\(m^{(1)}\)</span>
+变成了更大的 <span class="math inline">\(m^{(\text{new})}\)</span>，之前
+Tile 1 算好的指数项 <span class="math inline">\(e^{S^{(1)} -
+m^{(1)}}\)</span> 的基准发生改变，也需要进行分子的 scale！
+根据指数恒等式：</p>
+<p><span class="math display">\[
+e^{S^{(1)} - m^{(\text{new})}} = e^{(S^{(1)} - m^{(1)}) + (m^{(1)} -
+m^{(\text{new})})} = e^{S^{(1)} - m^{(1)}} \cdot \mathbf{e^{m^{(1)} -
+m^{(\text{new})}}}
+\]</span></p>
+<p>为了将旧输出 <span class="math inline">\(\mathbf{o}^{(1)}\)</span>
+对齐到新的基准 <span class="math inline">\(m^{(\text{new})}\)</span>
+和新的全局分母 <span
+class="math inline">\(d^{(\text{new})}\)</span>，<strong>真正的缩放因子</strong>
+<span class="math inline">\(\alpha\)</span>
+<strong>必须由两部分相乘组成</strong>：</p>
+<p><span class="math display">\[
+\mathbf{o}^{(\text{new})} = \mathbf{o}^{(1)} \cdot \underbrace{\left[
+\frac{d^{(1)} \cdot \mathbf{e^{m^{(1)} -
+m^{(\text{new})}}}}{d^{(\text{new})}} \right]}_{\text{真实的完整
+Rescaling 缩放因子 } \alpha} + \sum \frac{e^{S^{(2)} -
+m^{(\text{new})}}}{d^{(\text{new})}} V^{(2)}
+\]</span></p>
+<p>这个完整的缩放因子 <span class="math inline">\(\alpha\)</span>
+包含了两个维度的修正：</p>
+<ol type="1">
+<li><span class="math inline">\(e^{m^{(1)} -
+m^{(\text{new})}}\)</span>（<strong>基准对齐因子</strong>）：因为 <span
+class="math inline">\(m^{(\text{new})} \ge m^{(1)}\)</span>，所以 <span
+class="math inline">\(m^{(1)} - m^{(\text{new})} \le
+0\)</span>。这个指数衰减因子负责将旧的指数值等比例“缩小”，对齐到更大的新最大值上。</li>
+<li><span
+class="math inline">\(\frac{d^{(1)}}{d^{(\text{new})}}\)</span>（<strong>分母归一化因子</strong>）：即上述图片展示的部分，负责将旧的分母修正为包含
+Tile 2 后的新全局分母。</li>
+</ol>
+<h3 id="backward-recomputation">3.2 Backward: Recomputation</h3>
+<ul>
+<li>朴素实现：保存 <span class="math inline">\(A\)</span> 矩阵用于
+backward 时计算 <span class="math inline">\(Q,K,V\)</span> 梯度；</li>
+<li>FlashAttention：
+<ul>
+<li>只保存每一行的最大值和 softmax 归一化项（即最大值 <span
+class="math inline">\(m\)</span> 和归一化分母 <span
+class="math inline">\(l\)</span> ，通常称为 LogSumExp/LSE）；</li>
+<li>backward 时再次将输入 <span class="math inline">\(Q, K, V\)</span>
+按块载入片上 SRAM，配合保留的 <span class="math inline">\(O(N)\)</span>
+归一化常数，在 SRAM 片上动态重新计算出局部注意力矩阵 <span
+class="math inline">\(A\)</span> 块，然后计算 Q/K/V 梯度。</li>
+</ul></li>
+</ul>
+<p>示意图如下：</p>
+<img src="/posts/2026/11/3300237491/image-20261114211127843.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211127843">
+<p><br></p>
+<h3 id="evaluation">3.3 Evaluation</h3>
+<table>
+
+<thead>
+<tr class="header">
+<th>评估指标</th>
+<th>传统 Standard Attention</th>
+<th>FlashAttention (Recomputation)</th>
+<th>变化幅值与物理意义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>GFLOPs（计算量）</strong></td>
+<td>66.6</td>
+<td>75.2</td>
+<td><strong>↑ 13%</strong>（因为反向传播多算了一次前向的点积）</td>
+</tr>
+<tr class="even">
+<td><strong>HBM 读写量（GB）</strong></td>
+<td>40.3 GB</td>
+<td>4.4 GB</td>
+<td><strong>↓ 9 倍</strong>（省去了 <span class="math inline">\(N \times
+N\)</span> 中间激活值的 HBM 搬运）</td>
+</tr>
+<tr class="odd">
+<td><strong>反向耗时 Runtime（ms）</strong></td>
+<td>41.7 ms</td>
+<td>7.3 ms</td>
+<td><strong>↓ 6 倍加速</strong>（运行时间大幅缩短）</td>
+</tr>
+</tbody>
+</table>
+<img src="/posts/2026/11/3300237491/image-20261114211141784.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211141784">
+<p><br></p>
+<ul>
+<li>实现了 2～4 倍加速；10～20 倍内存占用减少。</li>
+</ul>
+<h2 id="flash-attention-for-modern-hardware">4. Flash Attention for
+Modern Hardware</h2>
+<h3
+id="flashattention-3-optimizing-flashattention-for-hopper-architecture">4.1
+FlashAttention-3: Optimizing FlashAttention for Hopper Architecture</h3>
+<p>FA2 在 Hopper GPU 上存在的<strong>问题</strong>：</p>
+<ul>
+<li><strong>FlashAttention-2 在 H100
+上的硬件低效</strong>：FlashAttention-2 在 A100 GPU 上能达到约 70%
+的理论硬件利用率，但在 H100 GPU 上却仅能达到 35%–40%。</li>
+<li><strong>瓶颈根源</strong>：Hopper 架构（H100）引入了翻倍的 Tensor
+Core
+算力以及全新的硬件原语（WGMMA、TMA），但旧有的线程块与调度设计无法有效掩盖硬件的特殊函数单元（SFU）计算延迟与显存传输瓶颈。</li>
+</ul>
+<h4 id="new-instructions-on-h100-wgmma-tma">4.1.1 New instructions on
+H100: WGMMA &amp; TMA</h4>
+<img src="/posts/2026/11/3300237491/image-20261114211155357.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211155357">
+<p><br></p>
+<ul>
+<li><strong>WGMMA (Warp-Group Matrix
+Multiply-Accumulate)</strong>：Hopper 专属的 WarpGroup
+级矩阵乘法指令。旧有的 <code>mma.sync</code> 只能发挥 H100
+理论峰值吞吐的 <strong>2/3</strong>，而 WGMMA
+拥有更高的吞吐量，且属于<strong>异步指令</strong>。</li>
+<li><strong>TMA (Tensor Memory
+Accelerator)</strong>：硬件级的张量内存加速器，能在全局显存（HBM）与片上共享内存（Shared
+Memory / SMEM）之间实现高效的异步 2D/3D
+张量数据传输，同时<strong>大幅省去了对寄存器的占用</strong>。</li>
+</ul>
+<h4 id="asynchrony-inter-warpgroup-intra-warpgroup-overlapping">4.1.2
+Asynchrony: Inter-warpgroup &amp; Intra-warpgroup overlapping</h4>
+<ul>
+<li><strong>Motivation</strong>:
+<ul>
+<li>特殊函数单元（SFU，如 <code>MUFU.EX2</code> 求指数）的算力远低于
+Tensor Core。</li>
+<li>示例说明：headdim 128, block size 128 x 128
+<ul>
+<li>FP16 WGMMA: 2 x 2 x 128 x 128 x 128 = 8.4 MFLOPS, 4096 FLOPS/cycle
+-&gt; 2048 cycles</li>
+<li>MUFU.EX2: 128 x 128 = 16k OPS, 16 OPS/cycle -&gt; 1024 cycles</li>
+</ul></li>
+<li>指数计算 <code>MUFU.EX2</code> 占了 WGMMA 的 50% 周期。因此必须在
+Tensor Core 跑 GEMM 时，并行让 SFU 计算 Softmax 指数。</li>
+</ul></li>
+</ul>
+<p><strong>Inter-warpgroup Overlapping of GEMM and Softmax</strong></p>
+<img src="/posts/2026/11/3300237491/image-20261114211208811.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211208811">
+<p><br></p>
+<ul>
+<li><strong>Inter-warpgroup Overlapping（WarpGroup 间重叠 /
+乒乓调度）</strong>：使用 Warp Specialization（Warp
+角色分工）与同步屏障（<code>bar.sync</code>），让不同的 WarpGroup
+呈乒乓交错状并行计算，将性能从 580 TFLOPS 提升至 640 TFLOPS。</li>
+</ul>
+<p><strong>Intra-warpgroup Overlapping of GEMM and Softmax</strong></p>
+<img src="/posts/2026/11/3300237491/image-20261114211222807.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211222807">
+<p><br></p>
+<p><strong>Intra-warpgroup Overlapping（WarpGroup 内部 2
+阶段重叠）</strong>：在单个 WarpGroup 内部，利用 WGMMA 的异步特性，将第
+<span class="math inline">\(k\)</span> 次迭代的 GEMM1 (<span
+class="math inline">\(P \cdot V\)</span>) 与第 <span
+class="math inline">\((k+1)\)</span> 次迭代的 Softmax
+进行重叠，进一步将性能从 640 TFLOPS 提升至 670 TFLOPS。</p>
+<h4 id="low-precision-fp8">4.1.3 Low-precision – FP8</h4>
+<ul>
+<li><strong>FP8 性能与离群值（Outliers）困境</strong>：FP8 Tensor Cores
+将 WGMMA
+吞吐翻倍，但低精度更容易受到输入数据中离群值（Outliers）影响导致量化失真。</li>
+<li><strong>Hadamard 正交变换解法</strong>：利用正交矩阵 <span
+class="math inline">\(J\)</span> 满足 <span class="math inline">\(J J^T
+= I\)</span> 的数学性质，将 Query 和 Key 乘以随机正交矩阵 <span
+class="math inline">\(J\)</span>，使得 <span class="math inline">\(S = Q
+K^T = (Q J)(K J)^T\)</span>
+在数学上依然成立。这一变换将集中在个别维度的“离群值”均匀分散（Spread
+out），在保留 FP8 高吞吐的同时，将量化误差（RMSE）降低了 <strong>2.6
+倍</strong>（从 <span class="math inline">\(2.4 \times 10^{-2}\)</span>
+降至 <span class="math inline">\(9.1 \times 10^{-3}\)</span>）。</li>
+</ul>
+<h4 id="persistent-kernels-hiding-prologue-epilogue">4.1.4 Persistent
+Kernels: Hiding Prologue &amp; Epilogue</h4>
+<ul>
+<li><strong>动机</strong>：由于 Tensor Core 计算极快，Kernel
+启动/结束的前导（Prologue）与尾部写回（Epilogue）延迟已不可忽略。</li>
+<li><strong>解法</strong>：在 GPU 上发射固定数量的 CTA（匹配 SM
+数量），使其在多个 Task Tile 之间“持久化”连续运行；同时利用 TMA
+异步写回，将上一 Tile 的尾部写回、下一 Tile 的前导加载与当前 Tile 的
+Mainloop 计算重叠，性能从 670 TFLOPS 提升至 700 TFLOPS。</li>
+</ul>
+<p>示意图如下：</p>
+<img src="/posts/2026/11/3300237491/image-20261114211237076.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211237076">
+<p><br></p>
+<h4 id="load-balancing-causal-attention">4.1.5 Load Balancing: Causal
+Attention</h4>
+<ul>
+<li><strong>问题</strong>：在 Casual Mask
+下，由于三角矩阵的遮蔽特性，不同 Tile 的计算量差异极大，容易导致 SM
+线程块负载倾斜。</li>
+<li><strong>解法</strong>：引入经典调度理论中的
+<strong>LPT（Longest-Processing-Time-First，最长优先）调度策略</strong>，优先安排计算时间最长的
+Tile 进行计算，使多个 SM 间的负载得到均衡（优化为），将 Causal Attention
+性能从 670 TFLOPS 提升至 730 TFLOPS。</li>
+<li>注意点：Take care to not spill L2 cache (using L2 swizzling)。
+<ul>
+<li><strong>L2 Spill 的触发原因</strong>： 为了解决因果掩码（Causal
+Mask）带来的 SM 负载不均问题，FlashAttention-3 引入了 LPT
+调度——按计算量从长到短去打乱并分派 Tile。
+但如果盲目为了负载均衡而过度打乱调度顺序，导致各个 SM
+在同一时间段内读取的 KV 块跨度极大、超出了 L2 Cache 的容量，已缓存的 KV
+数据就会被<strong>强制驱逐（Cache Eviction /
+Spill）</strong>。下一次其他 SM 需要这个 KV
+块时，就必须重新花费漫长的时间从极慢的 HBM 中读取，导致性能下降。</li>
+<li>解决方法：
+<ul>
+<li><strong>核心思想</strong>：重新组织 CUDA 网格（Grid）中 CTA（Thread
+Block）对 Tile 的访问与映射顺序（如采用 2D Block Swizzling 或坐标
+z-curve 变换）。</li>
+<li><strong>物理效果</strong>：
+<ol type="1">
+<li><strong>提升时间局部性</strong>：让物理上同时运行的多个 SM
+优先处理<strong>共享同一批 KV 块</strong>的 Query Tiles。</li>
+<li><strong>锁定 L2 缓存命中</strong>：第一个 SM 从 HBM 将 KV 块加载到
+L2 Cache 后，后续并发的 SM 都能直接在 L2 Cache
+中高命中率读取，彻底避免了数据反复从 HBM 重新加载。</li>
+</ol></li>
+</ul></li>
+</ul></li>
+</ul>
+<p>假设有：2 batches, 3 workers (SMs)，如果朴素的按顺序指定每个 SM
+完成后处理下一行，则需要等待最后的一个 SM
+处理完一行才可以结束，示意图如下：</p>
+<img src="/posts/2026/11/3300237491/image-20261114211249534.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211249534">
+<p><br></p>
+<ul>
+<li>三个 SM 分别处理了 9,5,6 个 blocks，由于复杂不均衡需要等待第一个
+block 完成，一共需要 9 个单位耗时。</li>
+</ul>
+<p>若按照：最长处理时间优先方式（Assign work to workers using
+longest-processing-time-first）进行任务调度，则可以节省处理实现，示意图如下：</p>
+<img src="/posts/2026/11/3300237491/image-20261114211300291.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211300291">
+<p><br></p>
+<ul>
+<li>首先将最底下的行分配给 SM 执行，按照处理时间优先方式进行调度。</li>
+<li>最终耗时为 7 个单位，降低了整体执行时间。</li>
+</ul>
+<h4 id="evaluation-1">4.1.6 Evaluation</h4>
+<ul>
+<li><strong>BF16 模式</strong>：达到了 730–840 TFLOPS（相比
+FlashAttention-2 提升 1.6–2.2 倍，性能非常接近纯 GEMM
+矩阵乘法的理论极限）。</li>
+<li><strong>FP8 模式</strong>：计算吞吐量高达 1.3 PFLOPS (1300
+TFLOPS)。</li>
+</ul>
+<h3
+id="flashattention-4-algo-kernel-co-design-for-asymmetric-hardware-scaling">4.2
+FlashAttention 4: Algo-Kernel Co-design for Asymmetric Hardware
+Scaling</h3>
+<ul>
+<li><strong>问题</strong>：新一代 Blackwell GPU 的硬件特性变化不对称性
+<ul>
+<li><strong>Tensor Core 算力翻倍</strong>：B200 的 BF16 Tensor Core
+峰值吞吐从 H100 的 4096 ops/SM/clock 涨至 <strong>8192
+ops/SM/clock</strong>（翻倍）。</li>
+<li><strong>SFU 与 SRAM 带宽原地踏步</strong>：
+<ul>
+<li><strong>指数计算单元（SFU / Exponential）</strong>：H100 和 B200
+均维持在 <strong>16 ops/SM/clock</strong>。</li>
+<li><strong>Shared Memory (SRAM) 带宽</strong>：H100 和 B200 均维持在
+<strong>128 bytes/SM/clock</strong>。</li>
+</ul></li>
+</ul></li>
+<li>导致的全新硬件瓶颈：
+<ul>
+<li><strong>前向传播瓶颈</strong>：由于 Tensor Core 变快了 2
+倍，而指数计算单元 <code>exp</code> 速度没变，前向传播的瓶颈转移到了
+<strong>指数单元 SFU</strong> 上。</li>
+<li><strong>反向传播瓶颈</strong>：反向传播需要频繁在片上搬运梯度和中间激活值，受限于未增长的
+<strong>Shared Memory 显存带宽</strong>。</li>
+</ul></li>
+</ul>
+<h4
+id="forward-pass-redesigned-algorithm-to-go-beyond-hardware-limits">4.2.1
+Forward Pass: Redesigned Algorithm to Go Beyond Hardware Limits</h4>
+<img src="/posts/2026/11/3300237491/image-20261114211314496.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211314496">
+<p><br></p>
+<ol type="1">
+<li><strong>Query Tile 乒乓流水线（Pingpong Pipeline of Query
+Tiles）</strong>：在多个 Query 块之间重叠 GEMM 与 Softmax
+指数计算，打满计算流水线。</li>
+<li><strong>切比雪夫多项式拟合指数（Exp Emulation with Chebyshev
+Polynomials）</strong>：
+<ul>
+<li>硬件上的 SFU <code>exp</code> 指令极其昂贵且吞吐极低。</li>
+<li>FA-4 提出使用切比雪夫多项式（Chebyshev Polynomials）在 Tensor Core
+上直接模拟/拟合指数计算，将指数计算转化为 Tensor Core
+擅长的乘加运算，避开了 SFU 的吞吐限制。</li>
+</ul></li>
+<li><strong>在线 Softmax 新变体（New Variant of Online
+Softmax）</strong>：
+<ul>
+<li>通过优化在线 Softmax 的维护逻辑，跳过了 90% 的 Rescaling
+重缩放计算开销，大幅降低了指数修正动作的频率。</li>
+</ul></li>
+</ol>
+<h4
+id="backward-pass-new-2cta-mma-instructions-to-reduce-smem-bandwidth">4.2.2
+Backward Pass: New 2CTA MMA Instructions to Reduce Smem Bandwidth</h4>
+<img src="/posts/2026/11/3300237491/image-20261114211325288.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114211325288">
+<p><br></p>
+<ul>
+<li><strong>引入 2-CTA MMA 协作指令</strong>：在 Blackwell 架构中，利用
+Thread Block Cluster，让 <strong>2 个 SM（2 个 CTA）</strong>
+通过分布式共享内存（DSMEM）协作完成同一个矩阵乘法（如 <span
+class="math inline">\(dS \cdot K\)</span>）。</li>
+<li><strong>物理效果</strong>：通过 2 个 CTA
+共享数据与精心设计的同步逻辑，减少了重复的数据加载，降低了 Shared Memory
+显存 traffic 带宽开销。</li>
+</ul>
+<h4 id="evaluation-2">4.2.3 Evaluation</h4>
+<ol type="1">
+<li><strong>硬件算力达标</strong>：
+<ul>
+<li><strong>前向传播</strong>：在 B200 上达到了 <strong>1576 ~ 1600
+TFLOPS</strong>，使 Attention 算子速度再次追平了纯 GEMM
+矩阵乘法的理论极限。</li>
+<li><strong>反向传播</strong>：达到了 <strong>1420
+TFLOPS</strong>，相较于 FA-2 基线实现了 <strong>4
+倍的物理加速</strong>。</li>
+</ul></li>
+<li><strong>Cute-DSL 编写与 FlexAttention 集成</strong>：
+<ul>
+<li>FA-4 内核采用 Cute-DSL 进行编写。</li>
+<li>提炼出的抽象（如 Block-Sparse、Masking）被全面融合进 PyTorch 的
+<strong>FlexAttention</strong> 中，为 Alibi、Softcap
+等多样化注意力变体带来了 <strong>2.7 ~ 3.0 倍</strong> 的全面加速。</li>
+</ul></li>
+</ol>
+<h2 id="optimize-attention-for-inference">5. Optimize Attention for
+Inference</h2>
+<h3 id="motivation">5.1 Motivation</h3>
+<p>在 LLM 的 Decoding 阶段，计算模式与训练/Prefill
+阶段有本质的不同：</p>
+<ul>
+<li><strong>Query 长度极短</strong>：单次生成时， Query
+的序列长度通常只有 1 个 Token（或几个 Token，如 1~4）。</li>
+<li><strong>Context/KV 长度极长</strong>：需要关注历史积累的超长 KV
+Cache（如 128k 上下文）。</li>
+<li><strong>硬件挑战</strong>：在常规前向传播中，线程块（Thread
+Block）是按 Query 维度划分的。如果 Query 极短，GPU
+就<strong>无法分发出足够多的物理计算任务</strong>来打满所有的
+SM，导致算力被严重浪费，变成极端的显存带宽限制型（Memory-Bound）任务。</li>
+</ul>
+<h3 id="solution">5.2 Solution</h3>
+<ol type="1">
+<li>Split-KV / Flash-Decoding（沿 KV 序列维度切分并行）</li>
+</ol>
+<ul>
+<li><strong>原理</strong>：既然 Query 维度太短不够 SM
+分配，那就<strong>沿着 KV 序列长度方向进行切分（Split along KV sequence
+length）</strong>。</li>
+<li><strong>机制</strong>：将长的 KV Cache 切分成多个独立的子块（例如
+Split 1/5 到 5/5）。让 GPU 上不同的 SM 并行计算各自局部 KV
+块的注意力输出和归一化统计量（<span class="math inline">\(m,
+l\)</span>），最后在全局做一个极轻量的归一化规约合并。</li>
+<li><strong>效果</strong>：极大增加了可并行的 Block 数量，把庞大的 KV
+读取工作量平摊给 GPU 上的所有 SM，彻底打满显存带宽。</li>
+</ul>
+<ol start="2" type="1">
+<li>GQA Packing（多 Query Head 打包填满硬件 Tile）</li>
+</ol>
+<ul>
+<li><strong>原理</strong>：在 Hopper 架构上，硬件矩阵乘法指令（WGMMA）的
+Tile 在 <span class="math inline">\(M\)</span> 维度（Query
+维）上的固定宽度是 64。如果 Query 很短（比如只有 4 个 Token），这 64
+宽度的 Tile 大部分位置都是空的，造成了严重的硬件计算浪费（Tile
+无法填满）。</li>
+<li><strong>FA-2 的局限</strong>：FlashAttention-2 仅针对单 Token（Query
+length = 1）的简单 Reshape 情况做了打包。</li>
+<li><strong>FA-3 的扩展</strong>：在 Grouped-Query Attention (GQA) 或
+Multi-Query Attention (MQA) 中，多个 Query Head 共享同一个 KV
+Head。FlashAttention-3 实现了<strong>将属于同一个 KV Head 的多个 Query
+Head（例如 16 个 Query Head</strong> <span
+class="math inline">\(\times\)</span> <strong>4 个 Query Token =
+64）打包组装成一个完整的</strong> <span class="math inline">\(64 \times
+128\)</span> <strong>硬件 Tile</strong>，拓展到了任意 Query
+长度下的通用打包。</li>
+<li><strong>效果</strong>：消除了硬件 Tile 的 Padding 浪费，显著提升了
+Tensor Core 的吞吐效率。</li>
+</ul>
+<h2 id="conclusion">6. Conclusion</h2>
+<ul>
+<li><strong>Fast</strong> and <strong>accurate</strong> attention
+optimized for modern hardware</li>
+<li>Key algorithmic ideas: <strong>asynchrony</strong>,
+<strong>low-precision</strong>
+<ul>
+<li><strong>Persistent kernels</strong> with <strong>LPT
+scheduling</strong> for causal attention</li>
+<li>For inference: <strong>Split KV</strong> (Flash-Decoding) and
+<strong>GQA packing</strong></li>
+</ul></li>
+<li>Upshot: <strong>faster</strong> training, <strong>better</strong>
+models with <strong>longer</strong> sequences</li>
+<li>Code:
+<ul>
+<li><a
+target="_blank" rel="noopener" href="https://github.com/Dao-AILab/flash-attention">flash-attention</a></li>
+<li><a
+target="_blank" rel="noopener" href="https://github.com/NVIDIA/cutlass/tree/main/examples/77_blackwell_fmha">cutelass_example_77_blackwell_fmha</a></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/FlashAttention/">#FlashAttention</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware</div>
+      <div>https://arcsin2.cloud/posts/2026/11/3300237491/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/3800657141/" title="LLM Systems 23: Design of Efficient LLM Inference Server">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">LLM Systems 23: Design of Efficient LLM Inference Server</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/3838233336/" title="LLM Systems 21: Parameter Efficient Fine-Tuning for LLM">
+                        <span class="hidden-mobile">LLM Systems 21: Parameter Efficient Fine-Tuning for LLM</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,1138 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Efficient Memory Management for Large Language Model Serving with PagedAttention arXiv 提交日期：12 Sep 2023（发表于 SOSP 2023） 代码：vllm 作者：    摘要  大语言模型（LLM）的高吞吐量服务需要一次性对足够多的请求进行批处理（Batching）。 然而，由于">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/3919429635/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="Efficient Memory Management for Large Language Model Serving with PagedAttention arXiv 提交日期：12 Sep 2023（发表于 SOSP 2023） 代码：vllm 作者：    摘要  大语言模型（LLM）的高吞吐量服务需要一次性对足够多的请求进行批处理（Batching）。 然而，由于">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114213851342.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114213904042.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114213913539.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114213925811.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114213936458.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114213947091.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114214001905.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114214014826.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114214029024.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114214037843.png">
+<meta property="article:published_time" content="2026-11-14T12:47:53.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:41:13.385Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LLM Inference">
+<meta property="article:tag" content="PagedAttention">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/3919429635/image-20261114213851342.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:47" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          22 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2309.06180">Efficient Memory
+Management for Large Language Model Serving with PagedAttention</a></li>
+<li>arXiv 提交日期：12 Sep 2023（发表于 SOSP 2023）</li>
+<li>代码：<a target="_blank" rel="noopener" href="https://github.com/vllm-project/vllm">vllm</a></li>
+<li>作者： <img src="/posts/2026/11/3919429635/image-20261114213851342.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213851342"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>大语言模型（LLM）的高吞吐量服务需要一次性对足够多的请求进行批处理（Batching）。
+然而，由于每个请求的键值缓存（KV
+Cache）占用显存巨大且动态增减，现有系统在处理时面临巨大挑战。如果内存管理效率低下，显存会因碎片化和冗余复制而被严重浪费，进而限制了批次大小（Batch
+Size）。</p>
+<p>为了解决这一问题，我们提出了
+<strong>PagedAttention</strong>——一种受操作系统中经典虚拟内存与分页技术启发的注意力算法。在此基础之上，我们构建了
+LLM 推理服务系统 vLLM，它实现了：1）KV Cache
+显存近乎零浪费；2）请求内部及跨请求间灵活共享 KV
+Cache，以进一步降低显存占用。</p>
+<p>实验评估表明，与 FasterTransformer 和 Orca 等现有最先进系统相比，vLLM
+在保持相同延迟水平的情况下，将主流 LLM 的吞吐量提升了 2–4
+倍。在更长序列、更大模型以及更复杂的解码算法场景下，这一性能提升尤为显著。</p>
+<p>vLLM 的源代码已开源：https://github.com/vllm-project/vllm。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<img src="/posts/2026/11/3919429635/image-20261114213904042.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213904042">
+<p><br> <img src="/posts/2026/11/3919429635/image-20261114213913539.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213913539"> <br></p>
+<ul>
+<li><strong>背景</strong>：
+<ul>
+<li>LLM 推理吞吐/成本与 batch 紧密相关，提升 batch
+能够提升吞吐并降低单个 request
+推理成本，但是也在内存管理方面带来挑战。如上述图 1
+所示，模型参数和激活值内存占用相对静态/固定，因此推理的主要挑战在于如何高效管理
+KV Cache 内存。</li>
+</ul></li>
+<li><strong>已有系统存在问题</strong>：已有系统通常采用根据请求最大
+token 长度，预先为每个 request分配 KV Cache 存储空间，这导致了：
+<ul>
+<li>内部与外部内存碎片。如上面图 2 所示。</li>
+<li>跨请求或者进行采样时，无法共享 KV Cache。</li>
+</ul></li>
+<li><strong>本文提出的方法</strong>：PagedAttention
+<ul>
+<li><strong>解耦逻辑与物理空间</strong>：将 KV Cache 划分为固定大小的
+<strong>KV Blocks（显存页/块）</strong>，允许逻辑上连续的 token
+向量存储在物理上离散的显存空间中。</li>
+<li><strong>按需分配与近零浪费</strong>：通过页表（Block
+Table）进行映射，新生成 token 时按需动态申请物理
+Block，将外部碎片彻底消除，并把内部碎片控制在单块内。</li>
+<li><strong>Block 粒度的物理共享</strong>：在并行采样、Beam Search
+或系统前缀（System
+Prompts）场景下，不同请求或分支可以直接映射到相同的物理
+Block，仅在写入新 token 时触发写时复制（Copy-on-Write）。</li>
+</ul></li>
+<li><strong>效果</strong>：
+<ul>
+<li>基于 PagedAttention 算法构建了 vLLM 推理系统。</li>
+<li>在保持相同延迟前提下，vLLM 将主流 LLM 的推理服务吞吐量提升了 2–4
+倍。</li>
+</ul></li>
+</ul>
+<h2 id="memory-challenges-in-llm-serving">2. Memory Challenges in LLM
+Serving</h2>
+<p>KV Cache 管理存在的挑战：</p>
+<ul>
+<li><strong>KV Cache 体积巨大（Large KV Cache）</strong>
+<ul>
+<li><strong>定量计算</strong>：以 13B 参数的 OPT 模型为例，存储单个
+token 的 KV Cache 需要 800 KB 显存（计算逻辑为 2 个向量 × 5120 隐层维度
+× 40 层 × 2 字节 FP16）。当序列长度达到模型上限 2048 时，单请求的 KV
+Cache 高达 1.6 GB。在 40GB 或 80GB 显存的 GPU
+上，哪怕把所有剩余显存全部分配给 KV
+Cache，也仅能容纳几十个并发请求。</li>
+<li><strong>硬件瓶颈加剧</strong>：GPU
+算力的增长速度远快于显存容量的增长（例如 NVIDIA A100 到 H100
+算力提升超过 2 倍，但最大显存依然维持在
+80GB）。这导致显存容量成为日益严峻的性能瓶颈。</li>
+</ul></li>
+<li><strong>复杂的解码算法与动态共享（Complex Decoding
+Algorithms）</strong>
+<ul>
+<li>不同的采样策略对内存共享提出了截然不同的动态需求。在并行采样（Parallel
+Sampling）中，单 Prompt 生成多条分支，Prompt 阶段的 KV Cache（占实验中总
+KV Cache 的 12%）可以被共享。</li>
+<li>在 Beam Search（束搜索）中，不同 Candidate 之间可共享高达 55% 的 KV
+Cache。更复杂的是，这种共享拓扑随着解码推进在动态演化（类似于进程树的分叉与收缩），传统静态内存分配完全无法适应。</li>
+</ul></li>
+<li><strong>输入与输出长度未知带来的调度难题（Scheduling for Unknown
+Input &amp; Output Lengths）</strong>
+<ul>
+<li>用户请求的 Prompt
+长度千差万别，且自回归生成阶段的输出长度在开始前完全无法预测。</li>
+<li>随着输出逐 token 增长，动态膨胀的 KV Cache 极易撑爆 GPU
+显存，迫使系统必须做出抢占调度策略（如换出 Swapping 或重算
+Recomputation）。</li>
+</ul></li>
+</ul>
+<h3 id="memory-management-in-existing-systems">2.1 Memory Management in
+Existing Systems</h3>
+<img src="/posts/2026/11/3919429635/image-20261114213925811.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213925811">
+<p><br></p>
+<ul>
+<li>上图展示了现有系统按照 request 最大 token 长度进行 KV Cache
+预分配导致了内存浪费：
+<ul>
+<li><strong>预留浪费（Reserved
+Slots）</strong>：为未来自回归生成预留的槽位。虽然这些槽位未来可能会被填入，但在整个请求生命周期内被长期锁定，无法借给其他短请求使用。</li>
+<li><strong>内部碎片（Internal
+Fragmentation）</strong>：当请求实际生成的序列长度远小于预分配的最大长度（例如遇到
+<code>&lt;eos&gt;</code>
+提前结束）时，过量预留的后半段显存完全闲置。</li>
+<li><strong>外部碎片（External Fragmentation）</strong>：内存分配器（如
+Buddy
+Allocator）在分配不同尺寸请求时，由于分配粒度对齐产生的不可用物理空洞。</li>
+</ul></li>
+</ul>
+<h2 id="method">3. Method</h2>
+<p>vLLM 整体架构：</p>
+<img src="/posts/2026/11/3919429635/image-20261114213936458.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213936458">
+<p><br></p>
+<p>vLLM 系统采用 <strong>集中式调度器（Centralized Scheduler）</strong>
+与 <strong>分布式 GPU Worker</strong> 配合的架构：</p>
+<ul>
+<li><strong>物理显存管理者</strong>：调度器中内置 <strong>KV Cache
+Manager</strong>，维护全局逻辑块到物理块的页表映射；GPU Worker 上运行
+<strong>Block Engine</strong>，负责实际 GPU/CPU 显存池的物理分配。</li>
+<li><strong>操作系统概念映射</strong>：
+<ul>
+<li>请求（Request / Sequence） <span
+class="math inline">\(\rightarrow\)</span> 进程（Process）</li>
+<li>Token 向量 <span class="math inline">\(\rightarrow\)</span>
+内存字节（Byte）</li>
+<li>逻辑 KV 块（Logical KV Block） <span
+class="math inline">\(\rightarrow\)</span> 虚拟页（Virtual Page）</li>
+<li>物理 KV 块（Physical KV Block） <span
+class="math inline">\(\rightarrow\)</span> 物理页框（Physical
+Frame）</li>
+<li>Block Table <span class="math inline">\(\rightarrow\)</span>
+页表（Page Table）</li>
+</ul></li>
+</ul>
+<h3 id="pagedattention">3.1 PagedAttention</h3>
+<ul>
+<li>核心思想：
+<ul>
+<li>在 sequence 维度对逻辑上连续的 KV Tensor 进行切分，固定 block 大小
+<span class="math inline">\(B\)</span> 个 token 的 KV Cache 存放在一个
+block（page）内。如下图所示：</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/11/3919429635/image-20261114213947091.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114213947091">
+<p><br></p>
+<ul>
+<li><strong>块化分割</strong>： 将序列的 KV Cache 划分为固定大小 <span
+class="math inline">\(B\)</span>（如 <span
+class="math inline">\(B=16\)</span>）的 Block。第 <span
+class="math inline">\(j\)</span> 个 Key 块表示为 <span
+class="math inline">\(K_j = (k_{(j-1)B+1}, \dots,
+k_{jB})\)</span>，Value 块表示为 <span class="math inline">\(V_j =
+(v_{(j-1)B+1}, \dots, v_{jB})\)</span>。</li>
+<li><strong>分块注意力计算</strong>： 当前 Query 向量 <span
+class="math inline">\(q_i\)</span> 与第 <span
+class="math inline">\(j\)</span> 个 Key 块计算局部注意力得分行向量 <span
+class="math inline">\(A_{ij} \in \mathbb{R}^{1 \times B}\)</span>：
+<span class="math display">\[A_{ij} = \frac{\exp(q_i K_j^\top /
+\sqrt{d})}{\sum_{t=1}^{\lceil i/B \rceil} \sum_{s=1}^B \exp(q_i
+k_{ts}^\top / \sqrt{d})}\]</span> 最终输出 <span
+class="math inline">\(o_i\)</span> 为各物理块 Value
+矩阵与局部得分的加权和：<span class="math inline">\(o_i =
+\sum_{j=1}^{\lceil i/B \rceil} A_{ij} V_j\)</span>。</li>
+<li><strong>CUDA Kernel 执行逻辑</strong>：在注意力计算时，自定义的 CUDA
+Kernel 接收当前序列的物理 Block ID
+列表，直接根据页表索引跳转到离散显存位置读取数据，无需在计算前做任何显存拼凑。</li>
+</ul>
+<h3 id="kv-cache-manager">3.2 KV Cache Manager</h3>
+<ul>
+<li>基于 PagedAttention，将显存按照 OS 虚拟内存的 page/block
+粒度进行管理，实现按需分配 &amp;
+映射连续的逻辑地址到不连续的真实内存地址。</li>
+<li>每个 request 的 KV Cache 由一系列的逻辑 blocks 表示（logical block
+ids list），随着 request 的序列长度增长而动态分配。</li>
+</ul>
+<h3 id="decoding-with-pagedattention-and-vllm">3.3 Decoding with
+PagedAttention and vLLM</h3>
+<img src="/posts/2026/11/3919429635/image-20261114214001905.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214001905">
+<p><br></p>
+<p>上图对应一个 request prefill + decode 执行过程以及 KV Cache block
+分配过程：</p>
+<ul>
+<li><strong>Prefill 阶段</strong>：7 个 token 只需要 2
+个逻辑块。调度器映射
+<code>Logical Block 0 -&gt; Physical Block 7</code>（填满
+4/4），<code>Logical Block 1 -&gt; Physical Block 1</code>（填 3/4，预留
+1 个空位）。</li>
+<li><strong>Decode Step 1</strong>：生成新 token，直接写入 Physical
+Block 1 的最后一个槽位，页表的 <code>#filled</code> 字段更新为 4。</li>
+<li><strong>Decode Step 2</strong>：再次生成新 token 时，发现 Logical
+Block 1 已满，调度器动态申请一个新的物理块 <code>Physical Block 3</code>
+赋给 <code>Logical Block 2</code>，并将新 token 存入其第 0 个位置。</li>
+</ul>
+<h3 id="application-to-other-decoding-scenarios">3.4 Application to
+Other Decoding Scenarios</h3>
+<h4 id="parallel-sampling">3.4.1 Parallel sampling</h4>
+<img src="/posts/2026/11/3919429635/image-20261114214014826.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214014826">
+<p><br></p>
+<ul>
+<li><strong>并行采样（Parallel Sampling）</strong>： 当一个 Prompt
+需要生成多个独立 Sample（如代码生成）时，所有 Sample
+序列的初始逻辑块都直接指向同一个 Prompt 物理块，该物理块的引用计数设为
+2。
+<ul>
+<li><strong>写时复制（Copy-on-Write, CoW）</strong>：当某个 Sample
+需要向该共享 Block 写入新 token 时，系统检测到
+<code>Ref Count &gt; 1</code>，立即触发 Block
+级别的拷贝：分配一个新的物理 Block，复制原数据，将旧物理 Block
+的引用计数减 1，随后在新 Block 上独立写入。</li>
+</ul></li>
+</ul>
+<h4 id="beam-search">3.4.2 Beam search</h4>
+<img src="/posts/2026/11/3919429635/image-20261114214029024.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214029024">
+<p><br></p>
+<ul>
+<li><strong>束搜索（Beam Search）</strong>： 在 Beam Search 中，候选
+Beam 之间不仅共享 Prompt，还会共享中间生成的公共上下文 Block。
+<ul>
+<li>当某条 Beam 分支因概率较低被剪枝（Prune）时，系统将其对应的物理
+Block 引用计数减 1；一旦引用计数归零，该物理 Block 归还显存池。</li>
+<li>这避免了传统 FasterTransformer 在 Beam 发生分化时高频复制整个连续 KV
+Tensor 的开销。</li>
+</ul></li>
+</ul>
+<h4 id="shared-prefix">3.4.3 Shared prefix</h4>
+<img src="/posts/2026/11/3919429635/image-20261114214037843.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214037843">
+<p><br></p>
+<ul>
+<li><strong>系统提示词共享（Shared System Prompt）</strong>： 类似于 OS
+中的共享动态链接库（Shared Library），常用的 Task Instruction 或
+Few-shot 示例的 KV Cache 可以作为全局常驻物理 Block
+提前缓存，所有新到请求只需把逻辑 Block 0 映射过去即可，实现零 Prefill
+开销。</li>
+</ul>
+<h3 id="scheduling-and-preemption">3.5 Scheduling and Preemption</h3>
+<p>当高并发流量涌入导致 GPU 物理 Block 耗尽时，vLLM 采用
+<strong>FCFS（先到先服务）</strong>
+调度策略与<strong>全有或全无（All-or-Nothing）</strong> 的抢占机制：</p>
+<ul>
+<li><strong>Gang Scheduling</strong>：同一请求组（如 Beam Search
+的多条分支）作为一个整体被调度或抢占。</li>
+<li><strong>被抢占请求的恢复机制</strong>：
+<ol type="1">
+<li><strong>Swapping（换页）</strong>：通过 CPU Block Manager
+在主机内存中开辟 Swap 空间，将被抢占请求的 GPU Block 完整移到 CPU
+RAM。待 GPU 显存空闲后再 Swap In 恢复。</li>
+<li><strong>Recomputation（重算）</strong>：直接丢弃该请求已有的 KV
+Cache；等重新调度时，把之前已生成的输出 token 追加到 Prompt
+后，重新跑一次 Prefill 批量生成 KV Cache。</li>
+</ol></li>
+</ul>
+<h3 id="distributed-execution">3.6 Distributed Execution</h3>
+<p>在张量并行（Tensor Parallelism，如 Megatron-LM）多 GPU 环境下：</p>
+<ul>
+<li><strong>集中管理，分布式物理存储</strong>：GPU Worker 沿 Attention
+Head 维度切分模型。调度器只运行<strong>一个全局 Centralized KV Cache
+Manager</strong>，所有 GPU Worker 共享完全相同的逻辑到物理 Block Table
+映射。</li>
+<li><strong>零内存同步开销</strong>：在每一个 Decode Step
+开始时，调度器只需把统一的 <code>Block Table</code> 广播给所有
+Worker。每个 Worker 使用相同的物理 Block ID 存取各自负责的那部分
+Attention Head 的 KV Cache，计算过程中只需通过 All-Reduce
+同步激活值，无需在内存管理逻辑上做任何跨卡通信。</li>
+</ul>
+<h2 id="implementation">4. Implementation</h2>
+<ul>
+<li>vLLM
+<ul>
+<li>FastAPI 前端</li>
+<li>代码实现：
+<ul>
+<li>Python：控制面。</li>
+<li>C++/CUDA：PagedAttention 等核心操作实现。</li>
+</ul></li>
+<li>基于 PyTorch/Transformers 实现常用模型。</li>
+<li>使用 NCCL 进行 GPU worker 间 Tensor 通信。</li>
+</ul></li>
+</ul>
+<h3 id="kernel-level-optimization">4.1 Kernel-level Optimization</h3>
+<p>自定义 kernel 实现并优化 PagedAttention：</p>
+<ol type="1">
+<li><strong>Fused Reshape &amp; Block
+Write（融合变形与写入算子）</strong> 在每个 Transformer 层中，新生成的
+KV Cache 向量需要切分为块、重新塑造为适合 Block
+访问的物理内存布局（Memory Layout），并写入页表指定的物理 Block
+中。将切片、Reshape 和寻址写入融合为一个 CUDA Kernel，避免了多次 Kernel
+启动的开销。</li>
+<li><strong>Fused Block Read &amp;
+Attention（融合读取与注意力计算算子）</strong> 基于 FasterTransformer 的
+Attention Kernel
+进行改写，使其能够直接根据页表列表在计算过程中“在线”读取离散物理 Block
+里的 KV Cache。为了保证显存合并访问（Coalesced Memory
+Access），系统为每个 Block 分配一个 GPU Warp 来进行数据读取；同时支持单
+Batch 内不同请求拥有可变序列长度。</li>
+<li><strong>Fused Block Copy（融合块拷贝算子）</strong>
+在触发写时复制（Copy-on-Write）或抢占换页时，需要对离散物理 Block
+进行内存复制。如果直接调用异步拷贝 API（如
+<code>cudaMemcpyAsync</code>），会导致大量微小数据块拷贝指令的频繁启动。作者实现了一个融合拷贝
+Kernel，把不同 Block 的拷贝请求打包（Batch）在一次 Kernel Launch
+中批量完成，降低了 PCIe / 显存搬运指令的 launch overhead。</li>
+</ol>
+<h3 id="supporting-various-decoding-algorithms">4.2 Supporting Various
+Decoding Algorithms</h3>
+<p>为了统一支持各种复杂的解码策略（如 Parallel Sampling、Beam
+Search、Shared Prefix 等），vLLM
+在逻辑层将所有解码算法的内存操作高度抽象为了 <strong>3
+个核心方法（Primitives）</strong>：</p>
+<ul>
+<li><code>fork</code>：从现有序列克隆创建一条新序列，内部逻辑为继承页表并增加物理
+Block 的引用计数（Ref Count）。</li>
+<li><code>append</code>：为指定序列追加新生成的 token，触发
+PagedAttention 计算并按需写入或申请新 Block。</li>
+<li><code>free</code>：当序列遇到终止符或被 Beam Search
+剪枝时，释放该序列，将其页表对应物理 Block 的引用计数减 1，引用计数归 0
+时收回物理 Block。</li>
+</ul>
+<p>任何复杂的解码算法，在 vLLM 内部都可以看作是这 3
+种基本原语的组合序列。这种设计隐藏了复杂的底层物理共享细节，使得上层调度器能够极其优雅地支持混合解码算法请求的同
+Batch 处理。</p>
+<h2 id="conclusion">5. Conclusion</h2>
+<ul>
+<li>vLLM
+<ul>
+<li>PagedAttention：logic block id -&gt; physical block id</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LLM-Inference/">#LLM Inference</a>
+      
+        <a href="/tags/PagedAttention/">#PagedAttention</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention</div>
+      <div>https://arcsin2.cloud/posts/2026/11/3919429635/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/2460294148/" title="SGLang: Efficient Execution of Structured Language Model Programs">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">SGLang: Efficient Execution of Structured Language Model Programs</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/574365390/" title="ORCA: A Distributed Serving System for Transformer-Based Generative Models">
+                        <span class="hidden-mobile">ORCA: A Distributed Serving System for Transformer-Based Generative Models</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

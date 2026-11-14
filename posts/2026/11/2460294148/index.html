@@ -1,0 +1,1139 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="SGLang: Efficient Execution of Structured Language Model Programs arXiv 提交日期：12 Dec 2023 代码：SGLang 作者：    摘要  大语言模型正越来越多地被用于处理复杂任务，这些任务往往需要多次生成调用、高级提示（Prompt）技术、控制流以及结构化输入&#x2F;输出。然而，目前尚缺乏高效的系统来对">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SGLang: Efficient Execution of Structured Language Model Programs">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/2460294148/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="SGLang: Efficient Execution of Structured Language Model Programs arXiv 提交日期：12 Dec 2023 代码：SGLang 作者：    摘要  大语言模型正越来越多地被用于处理复杂任务，这些任务往往需要多次生成调用、高级提示（Prompt）技术、控制流以及结构化输入&#x2F;输出。然而，目前尚缺乏高效的系统来对">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2460294148/image-20261114214232074.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2460294148/image-20261114214241227.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2460294148/image-20261114214251949.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2460294148/image-20261114214305142.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2460294148/image-20261114214321291.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/2460294148/image-20261114214333059.png">
+<meta property="article:published_time" content="2026-11-14T12:48:10.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:44:04.407Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LLM Inference">
+<meta property="article:tag" content="SGLang">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/2460294148/image-20261114214232074.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>SGLang: Efficient Execution of Structured Language Model Programs - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="SGLang: Efficient Execution of Structured Language Model Programs"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:48" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          21 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">SGLang: Efficient Execution of Structured Language Model Programs</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2312.07104">SGLang: Efficient
+Execution of Structured Language Model Programs</a></li>
+<li>arXiv 提交日期：12 Dec 2023</li>
+<li>代码：<a
+target="_blank" rel="noopener" href="https://github.com/sgl-project/sglang">SGLang</a></li>
+<li>作者： <img src="/posts/2026/11/2460294148/image-20261114214232074.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214232074"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>大语言模型正越来越多地被用于处理复杂任务，这些任务往往需要多次生成调用、高级提示（Prompt）技术、控制流以及结构化输入/输出。然而，目前尚缺乏高效的系统来对这类应用进行编程与执行。为此，我们提出了
+SGLang——一个用于高效执行复杂大语言模型程序的系统。</p>
+<p>SGLang
+由前端语言和后端运行时组成。前端通过提供用于生成与并行控制的原语简化了编程逻辑；后端运行时则通过创新性的优化技术来加速执行，包括用于键值缓存（KV
+Cache）复用的
+RadixAttention，以及用于更高速结构化输出解码的压缩有限状态机（Compressed
+Finite State Machines）。</p>
+<p>实验表明，在涵盖 Agent 控制、逻辑推理、Few-shot 学习基准、JSON
+解码、检索增强生成（RAG）流水线和多轮对话等多种大语言模型及多模态模型任务中，SGLang
+相比现有最先进的推理系统实现了最高 6.4 倍 的吞吐量提升。</p>
+<p>项目代码已开源：https://github.com/sgl-project/sglang。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<img src="/posts/2026/11/2460294148/image-20261114214241227.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214241227">
+<p><br></p>
+<ul>
+<li>LM Program：
+<ul>
+<li>定义：指使用程序来调度和控制大语言模型（LLM）生成过程的编程范式（Language
+Model Programs，LM Programs）。它将多轮规划、推理、工具调用以及各种高级
+Prompt 技术（如 Few-shot、Self-consistency、Tree-of-thought
+等）统一封装为结构化的多调用生成序列。</li>
+<li>特点：
+<ul>
+<li><strong>多调用与控制流交织</strong>：通常包含多次存在依赖关系的 LLM
+生成调用，并穿插分支、循环等控制流，以完成复杂任务并提升生成质量。</li>
+<li><strong>结构化输入与输出</strong>：接收结构化输入并产生结构化输出（如
+JSON 格式），从而支持 LM Program
+的模块化组合以及与现有软件系统的无缝整合。</li>
+</ul></li>
+</ul></li>
+<li>LM Program 存在的问题：
+<ul>
+<li><strong>前端开发繁琐且困难</strong>：由于 LLM
+输出的非确定性，开发人员需要编写大量复杂的字符串拼接、手动的 Prompt
+调优、脆弱的输出解析以及并发控制逻辑，导致代码可读性极差且容易出错。</li>
+<li><strong>后端执行严重低效</strong>：现有主流推理引擎（如
+vLLM、TGI、TensorRT-LLM）由于无法直接感知上层程序的 Workload
+结构，导致严重的计算与显存浪费：
+<ul>
+<li><strong>KV Cache
+重复计算</strong>：复杂工作流中存在大量共享前缀，但现有系统在单个请求结束后直接丢弃
+KV Cache，无法在多个调用间自动复用。</li>
+<li><strong>结构化解码速度受限</strong>：在 JSON
+等规则约束解码时，现有系统与语法自动机解耦，仅能逐 Token
+掩码过滤并预测，无法一次性批量解码多 Token 的确定性字符串。</li>
+</ul></li>
+</ul></li>
+<li>本文提出的解决方法：SGLang（<strong>S</strong>tructured
+<strong>G</strong>eneration <strong>Lang</strong>uage for LLMs）
+<ul>
+<li>front-end language
+<ul>
+<li>作为嵌入在 Python 中的领域特定语言（DSL），提供了用于文本生成（如
+<code>extend</code>、<code>gen</code>、<code>select</code>）和并行控制（如
+<code>fork</code>、<code>join</code>）的语言原语。</li>
+<li>兼容 Python 的控制流和第三方库；其异步流解释器将 Prompt
+状态管理为数据流，实现程序内的高效并发与同步控制。</li>
+</ul></li>
+<li>back-end runtime
+<ul>
+<li><strong>RadixAttention</strong>：利用 Radix Tree
+在显存中管理所有请求的 KV Cache，配合 LRU
+淘汰策略与缓存感知调度算法，实现跨请求、跨分支前缀复用。</li>
+<li><strong>Compressed
+FSM（压缩有限状态机）</strong>：分析正则约束，将单向确定转移路径压缩为单边，实现多
+Token 一次性批量解码（Jump-Forward）。</li>
+<li><strong>API Speculative Execution（API 推测执行）</strong>：针对
+GPT-4 等黑盒 API 节点，通过 APT 推测执行优化多轮调用 LLM
+程序的效率。</li>
+</ul></li>
+</ul></li>
+<li>效果：
+<ul>
+<li>在 Agent 控制、逻辑推理、Few-shot 基准、JSON 解码、RAG
+和多轮对话等多种开源大语言模型及多模态模型（如 LLaVA）任务中，相比
+Guidance、vLLM、LMQL 等最新系统，SGLang 实现了最高 6.4×
+的吞吐量提升。</li>
+</ul></li>
+</ul>
+<h2 id="programming-model">2. Programming Model</h2>
+<img src="/posts/2026/11/2460294148/image-20261114214251949.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214251949">
+<p><br></p>
+<ul>
+<li>上图展示了使用 SGLang DSL 实现：使用 LLM 进行看图写论文评分。
+<ul>
+<li>函数参数含义：
+<ul>
+<li>状态 <code>s</code>：使用 <code>+=</code> 将系统提示词、图片路径
+<code>path</code> 和文章 <code>essay</code> 追加到 Prompt 状态。</li>
+<li>图片路径 <code>path</code></li>
+<li>论文文本：<code>essay</code></li>
+</ul></li>
+<li>函数流程：
+<ul>
+<li>先判断图片与论文是否相关，不相关直接返回；</li>
+<li>相关的话从三个维度进行打分；</li>
+<li>输出总结并进行最终打分。</li>
+</ul></li>
+</ul></li>
+<li><strong>语言原语（Language Primitives）</strong>：
+<ul>
+<li><strong>生成控制</strong>：
+<ul>
+<li><code>gen</code>：调用模型生成文本，结果存入指定变量名中；支持
+<code>regex</code> 参数提供正则表达式约束（如 JSON Schema）。</li>
+<li><code>select</code>：计算并选择候选列表中概率最高的选项。</li>
+<li><code>+=</code> /
+<code>extend</code>：将新文本、变量或原语追加到当前 Prompt
+状态流中。</li>
+<li><code>[variable_name]</code>：提取指定生成变量的结果（如
+<code>s["related"]</code>）。</li>
+</ul></li>
+<li><strong>并发与分叉</strong>：
+<ul>
+<li><code>fork</code>：基于当前 Prompt
+状态创建多个并发分支（Forks）。</li>
+<li><code>join</code>：阻塞并归并多个分支的 Prompt 状态。</li>
+</ul></li>
+<li><strong>多模态扩展</strong>：
+<ul>
+<li><code>image</code> /
+<code>video</code>：直接接收并处理图像与视频输入。</li>
+</ul></li>
+</ul></li>
+<li><strong>运行时优化切入点（Runtime Opportunities）</strong>：
+<ul>
+<li><strong>RadixAttention</strong>：利用 <code>fork</code>
+原语透传的前端 Hint，自动捕获并复用跨请求/跨分支的 KV Cache。</li>
+<li><strong>Compressed FSM</strong>：针对 <code>gen(regex=...)</code>
+的确定性路径，压缩转移状态实现 Jump-Forward 批量解码。</li>
+<li><strong>API Speculative Execution</strong>：针对 GPT-4 等黑盒 API
+节点，通过推测执行减少重复 Prompt 发送与计费。</li>
+</ul></li>
+</ul>
+<h2 id="efficient-kv-cache-reuse-with-radixattention">3. Efficient KV
+Cache Reuse with RadixAttention</h2>
+<p>RadixTree 随着 requests 变化而变化示意图如下：</p>
+<img src="/posts/2026/11/2460294148/image-20261114214305142.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214305142">
+<p><br></p>
+<p>上图展示的流程解释如下：</p>
+<ol type="1">
+<li><strong>Step (1) — 初始状态</strong>：Radix Tree 初始状态为空。</li>
+<li><strong>Step (2) — 首次对话处理</strong>：服务器处理传入的用户消息
+<code>"Hello!"</code> 并生成回复
+<code>"Hi!"</code>。系统提示词（<code>"You are a helpful assistant"</code>）、用户消息（<code>"Hello!"</code>）和模型回复（<code>"Hi!"</code>）被合并为一条单边并连接到一个新节点（节点
+a）。</li>
+<li><strong>Step (3) — 对话延续与缓存复用</strong>：接收到同一对话的新
+Prompt。服务器在 Radix Tree 中成功匹配到该 Prompt
+的前缀（即第一轮对话历史），直接复用已有的 KV
+Cache，并将新一轮对话作为新节点（节点 b）追加到树中。</li>
+<li><strong>Step (4) — 新会话开启与节点拆分</strong>：开启一个新的 Chat
+会话。为了让两个不同的 Chat 会话能够共享公共的系统提示词前缀，步骤 (3)
+中的节点 <code>b</code> 被拆分为两个节点（节点 c 和节点 d）。</li>
+<li><strong>Step (5) — 显存限制与 LRU 淘汰</strong>：第二个 Chat
+会话继续进行。但由于达到了显存容量上限，步骤 (4) 中的节点 <code>c</code>
+被 LRU 策略驱逐（Evict）；新一轮对话被追加在节点 <code>d</code>
+之后。</li>
+<li><strong>Step (6) —
+无共享前缀请求与根节点分裂</strong>：服务器收到一个 Few-shot
+学习查询。由于该新查询与现有树节点没有任何公共前缀，根节点发生分裂并插入新节点（节点
+e）。</li>
+<li><strong>Step (7) — 批量 Few-shot
+请求与多路共享</strong>：服务器收到一批额外的 Few-shot
+学习查询。由于这些查询共享同一组 Few-shot 示例，系统将步骤 (6) 中的节点
+<code>e</code> 进行拆分，使这组示例可以被多个并发请求共享（生成节点 f,
+g, h）。</li>
+<li><strong>Step (8) — LRU 驱逐非活跃会话</strong>：第一个 Chat
+会话收到新消息。由于第二个 Chat 会话的节点（节点 <code>g</code> 和
+<code>h</code>）属于最久未使用的节点，系统将其驱逐以腾出显存空间，并追加新对话节点（节点
+i）。</li>
+<li><strong>Step (9) — Self-consistency
+采样与空间清理</strong>：服务器收到对步骤 (8) 中节点 <code>j</code>
+所含问题进行多答案采样的请求（常用于 Self-consistency
+提示）。为了给这批并发采样请求腾出显存，系统驱逐了步骤 (8) 中的节点
+<code>i</code>、<code>k</code> 和 <code>l</code>。</li>
+</ol>
+<p><strong>RadixAttention</strong></p>
+<ul>
+<li><strong>Radix Tree（基数树）数据结构</strong>：
+<ul>
+<li>系统在 CPU 侧维护一棵 Radix Tree，树的边（Edge）标记为连续的 Token
+ID 序列，节点（Node）映射到 GPU 中非连续的、以页（Page）为单位存储的 KV
+Cache 张量指针。</li>
+<li>相较于传统 Trie 树，Radix Tree 允许单条边包含变长的 Token
+序列，降低了内存占用。</li>
+</ul></li>
+<li><strong>统一内存池（Unified Memory Pool）与动态分配</strong>：
+<ul>
+<li>系统不预先划分固定大小的专用 Cache 显存池，而是让“已缓存的历史
+Token”与“当前正在运行的 Request”共享同一个 GPU 物理显存池。</li>
+<li>当等待队列中待处理的请求增多时，系统会自动驱逐历史缓存以扩大 Batch
+Size；在空闲时则尽可能保留缓存。</li>
+</ul></li>
+<li><strong>引用计数（Reference Counter）与 LRU 叶子节点驱逐</strong>：
+<ul>
+<li>在 Continuous Batching
+动态批处理中，每个树节点维护一个引用计数，记录当前有多少个正在运行的请求在使用该节点。引用计数大于
+0 的节点不可被驱逐。</li>
+<li>当显存不足需要回收时，系统执行 <strong>LRU（Least Recently
+Used）淘汰策略</strong>，且<strong>严格优先驱逐叶子节点（Leaf
+Nodes）</strong>。驱逐叶子节点可以保留它们的公共祖先节点，使公共前缀继续留在显存中供后续请求复用。</li>
+</ul></li>
+</ul>
+<p><strong>Cache-aware scheduling</strong></p>
+<p>如果调度器随机或仅按先到先服务（FCFS）顺序处理请求，会导致在无关请求间频繁切换，触发严重缓存抖动（Cache
+Thrashing）。</p>
+<ul>
+<li><strong>最长共享前缀优先（Longest-Shared-Prefix-First）</strong>：
+<ul>
+<li>在调度等待队列中的请求时，系统计算各请求与当前 Radix Tree
+中已知节点的匹配前缀长度，优先将匹配共享前缀最长的请求打包打入下一个
+Batch。</li>
+</ul></li>
+</ul>
+<p>调度算法伪代码如下：</p>
+<img src="/posts/2026/11/2460294148/image-20261114214321291.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214321291">
+<p><br></p>
+<ul>
+<li>需要遍历 waiting queue 做 RadixTree 前缀匹配，以实现最高理论 KV
+Cache 命中率；在线 serving 场景还需要同时考虑 request 排队时延 &amp;
+饥饿问题。</li>
+</ul>
+<p><strong>Distributed Cases</strong></p>
+<ul>
+<li><strong>张量并行（TP）</strong>：各 GPU Worker 分片存储物理 KV
+Cache，而 CPU 侧的 Radix Tree 逻辑完全一致，树操作无需额外的 CUDA
+跨卡同步。</li>
+<li><strong>数据并行（DP）</strong>： Router 维护全局
+Meta-Tree（元树），各 Worker 维护本地 Sub-tree。Router 根据请求与 Worker
+的前缀亲和度（Affinity）做负载均衡分发，并在后台异步低峰期弱一致同步驱逐状态。</li>
+</ul>
+<h2
+id="efficient-constrained-decoding-with-compressed-finite-state-machine">4.
+Efficient Constrained Decoding with Compressed Finite State Machine</h2>
+<img src="/posts/2026/11/2460294148/image-20261114214333059.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214333059">
+<p><br></p>
+<p><strong>问题</strong></p>
+<p>在此之前的框架（如 Outlines、Guidance、vLLM
+早期）处理结构化输出（如：JSON 等）的方法是：</p>
+<ol type="1">
+<li>将正则表达式或 JSON 语法转化为<strong>有限状态机（Finite State
+Machine, FSM）</strong>。</li>
+<li>在模型解码时，维护当前的 FSM 状态。每生成下一个 Token 前，查询 FSM
+找出所有合法的候选 Token，把非法 Token 的 Logits 概率设为 <span
+class="math inline">\(-\infty\)</span>（即 Logits Mask 过滤）。</li>
+<li><strong>缺陷</strong>：这种做法必须<strong>逐
+Token（One-token-at-a-time）预测</strong>。但在 JSON
+等语法中，存在大量<strong>结果绝对确定</strong>的常量字符串（例如
+<code>&#123;"summary": "</code>）。在 FSM
+图中，这些节点之间的转移路径是唯一的（Singular
+Transition）。传统系统因为 FSM 与模型推理引擎解耦，依然让 GPU
+跑多次昂贵的自回归前向传播（Forward Pass）来一次产生一个
+Token，造成极大的延迟与算力浪费。</li>
+</ol>
+<p><strong>SGLang 解决方法</strong></p>
+<p>SGLang 提出了<strong>压缩有限状态机（Compressed
+FSM）</strong>，打破了 FSM 与推理引擎之间的壁垒：</p>
+<ol type="1">
+<li><strong>边压缩（Edge Compression）</strong>：分析 FSM
+图结构，将连续的“单向确定转移边（Singular-transition
+edges）”压成一条<strong>“压缩边（Compressed
+Edge）”</strong>。例如将单字符转移的 <code>&#123;'</code>, <code>s</code>,
+<code>u</code>, <code>m</code>, <code>m</code>, <code>a</code>,
+<code>r</code>, <code>y</code>, <code>"</code>, <code>:</code>, }
+直接合成一整条字符串边 <code>&#123;"summary": "</code>。</li>
+<li><strong>跳跃解码（Jump-Forward Decoding）</strong>：当 FSM
+处于压缩边时，系统<strong>完全跳过 GPU 的自回归采样与 Logits Mask
+计算</strong>，直接把这段确定的字符串一次性追加到输入中，跑单次
+Prefill（Forward Pass）。这相当于将数十步自回归解码压缩为 1 次
+Forward。</li>
+<li><strong>处理分词失配（Retokenization
+Artifacts）</strong>：直接追加字符串可能会破坏模型 Tokenizer
+的分词对齐（如 <code>&#123;"</code> 和 <code>summary</code>
+连在一起可能会被切成不同的 Token）。SGLang 在进行 Jump-Forward
+时，会把前文与压缩字符串一起用原生 Tokenizer
+重新分词（Retokenize），确保模型输入状态严格一致。</li>
+</ol>
+<h2 id="efficient-endpoint-calling-with-api-speculative-execution">5.
+Efficient Endpoint Calling with API Speculative Execution</h2>
+<p><strong>问题</strong></p>
+<p>在前文的第 3 节（RadixAttention）和第 4 节（Compressed
+FSM）中，针对的都是开源权重模型（Open-weight
+Models），系统可以通过直接控制 GPU 显存中的 KV Cache
+或修改模型前向传播时的 Logits Mask 来实现加速。</p>
+<p>但在面对 GPT-4 等闭源模型时，开发者只能调用黑盒 API Endpoint：</p>
+<ul>
+<li><strong>重复计费与高延迟</strong>：在一个包含多次 <code>gen</code>
+的程序中（例如：先生成姓名
+<code>gen("name", stop="\n")</code>，再生成职业
+<code>gen("job", stop="\n")</code>），朴素的实现方式必须发起<strong>两次独立的
+API 请求</strong>。</li>
+<li><strong>重复
+Context</strong>：在第二次调用时，用户必须将前面的长上下文（Context）以及第一次生成的内容重新发送给
+API，导致用户<strong>为相同的上下文反复支付昂贵的 Input Token
+费用</strong>，同时也增加了多次 HTTP 网络往返的延迟。</li>
+</ul>
+<p><strong>SGLang 解决方法</strong></p>
+<ol type="1">
+<li><strong>忽略 Stop 条件多生成（Over-generation）</strong>：
+在发起第一次 <code>gen</code> 调用时，SGLang
+解释器会开启推测模式，<strong>故意忽略当前的</strong>
+<strong>stop</strong> <strong>终止符约束</strong>，让闭源 API
+在生成完第一个目标字段后，顺着模版继续多生成若干个 Token。</li>
+<li><strong>前端匹配与截断（Client-side Matching）</strong>：
+前端解释器接收到这串较长的输出后，会自动拦截并暂存后续推测多生成的
+Token，然后对其进行模式匹配。</li>
+<li><strong>跳过后续 API 调用（Hit &amp; Reuse）</strong>：
+当程序执行到接下来的 <code>gen</code> 原语时，如果推测出来的 Token
+内容恰好匹配了后面的 Prompt
+模版与生成需求，解释器就<strong>直接使用推测结果，彻底取消下一次 API
+HTTP 请求</strong>。</li>
+</ol>
+<p><em>当前并无实际应用。</em></p>
+<h2 id="conclusion">6. Conclusion</h2>
+<ul>
+<li>SGLang
+<ul>
+<li>RadixAttention
+<ul>
+<li>KV Cache Reuse</li>
+</ul></li>
+<li>Compressed Finite State Machine
+<ul>
+<li>Improve decode speed</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LLM-Inference/">#LLM Inference</a>
+      
+        <a href="/tags/SGLang/">#SGLang</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>SGLang: Efficient Execution of Structured Language Model Programs</div>
+      <div>https://arcsin2.cloud/posts/2026/11/2460294148/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/112152009/" title="LoRA: Low-Rank Adaptation of Large Language Models">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">LoRA: Low-Rank Adaptation of Large Language Models</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/3919429635/" title="PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention">
+                        <span class="hidden-mobile">PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

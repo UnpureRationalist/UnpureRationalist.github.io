@@ -1,0 +1,1081 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="QLoRA: Efficient Finetuning of Quantized LLMs arXiv 提交日期：23 May 2023 代码：QLoRA bitsandbytes 作者：    摘要  我们提出了 QLoRA，这是一种高效的微调方法，能够在保持完整 16 位微调任务性能的同时大幅降低显存占用，从而实现在单张 48GB GPU 上对 650 亿（65B）参">
+<meta property="og:type" content="article">
+<meta property="og:title" content="QLoRA: Efficient Finetuning of Quantized LLMs">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/4224266858/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="QLoRA: Efficient Finetuning of Quantized LLMs arXiv 提交日期：23 May 2023 代码：QLoRA bitsandbytes 作者：    摘要  我们提出了 QLoRA，这是一种高效的微调方法，能够在保持完整 16 位微调任务性能的同时大幅降低显存占用，从而实现在单张 48GB GPU 上对 650 亿（65B）参">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/4224266858/image-20261114214717682.png">
+<meta property="article:published_time" content="2026-11-14T12:48:46.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:47:28.036Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="QLoRA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/4224266858/image-20261114214717682.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>QLoRA: Efficient Finetuning of Quantized LLMs - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="QLoRA: Efficient Finetuning of Quantized LLMs"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:48" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          5.5k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          19 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">QLoRA: Efficient Finetuning of Quantized LLMs</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/pdf/2305.14314">QLoRA: Efficient
+Finetuning of Quantized LLMs</a></li>
+<li>arXiv 提交日期：23 May 2023</li>
+<li>代码：<a target="_blank" rel="noopener" href="https://github.com/artidoro/qlora">QLoRA</a> <a
+target="_blank" rel="noopener" href="https://github.com/bitsandbytes-foundation/bitsandbytes">bitsandbytes</a></li>
+<li>作者： <img src="/posts/2026/11/4224266858/image-20261114214717682.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114214717682"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>我们提出了
+<strong>QLoRA</strong>，这是一种高效的微调方法，能够在保持完整 16
+位微调任务性能的同时大幅降低显存占用，从而实现在单张 48GB GPU 上对 650
+亿（65B）参数规模的模型进行微调。QLoRA
+通过反向传播将梯度穿过一个已被冻结且经过 4
+位量化的预训练语言模型，并更新至低秩适配器（LoRA）中。</p>
+<p>我们最出色的模型系列命名为 <strong>Guanaco</strong>，它在 Vicuna
+基准测试中超越了此前所有开源的模型，在仅需单卡微调 24
+小时的情况下，达到了 ChatGPT 99.3% 的性能水平。QLoRA
+引入了一系列创新技术以在不牺牲性能的前提下节省显存：1）<strong>4-bit
+NormalFloat
+(NF4)</strong>：一种在信息论上针对正态分布权重达到最优的新数据类型；2）
+<strong>双重量化（Double
+Quantization）</strong>：通过对量化常数再次进行量化，进一步降低平均显存占用；3）
+<strong>分页优化器（Paged
+Optimizers）</strong>：用于有效管理训练过程中的显存峰值。</p>
+<p>我们使用 QLoRA 微调了 1,000 多个模型，涵盖 8
+个指令数据集、多种模型架构（LLaMA、T5）以及以往常规微调无法运行的大规模模型（如
+33B 和 65B
+参数模型），并对其指令遵循与对话能力进行了深入分析。实验结果表明，在小型高质量数据集上进行
+QLoRA 微调即可取得当前最优（SOTA）性能，甚至在使用比以往 SOTA
+更小的模型时依然成立。</p>
+<p>我们结合人工评估与 GPT-4 自动评估对对话模型性能进行了详细分析，证实
+GPT-4
+评估是人工评估的一种低成本且合理的替代方案。此外，我们发现当前的对话模型基准测试尚不足以完全精准可信地评估模型的真实能力水平。通过“挑劣分析（Lemon-picked
+analysis）”，我们展现了 Guanaco 相比 ChatGPT
+依然存在缺陷的具体失败案例。</p>
+<p>我们已开源所有的模型与代码，包括用于 4 位训练的 CUDA 内核。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li>背景：
+<ul>
+<li>已有量化方法主要为推理设计，无法用于训练/微调。</li>
+</ul></li>
+<li>QLoRA：通过冻结的 4-bit
+量化预训练模型反向传播梯度，并更新低秩适配器（LoRA）参数。
+<ul>
+<li><strong>4-bit
+NormalFloat</strong>：一种在信息论上针对零均值正态分布权重达到最优的新数据类型，实测表现显著优于传统的
+4-bit 整型（Int4）和 4-bit 浮点型（Float4）。</li>
+<li><strong>Double Quantization</strong>：一种对量化常数再次进行 8-bit
+量化的方法，平均每个参数可节省约 0.37 bit 显存（对于 65B 模型可节省约 3
+GB 显存）。</li>
+<li><strong>Paged Optimizers</strong>：利用 NVIDIA 统一内存（Unified
+Memory）特性，在处理长序列 Mini-batch 产生梯度检查点显存峰值时，自动在
+CPU RAM 与 GPU 显存间进行内存分页传输，避免 OOM。</li>
+</ul></li>
+<li>效果：
+<ul>
+<li><strong>显存大幅压减</strong>：将 65B 模型的微调显存开销从 &gt;780
+GB 降低至 &lt;48 GB（单张 48GB 专业级 GPU 即可微调 65B 模型；单张 24GB
+消费级 GPU 可微调 33B 模型），且运行速度与任务指标均未下降。</li>
+<li><strong>完全匹配 16-bit 性能</strong>：在各种模型规模（从 125M 到
+65B）及多项学术基准测试（MMLU、GLUE、Super-NaturalInstructions）中，完全复现了
+16-bit 全参数微调和 16-bit LoRA 的表现。</li>
+<li><strong>开源对话模型 Guanaco</strong>：基于 QLoRA 微调的 Guanaco 65B
+模型仅需单卡训练 24 小时，在 Vicuna 基准测试中达到了 ChatGPT 99.3%
+的性能水平；最小的 Guanaco 7B 仅需 5 GB 显存即可运行，性能超越 26 GB
+显存的 Alpaca 13B 达 20 个百分点以上。</li>
+</ul></li>
+</ul>
+<h2 id="background">2. Background</h2>
+<p><strong>Block-wise k-bit Quantization</strong></p>
+<ul>
+<li>朴素 int8 量化：
+<ul>
+<li>量化：通过输入张量的绝对最大值 <span
+class="math inline">\(\text{absmax}(X_{\text{FP32}})\)</span>
+进行归一化缩放，将其映射到 INT8 的数值区间 <span
+class="math inline">\([-127, 127]\)</span>。公式为 <span
+class="math inline">\(X_{\text{Int8}} =
+\text{round}\left(\frac{127}{\text{absmax}(X_{\text{FP32}})} \cdot
+X_{\text{FP32}}\right) = \text{round}(c_{\text{FP32}} \cdot
+X_{\text{FP32}})\)</span>，其中 <span
+class="math inline">\(c_{\text{FP32}}\)</span>
+为量化常数（缩放因子）。</li>
+<li>反量化：量化的逆操作，将 INT8 还原回浮点精度。公式为 <span
+class="math inline">\(\text{dequant}(c_{\text{FP32}}, X_{\text{Int8}}) =
+\frac{X_{\text{Int8}}}{c_{\text{FP32}}} =
+X_{\text{FP32}}\)</span>。</li>
+<li>问题：当输入张量中存在
+<strong>极端离群值（Outliers，即数值极大的异常点）</strong>
+时，会拉大整体缩放因子，导致量化桶（Quantization
+Bins）利用率极低，大部分桶内没有或很少有数值分布，从而产生严重的量化截断误差。</li>
+</ul></li>
+<li>分 block 量化：
+<ul>
+<li>将输入张量 <span class="math inline">\(X \in \mathbb{R}^{b \times
+h}\)</span> 展平并切分为 <span class="math inline">\(n = (b \times h) /
+B\)</span> 个大小为 <span class="math inline">\(B\)</span>
+的连续块（Block），<strong>每个 Block
+独立进行绝对最大值量化并拥有各自的量化常数</strong> <span
+class="math inline">\(c_i\)</span>。</li>
+<li><strong>优点</strong>：这种分块处理有效地隔离了离群值的影响，防止单个异常点破坏整个张量的量化精度。</li>
+</ul></li>
+</ul>
+<p><strong>Low-rank Adapters</strong></p>
+<ul>
+<li>LoRA
+<ul>
+<li><strong>冻结预训练基座模型参数</strong>，仅训练额外添加的低秩旁路适配器参数。</li>
+<li>将原始线性投影 <span class="math inline">\(Y = XW\)</span>（其中
+<span class="math inline">\(X \in \mathbb{R}^{b \times h}, W \in
+\mathbb{R}^{h \times o}\)</span>）扩充为低秩分解的形式：<span
+class="math inline">\(Y = XW + s X L_1 L_2\)</span>，其中 <span
+class="math inline">\(L_1 \in \mathbb{R}^{h \times r}\)</span>、<span
+class="math inline">\(L_2 \in \mathbb{R}^{r \times o}\)</span>（低秩维度
+<span class="math inline">\(r \ll \min(h, o)\)</span>），<span
+class="math inline">\(s\)</span>
+为标量缩放因子。梯度在反向传播时穿过冻结的基座权重，仅对低秩矩阵 <span
+class="math inline">\(L_1\)</span> 和 <span
+class="math inline">\(L_2\)</span> 进行参数更新。</li>
+</ul></li>
+</ul>
+<p><strong>Memory Requirement of Parameter-Efficient
+Finetuning</strong></p>
+<ul>
+<li>使用 LoRA 进行微调时显存占用情况：
+<ul>
+<li>微调过程中的显存大头来自于<strong>激活值梯度（Activation
+Gradients）</strong>，而非可训练的 LoRA 参数本身。</li>
+<li>以 LLaMA 7B 模型（Batch Size=1，序列长度=512）为例：
+<ul>
+<li><strong>4-bit 基座模型权重</strong>占用 <strong>5,048 MB</strong>
+显存。</li>
+<li><strong>LoRA 适配器参数</strong>（占原模型 0.2% 参数量）仅占用
+<strong>26 MB</strong> 显存。</li>
+<li>未使用梯度检查点时，<strong>LoRA 输入梯度</strong>占用 <strong>567
+MB</strong> 显存。</li>
+<li>开启梯度检查点（Gradient
+Checkpointing）后，输入梯度显存大幅压减至平均每序列 <strong>18
+MB</strong>。</li>
+</ul></li>
+</ul></li>
+<li><strong>核心结论</strong>：过度缩减 LoRA
+参数量对降低总显存收益微乎其微；相反，可以在 Transformer
+模型的所有线性层上全面插入 LoRA
+适配器，在几乎不增加显存负担的前提下最大程度恢复 16-bit
+全参数微调的性能。</li>
+</ul>
+<h2 id="qlora-finetuning">3. QLoRA Finetuning</h2>
+<h3 id="bit-normalfloat-quantization">3.1 4-bit NormalFloat
+Quantization</h3>
+<p><strong>理论背景</strong></p>
+<ul>
+<li>理论：
+<ul>
+<li>分位数量化（Quantile
+Quantization）是一种在信息论上最优的数据类型，它能确保输入张量的数值均匀分配到每个量化桶（Quantization
+Bin）中。</li>
+</ul></li>
+<li>问题：
+<ul>
+<li>传统分位数量化依赖于经验累积分布函数对输入张量的分位数进行估计，计算成本高昂；而采用
+SRAM
+分位数等快速近似算法会引入明显的估计误差，尤其在离群值（Outliers）上会产生较大的量化失真。</li>
+</ul></li>
+<li><strong>NF4 的构造与优化</strong>：
+<ul>
+<li><strong>正态分布假设</strong>：预训练神经网络的权重通常服从均值为
+0、标准差为 <span class="math inline">\(\sigma\)</span> 的正态分布 <span
+class="math inline">\(N(0,
+\sigma^2)\)</span>，因此所有权重张量都可以归一化到同一个固定分布中进行精准的分位数估算。</li>
+<li><strong>分位数映射</strong>：通过估计标准正态分布 <span
+class="math inline">\(N(0, 1)\)</span> 的 <span
+class="math inline">\(2^k + 1\)</span> 个分位数，将其归一化到 <span
+class="math inline">\([-1, 1]\)</span>
+区间，并通过绝对最大值缩放（Absmax
+Rescaling）将权重张量映射到同等范围。</li>
+<li><strong>非对称设计与精确零点</strong>：为了解决对称量化缺乏精确 0
+表示的问题（0 表示对于 Padding 和掩码补零至关重要），NF4
+采用了非对称设计：分别估计负数区域 <span
+class="math inline">\(2^{k-1}\)</span> 个分位数和正数区域 <span
+class="math inline">\(2^{k-1}+1\)</span> 个分位数，合并点集并消除重复的
+0，得到了具有离散零点且每个桶期望数值相等的 4-bit NormalFloat (NF4)
+数据类型。</li>
+</ul></li>
+</ul>
+<h3 id="double-quantization">3.2 Double Quantization</h3>
+<ul>
+<li>问题：
+<ul>
+<li>为保证 4-bit 量化精度，需要使用较小的块大小（Blocksize，如 <span
+class="math inline">\(W\)</span> 使用 blocksize = 64），但这会导致
+32-bit 量化常数 <span class="math inline">\(c_1^{\text{FP32}}\)</span>
+带来不小的显存开销，平均每个参数需额外占用 <span
+class="math inline">\(32 / 64 = 0.5\text{ bits}\)</span> 。</li>
+</ul></li>
+<li>Motivation：
+<ul>
+<li>量化常数本身也是一组浮点数张量，可以对其进行二次量化（Quantize the
+Quantization Constants），从而进一步压缩显存占用空间。</li>
+</ul></li>
+<li>量化过程：
+<ol type="1">
+<li>将第一层量化产生的 32-bit 常数 <span
+class="math inline">\(c_1^{\text{FP32}}\)</span>
+作为第二次量化的输入。</li>
+<li>先从 <span class="math inline">\(c_1^{\text{FP32}}\)</span>
+中减去均值 <span
+class="math inline">\(\mu_{c1}\)</span>（使正数常数归零中心化，以便使用对称量化）。</li>
+<li>对减去均值后的常数采用 blocksize = 256 进行 8-bit
+浮点（FP8）二次量化，得到压缩后的量化常数 <span
+class="math inline">\(c_1^{\text{FP8}}\)</span> 及第二级 32-bit 常数
+<span class="math inline">\(c_2^{\text{FP32}}\)</span> 。</li>
+<li>显存开销由 <span class="math inline">\(0.5\text{
+bits/param}\)</span> 降低至 <span class="math inline">\(8/64 + 32/(64
+\times 256) = 0.127\text{ bits/param}\)</span>，平均每个参数节省
+<strong>0.373 bits</strong>（对于 65B 模型可节省约 3 GB 显存）。</li>
+</ol></li>
+<li>反量化过程：
+<ul>
+<li>公式为 <span
+class="math inline">\(\text{doubleDequant}(c_2^{\text{FP32}},
+c_1^{\text{FP8}}, W_{\text{4bit}}) =
+\text{dequant}(\text{dequant}(c_2^{\text{FP32}}, c_1^{\text{FP8}}) +
+\mu_{c1}, W_{\text{4bit}}) = W_{\text{BF16}}\)</span> 。</li>
+</ul></li>
+</ul>
+<h3 id="paged-optimizers">3.3 Paged Optimizers</h3>
+<ul>
+<li><strong>运作机制</strong>：利用 NVIDIA 统一内存（CUDA Unified
+Memory）的分页传输功能，为优化器状态分配分页内存（Paged Memory）。当
+Mini-batch 序列较长导致梯度检查点触发显存峰值（Memory
+Spikes）时，系统会自动将暂不使用的优化器状态换出（Evict）至 CPU
+内存；在优化器更新步骤需要该状态时，再自动换回（Page-in）至 GPU
+显存。</li>
+<li><strong>解决痛点</strong>：解决了单卡微调超大模型（如 33B 和 65B
+参数规模）时因序列过长引发显存 Spike 导致的 Out-of-Memory (OOM)
+报错崩溃问题。</li>
+</ul>
+<h3 id="qlora">3.4 QLoRA</h3>
+<ul>
+<li><strong>形式化定义</strong>（针对单线性层及单 LoRA
+旁路的矩阵乘法）：</li>
+</ul>
+<p><span class="math display">\[
+Y_{\text{BF16}} = X_{\text{BF16}}
+\text{doubleDequant}(c_2^{\text{FP32}}, c_1^{\text{FP8}},
+W_{\text{NF4}}) + X_{\text{BF16}} L_1^{\text{BF16}} L_2^{\text{BF16}}
+\]</span></p>
+<p>其中 <span
+class="math inline">\(\text{doubleDequant}(c_2^{\text{FP32}},
+c_1^{\text{FP8}}, W_{\text{4bit}}) =
+\text{dequant}(\text{dequant}(c_2^{\text{FP32}}, c_1^{\text{FP8}}),
+W_{\text{4bit}}) = W_{\text{BF16}}\)</span>。</p>
+<ul>
+<li><strong>存储与计算数据类型分离</strong>：
+<ul>
+<li><strong>存储数据类型（Storage Data Type）</strong>：使用 4-bit
+NormalFloat (NF4) 存储冻结的预训练基座权重 <span
+class="math inline">\(W\)</span> 。</li>
+<li><strong>计算数据类型（Computation Data Type）</strong>：使用 16-bit
+BrainFloat (BFloat16) 进行矩阵乘法计算。</li>
+</ul></li>
+<li><strong>前向与反向传播逻辑</strong>：
+<ul>
+<li>在前向传播和反向传播过程中，实时将存储状态的 <span
+class="math inline">\(W_{\text{NF4}}\)</span> 解量化为计算状态的 <span
+class="math inline">\(W_{\text{BF16}}\)</span> 。</li>
+<li>反向传播时，利用 <span
+class="math inline">\(W_{\text{BF16}}\)</span> 通过链式法则计算输入梯度
+<span class="math inline">\(\frac{\partial E}{\partial X}\)</span>
+以向前一层传递，但仅计算并更新 16-bit BFloat16 格式的 LoRA 权重梯度
+<span class="math inline">\(\frac{\partial E}{\partial
+L_i}\)</span>，完全不更新基座权重 <span class="math inline">\(W\)</span>
+。</li>
+</ul></li>
+</ul>
+<h2 id="conclusion">4. Conclusion</h2>
+<ul>
+<li>QLoRA：Quant + LoRA
+<ul>
+<li>NF4 存储 &amp; BF16 计算</li>
+<li>主要创新：
+<ul>
+<li>NF4
+格式：对符合正态分布的预训练模型权重达到理论最优的量化结果。</li>
+<li>双重量化：进一步减少每个参数存储占用。</li>
+<li>Paged Optimizers：降低 OOM 风险。</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/QLoRA/">#QLoRA</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>QLoRA: Efficient Finetuning of Quantized LLMs</div>
+      <div>https://arcsin2.cloud/posts/2026/11/4224266858/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/112152009/" title="LoRA: Low-Rank Adaptation of Large Language Models">
+                        <span class="hidden-mobile">LoRA: Low-Rank Adaptation of Large Language Models</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

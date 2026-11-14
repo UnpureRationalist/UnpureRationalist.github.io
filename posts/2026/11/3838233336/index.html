@@ -1,0 +1,1165 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="0. Recap  Direct quantization for low-bit numbers  absmax: linearly scale according to max abs value zero-point: finding zero-point and scale  Layer-wise quantization approaches  AdaQuant &#x2F; K">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Systems 21: Parameter Efficient Fine-Tuning for LLM">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/11/3838233336/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="0. Recap  Direct quantization for low-bit numbers  absmax: linearly scale according to max abs value zero-point: finding zero-point and scale  Layer-wise quantization approaches  AdaQuant &#x2F; K">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3838233336/image-20261114210656268.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3838233336/image-20261114210709582.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3838233336/image-20261114210729258.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3838233336/image-20261114210738761.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/11/3838233336/image-20261114210752310.png">
+<meta property="article:published_time" content="2026-11-14T12:43:31.000Z">
+<meta property="article:modified_time" content="2026-11-14T13:08:01.915Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="LoRA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/11/3838233336/image-20261114210656268.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>LLM Systems 21: Parameter Efficient Fine-Tuning for LLM - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LLM Systems 21: Parameter Efficient Fine-Tuning for LLM"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-14 20:43" pubdate>
+          2026年11月14日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          33 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">LLM Systems 21: Parameter Efficient Fine-Tuning for LLM</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="recap">0. Recap</h2>
+<ul>
+<li>Direct quantization for low-bit numbers
+<ul>
+<li>absmax: linearly scale according to max abs value</li>
+<li>zero-point: finding zero-point and scale</li>
+</ul></li>
+<li>Layer-wise quantization approaches
+<ul>
+<li>AdaQuant / KD: ZeroQuant / LLM.int8()</li>
+</ul></li>
+<li>GPTQ
+<ul>
+<li>layer-wise quantization + compensation for errors + precompute</li>
+<li>accurately compress some of the largest publicly-available models
+down to 3 and 4 bits, and bring end-to-end speedups</li>
+</ul></li>
+</ul>
+<h2 id="overview-of-parameter-efficient-fine-tuning">1. Overview of
+Parameter Efficient Fine-Tuning</h2>
+<p><strong>Parameter Efficient Fine-tuning (PEFT)</strong></p>
+<p><strong>PEFT
+的核心思路</strong>是仅更新模型的<strong>一小部分参数或低秩矩阵</strong>，冻结大部分原始参数：</p>
+<ul>
+<li><strong>LoRA</strong>：权重梯度、优化器状态及 Adapter
+权重的显存开销大幅降低，使得微调 LLaMA-8B 的总显存需求降至 ~33GB，可单张
+A100 GPU 运行。</li>
+<li><strong>进一步结合量化（QLoRA）</strong>：将预训练模型权重压缩至
+4-bit，使得微调 LLaMA-8B 的显存需求进一步降低至 ~9.2GB。</li>
+</ul>
+<p><strong>PEFT Approaches 分类</strong></p>
+<img src="/posts/2026/11/3838233336/image-20261114210656268.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114210656268">
+<p><br></p>
+<ol type="1">
+<li><strong>选择性方法（Selective Methods）</strong>：
+<ul>
+<li><strong>原理</strong>：仅对模型参数的特定子集进行微调。</li>
+<li><strong>代表技术</strong>：BitFit、LN Tuning、Attention
+Tuning、Diff-Pruning 等。</li>
+</ul></li>
+<li><strong>重参数化方法（Reparameterization Methods）</strong>：
+<ul>
+<li><strong>原理</strong>：利用低秩（Low-rank）结构来表征参数的更新量。</li>
+<li><strong>代表技术</strong>：LoRA、ReLoRA、fLoRA、QLoRA、KronA
+等。</li>
+</ul></li>
+<li><strong>附加方法（Additive Methods）</strong>：
+<ul>
+<li><strong>原理</strong>：冻结原模型，通过在模型中添加额外的可训练层或参数来进行微调。主要包含两大子类：
+<ul>
+<li><strong>Adapters</strong>：在模型内部插入小型瓶颈层（如
+Adapters、Parallel Adapters、Compacter 等）。</li>
+<li><strong>Soft
+Prompts</strong>：在输入层或中间注意力层追加可训练的虚拟 Token/Prompt
+向量（如 Prompt Tuning、Prefix-Tuning、P-tuning 等）。</li>
+</ul></li>
+</ul></li>
+</ol>
+<p>Reference:</p>
+<ul>
+<li>Scaling Down to Scale Up: A Guide to Parameter-Efficient
+Fine-Tuning. Lialin et al. 2024.</li>
+</ul>
+<h2 id="lora-low-rank-adaptation">2. LoRA: Low-rank Adaptation</h2>
+<img src="/posts/2026/11/3838233336/image-20261114210709582.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114210709582">
+<p><br></p>
+<ul>
+<li><strong>核心思想</strong>：冻结预训练好的原始权重矩阵 <span
+class="math inline">\(W_0\)</span>，仅通过训练一个<strong>低秩分解更新矩阵</strong>
+<span class="math inline">\(\Delta W\)</span>
+来拟合微调的参数变化。</li>
+<li><strong>形式化描述</strong>：</li>
+</ul>
+<p><span class="math display">\[
+W&#39; = W_0 + \Delta W = W_0 + A \cdot B
+\]</span></p>
+<p>其中 <span class="math inline">\(A \in \mathbb{R}^{d \times
+r}\)</span>，<span class="math inline">\(B \in \mathbb{R}^{r \times
+d}\)</span>，且秩满足 <span class="math inline">\(r \ll d\)</span>。</p>
+<ul>
+<li><strong>作用位置</strong>：通常主要应用于 Transformer 的
+<strong>自注意力层（Self-Attention）</strong> 权重矩阵（如 <span
+class="math inline">\(W_q, W_v\)</span> 等），不应用于 FFN Linear
+层（认为 FFN Linear 权重存储了知识）。</li>
+<li><strong>无推理延迟（Zero Additional
+Latency）</strong>：微调结束进行推理时，只需提前将低秩矩阵融合进主模型
+<span class="math inline">\(W&#39; = W_0 + A \cdot
+B\)</span>，推理计算与标准大模型完全一致，不会增加任何额外计算耗时或延迟。</li>
+<li><strong>高效任务/领域切换</strong>：在不同下游任务间切换时，无需重新加载大模型主干，只需通过矩阵加减法替换
+LoRA 权重即可：<span class="math inline">\(W&#39;&#39; = W&#39; - A
+\cdot B + A&#39;&#39; \cdot B&#39;&#39;\)</span> ，其中 <span
+class="math inline">\(A&#39;&#39;, B&#39;&#39;\)</span> 为新任务的 LoRA
+权重。</li>
+<li><strong>前向传播（Forward）</strong>：输出计算为原始路径与低秩路径之和，即
+<span class="math inline">\(h = W_0 x + A \cdot B x\)</span>。</li>
+<li><strong>反向传播（Backward）</strong>：由于原始权重 <span
+class="math inline">\(W_0\)</span> 保持冻结，只需对小矩阵 <span
+class="math inline">\(A\)</span> 和 <span
+class="math inline">\(B\)</span> 计算梯度：</li>
+</ul>
+<p><span class="math display">\[
+\frac{\partial L}{\partial A} = \frac{\partial L}{\partial (W_0 x + A
+\cdot B x)} \cdot \frac{\partial (W_0 x + A \cdot B x)}{\partial A} =
+g_{out} \cdot (B x)^T, \quad  \\
+\\
+\frac{\partial L}{\partial B} = \frac{\partial L}{\partial (W_0 x + A
+\cdot B x)} \cdot \frac{\partial (W_0 x + A \cdot B x)}{\partial B} =
+(g_{out}^{T} \cdot A)^{T} x^T = (A^{T} \cdot g_{out}) x^T
+\]</span></p>
+<p><strong>Memory Consumption of LoRA Training</strong></p>
+<p>以 LLaMA-8B 为例：</p>
+<ul>
+<li><strong>可训练参数量</strong>：从 80亿（8B）减至约
+<strong>400万（4M）</strong>，权重仅占约 8MB。</li>
+<li><strong>优化器状态显存（Adam）</strong>：从 48GB 降至仅
+<strong>~24MB</strong>。</li>
+<li><strong>总工作显存</strong>：从全参数微调的 ~80GB 降低至
+<strong>~33GB</strong>，可直接在单张 NVIDIA A100 GPU 上运行。</li>
+</ul>
+<p><strong>实验分析与核心结论</strong></p>
+<ul>
+<li><strong>覆盖任务与基线</strong>：在自然语言理解（NLU，如
+RoBERTa/DeBERTa 运行 GLUE 榜单）、自然语言生成（NLG，如 GPT-2/GPT-3
+175B）以及数学推理（GSM8K）等多个任务上，与全参数微调及
+Adapter、Prefix-Tuning 等基线进行了对比。</li>
+<li><strong>秩</strong> <span class="math inline">\(r\)</span>
+<strong>的选择</strong>：实验表明，增加秩 <span
+class="math inline">\(r\)</span>
+并不一定会包含更多有意义的子空间。设置极小的秩（如 <span
+class="math inline">\(r = 8\)</span> 或 <span class="math inline">\(r =
+16\)</span>）就能达到甚至超越全参数微调的效果。</li>
+<li><strong>大模型扩展性（Scalability）</strong>：随着模型参数扩展至
+GPT-3 175B 和 LLaMA-70B，LoRA
+展现出极高的参数利用效率和出色的任务性能。</li>
+</ul>
+<h2 id="qlora-quantization-low-rank-training">3. QLoRA: Quantization +
+Low-rank training</h2>
+<h3 id="overview">3.1 Overview</h3>
+<ul>
+<li>QLoRA 属于 Quantization-Aware Training (QAT) 类方法。
+<ul>
+<li>Quantization-Aware Training (QAT)：integrates the weight conversion
+process during the training stage. often superior model
+performance.</li>
+</ul></li>
+<li>QLoRA = Low-rank + Quantized training</li>
+<li>主要创新点：
+<ul>
+<li>4-bit 正态分布参数存储（4-bit Normal Float for storage）；</li>
+<li>双重量化（Double Quantization）；</li>
+<li>分页优化器 (Paged Optimizers)；</li>
+</ul></li>
+<li>使用 BF16 类型进行计算（计算到某个层时，先反量化为 BF16
+类型再计算）。</li>
+</ul>
+<p><strong>QLoRA algorithm 整体流程</strong></p>
+<ul>
+<li>两种数据类型：
+<ul>
+<li>NF4（4-bit NormalFloat）存储格式；</li>
+<li>BF16 计算格式；</li>
+</ul></li>
+<li>算法流程：
+<ul>
+<li>将模型权重双重量化为 NF4 格式。</li>
+<li>将权重双重反量化为 BF16 格式。</li>
+<li>用 BF16 格式进行 forward 和 backward 计算。</li>
+<li>仅对 LoRA 参数计算梯度（BF16 格式）。</li>
+</ul></li>
+</ul>
+<h3 id="method">3.2 Method</h3>
+<h4 id="bit-normalfloat-nf4-数据类型">3.2.1 4-bit NormalFloat (NF4)
+数据类型</h4>
+<ul>
+<li><strong>背景与问题</strong>：标准的 4-bit 线性量化（如
+absmax）采用均匀划分区间的方式，在处理非均匀分布的数据时会引入较大的量化误差。</li>
+<li><strong>正态分布设计</strong>：由于预训练模型的权重通常呈现均值为 0
+的正态分布，NF4 专为这种分布建立了包含 16
+个非线性采样点的分位数查找表（Lookup Table）。</li>
+<li><strong>量化步骤</strong>：
+<ol type="1">
+<li>将权重按 64 个数字划分为一个 Block（Block size = 64）。</li>
+<li>找到该 Block 内的最大绝对值作为缩放因子（Scaling
+Factor），计算规范化数值 <span class="math inline">\(\hat{x} =
+\frac{x}{\text{scale}}\)</span> 。</li>
+<li>将规范化数值在 NF4 查找表中匹配最近邻点，输出对应的量化索引（范围为
+[-7, 8]）。</li>
+<li>整个模型共享一个 NF4 Lookup Table，每个 block 有各自的 scale
+和量化后数值表示。</li>
+</ol></li>
+<li><strong>反量化</strong>：前向计算时，通过查找表将 4-bit
+索引映射回浮点数，再乘以缩放因子恢复原值。</li>
+</ul>
+<p><strong>NF4 量化与反量化过程示意图</strong></p>
+<img src="/posts/2026/11/3838233336/image-20261114210729258.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114210729258">
+<p><br></p>
+<img src="/posts/2026/11/3838233336/image-20261114210738761.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114210738761">
+<p><br></p>
+<p><strong>Lookup Table 构建</strong></p>
+<img src="/posts/2026/11/3838233336/image-20261114210752310.png" srcset="/img/loading.gif" lazyload class="" title="image-20261114210752310">
+<p><br></p>
+<ul>
+<li><strong>直观理解</strong>：
+<ul>
+<li>由于预训练大模型权重在规范化后呈标准正态分布 <span
+class="math inline">\(\mathcal{N}(0, 1)\)</span>，传统 INT4
+的均匀划分（absmax）会导致高密度区域（0 附近）量化误差极高。NF4
+的核心就是<strong>在累积概率分布（CDF）上做等概率分位数划分</strong>，使每个
+4-bit
+量化区间在信息论上具有相同的期望概率，从而最大程度降低量化信息损失。</li>
+</ul></li>
+<li><strong>构建流程</strong>：
+<ol type="1">
+<li><strong>假设分布</strong>：假定规范化后的模型权重服从标准正态分布
+<span class="math inline">\(\mathcal{N}(0, 1)\)</span>。</li>
+<li><strong>概率分割与尾部裁剪</strong>：将累积概率分布划分，同时裁剪掉两端极小概率的极端尾部（避免离群点拉大区间）。</li>
+<li><strong>分位数映射
+(Z-score)</strong>：通过正态分布的反累积分布函数（Inverse CDF / Quantile
+Function），求出概率点对应的原始变量取值（Z-score）。</li>
+<li><strong>归一化缩放</strong>：将得到的 Z-score
+统一除以最大绝对值，缩放到 <span class="math inline">\([-1.0,
+1.0]\)</span> 区间，得到全局固定的 16 个 NF4 标量查找表。</li>
+</ol></li>
+</ul>
+<p><strong>NF4 v.s. Absmax 与量化方法的先验/假设</strong></p>
+<p>量化算法设计的本质：<strong>量化器（Quantizer）的效率，取决于其先验假设（Prior）与真实数据分布（Data
+Distribution）的匹配程度</strong>。</p>
+<p>从信息论与统计学的角度来看，对比 NF4 与 Absmax：</p>
+<ol type="1">
+<li>传统 Absmax / 线性量化（Uniform Quantization）
+<ul>
+<li><strong>先验假设</strong>：权重服从<strong>均匀分布</strong> <span
+class="math inline">\(W \sim \text{Uniform}[-a, a]\)</span>。</li>
+<li><strong>设计策略</strong>：采用 <strong>等间距步长（Fixed Step
+Size）</strong> 划分区间。</li>
+<li><strong>痛点</strong>：在大模型中，极少有权重会落在两端极端位置。按均匀分布划分，会导致大量采样点浪费在几乎没有权重的“空白区域”，而权重极其密集的
+0 附近区域却因为分辨率不够而产生了巨大的量化噪声。</li>
+</ul></li>
+<li>QLoRA 的 NF4（NormalFloat 4）
+<ul>
+<li><strong>先验假设</strong>：权重服从<strong>正态分布</strong> <span
+class="math inline">\(W \sim \mathcal{N}(0, \sigma^2)\)</span>。</li>
+<li><strong>设计策略</strong>：采用 <strong>等概率分位数（Equi-probable
+Quantiles）</strong> 划分区间。</li>
+<li><strong>优势</strong>：把采样点大量“压”在概率密度极高的高频区域（0
+附近），而在稀疏的尾部区域拉大间距。这本质上是在已知正态分布先验下，实现了<strong>信息熵最大化（Entropy
+Maximization）</strong>——让每一个 4-bit 编码所代表的概率质量相等。</li>
+</ul></li>
+</ol>
+<p>从 NF4 的原理更进一步，任意分布指定目标量化 bits（假设希望量化为
+<span class="math inline">\(b\)</span> 个
+bits），如何获取接近最优的量化结果？</p>
+<ul>
+<li><strong>只要已知任意连续概率密度函数</strong> <span
+class="math inline">\(f(x)\)</span><strong>，通过将其累积分布函数（CDF）在</strong>
+<span class="math inline">\([0, 1]\)</span> <strong>区间内做</strong>
+<span class="math inline">\(2^b\)</span>
+<strong>等分，再通过反函数</strong> <span
+class="math inline">\(F^{-1}(p)\)</span>
+<strong>求得映射标量，就能实现熵最大化（Maximum
+Entropy）的标量量化最优解。</strong></li>
+<li>理论基础：
+<ul>
+<li><strong>信息熵最大化（Max-Entropy）</strong>： 如果把 CDF 均匀切分为
+<span class="math inline">\(2^b\)</span>
+份，就能确保每个量化区间被数据落入的概率严格等于 <span
+class="math inline">\(\frac{1}{2^b}\)</span>。此时，量化后的离散随机变量达到了最大信息熵
+<span class="math inline">\(H = b\text{ bits}\)</span>，没有浪费任何 1
+bit 的编码容量。</li>
+<li><strong>NF4 的定位</strong>： NF4 恰恰就是这个通用理论在
+<strong>“先验分布</strong> <span class="math inline">\(f(x) =
+\mathcal{N}(0, 1)\)</span><strong>”</strong> 且
+<strong>“目标位数</strong> <span
+class="math inline">\(b=4\)</span><strong>”</strong> 时的特例实现。</li>
+</ul></li>
+<li>为什么这一量化方式没有被广泛使用？
+<ul>
+<li>对模型权重（静态）可行，但是对于激活值（分布动态变化）做量化，动态分布拟合的计算开销很大，导致量化耗时增加，无法补偿带来的量化精度提升。</li>
+<li>计算时需要先查找 Lookup Table 反量化为 BF16 等格式计算，无法利用 GPU
+硬件提供的原生 int4/int8 等计算加速。</li>
+<li>极端离群点（Outliers）与重尾分布的破坏（Salient Outliers
+Problem）：纯粹按 CDF 概率均匀切分时，由于离群点的发生概率极低（如小于
+<span
+class="math inline">\(0.01\%\)</span>），它们会被强行压缩挤进最大或最小的那个量化
+Bucket
+里，导致<strong>离群点的绝对数值精度发生巨大失真</strong>。而在大模型中，这些极少数的离群点往往承载了模型关键的注意力与推理能力。
+<ul>
+<li>后来的工作（如 AWQ、SmoothQuant、SpQR）退而求其次：不强行做纯 CDF
+量化，而是专门把这些 Outlier 抽出来保留为
+FP16，其余正常分布部分再做量化。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h4 id="双重量化-double-quantization-dq">3.2.2 双重量化 (Double
+Quantization, DQ)</h4>
+<ul>
+<li><strong>动机</strong>：为了保证量化精度，NF4 采用了较小的 Block
+size（64），但这导致每个 Block 需存储一个 FP32 缩放因子，产生 <span
+class="math inline">\(32 / 64 = 0.5\text{ bits/param}\)</span>
+的额外显存开销。</li>
+<li><strong>双重压缩机制</strong>：对第一级量化产生的缩放因子进行二次量化。它将每
+256 个 FP32 缩放因子看作一组，采用 <strong>FP8</strong>
+进行二次量化，仅保留一个 FP32 存储第二次量化的 Absmax 缩放因子。</li>
+<li><strong>显存节省</strong>：成功将缩放因子的显存开销从 0.5 bits/param
+大幅压缩至约 <strong>0.127 bits/param</strong>（0.125(<span
+class="math inline">\(\frac{8}{64}\)</span>) + 0.002(<span
+class="math inline">\(\frac{32}{64 \times 256}\)</span>)
+bits/param）。</li>
+<li><strong>前向计算公式</strong>：</li>
+</ul>
+<p><span class="math display">\[
+Y^{\text{BF16}} = X^{\text{BF16}}
+\text{doubleDequant}(c_1^{\text{FP32}}, c_2^{\text{k-bit}},
+W^{\text{NF4}}) + X^{\text{BF16}} L_1^{\text{BF16}} L_2^{\text{BF16}}
+\]</span></p>
+<p>其中 <span class="math inline">\(\text{doubleDequant}(\cdot)\)</span>
+函数在运行时将 NF4 权重重新解压为 BF16 参与矩阵运算。</p>
+<h4 id="分页优化器-paged-optimizers">3.2.3 分页优化器 (Paged
+Optimizers)</h4>
+<ul>
+<li><strong>动机</strong>：在大模型训练过程中，激活值或梯度数据的突发峰值容易导致
+GPU 显存溢出（OOM）。</li>
+<li><strong>工作机制</strong>：借助 NVIDIA Unified
+Memory（统一内存）技术，在内存与显存之间实现自动的页对页（Page-to-page）传输。
+<ul>
+<li>类似于操作系统中 <strong>CPU
+内存与磁盘之间的虚拟内存换页</strong>。</li>
+</ul></li>
+<li><strong>自动调度</strong>：将优化器状态分配在分页内存中；当 GPU
+显存出现临界溢出时，系统会自动将优化器状态换出（Evict）至 CPU
+内存，待进入优化器更新阶段时再重新拉回 GPU，有效规避了训练中断。</li>
+</ul>
+<h2 id="code-walkthrough">4. Code Walkthrough</h2>
+<h3 id="lora-code-walkthrough">4.1 LoRA Code Walkthrough</h3>
+<p>代码：</p>
+<ul>
+<li><a
+target="_blank" rel="noopener" href="https://github.com/microsoft/LoRA/blob/main/loralib/layers.py">LoRA</a></li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">LoRALayer</span>():<br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self, </span><br><span class="hljs-params">        r: <span class="hljs-built_in">int</span>, </span><br><span class="hljs-params">        lora_alpha: <span class="hljs-built_in">int</span>, </span><br><span class="hljs-params">        lora_dropout: <span class="hljs-built_in">float</span>,</span><br><span class="hljs-params">        merge_weights: <span class="hljs-built_in">bool</span>,</span><br><span class="hljs-params">    </span>):<br>	    <span class="hljs-comment"># LoRA rank</span><br>        self.r = r<br>        self.lora_alpha = lora_alpha<br>        <span class="hljs-comment"># Optional dropout</span><br>        <span class="hljs-keyword">if</span> lora_dropout &gt; <span class="hljs-number">0.</span>:<br>            self.lora_dropout = nn.Dropout(p=lora_dropout)<br>        <span class="hljs-keyword">else</span>:<br>            self.lora_dropout = <span class="hljs-keyword">lambda</span> x: x<br>        <span class="hljs-comment"># Mark the weight as unmerged</span><br>        self.merged = <span class="hljs-literal">False</span><br>        self.merge_weights = merge_weights<br><br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Linear</span>(nn.Linear, LoRALayer):<br>    <span class="hljs-comment"># LoRA implemented in a dense layer</span><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self, </span><br><span class="hljs-params">        in_features: <span class="hljs-built_in">int</span>, </span><br><span class="hljs-params">        out_features: <span class="hljs-built_in">int</span>, </span><br><span class="hljs-params">        r: <span class="hljs-built_in">int</span> = <span class="hljs-number">0</span>, </span><br><span class="hljs-params">        lora_alpha: <span class="hljs-built_in">int</span> = <span class="hljs-number">1</span>, </span><br><span class="hljs-params">        lora_dropout: <span class="hljs-built_in">float</span> = <span class="hljs-number">0.</span>,</span><br><span class="hljs-params">        fan_in_fan_out: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">False</span>, <span class="hljs-comment"># Set this to True if the layer to replace stores weight like (fan_in, fan_out)</span></span><br><span class="hljs-params">        merge_weights: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">True</span>,</span><br><span class="hljs-params">        **kwargs</span><br><span class="hljs-params">    </span>):<br>        nn.Linear.__init__(self, in_features, out_features, **kwargs)<br>        LoRALayer.__init__(self, r=r, lora_alpha=lora_alpha, lora_dropout=lora_dropout,<br>                           merge_weights=merge_weights)<br><br>        self.fan_in_fan_out = fan_in_fan_out<br>        <span class="hljs-comment"># Actual trainable parameters</span><br>        <span class="hljs-keyword">if</span> r &gt; <span class="hljs-number">0</span>:<br>	        <span class="hljs-comment"># LoRA 可学习参数</span><br>            self.lora_A = nn.Parameter(self.weight.new_zeros((r, in_features)))<br>            self.lora_B = nn.Parameter(self.weight.new_zeros((out_features, r)))<br>            self.scaling = self.lora_alpha / self.r<br>            <span class="hljs-comment"># 冻结原始参数</span><br>            <span class="hljs-comment"># Freezing the pre-trained weight matrix</span><br>            self.weight.requires_grad = <span class="hljs-literal">False</span><br>        self.reset_parameters()<br>        <span class="hljs-keyword">if</span> fan_in_fan_out:<br>            self.weight.data = self.weight.data.transpose(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>)<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">reset_parameters</span>(<span class="hljs-params">self</span>):<br>        nn.Linear.reset_parameters(self)<br>        <span class="hljs-keyword">if</span> <span class="hljs-built_in">hasattr</span>(self, <span class="hljs-string">&#x27;lora_A&#x27;</span>):<br>            <span class="hljs-comment"># initialize B the same way as the default for nn.Linear and A to zero</span><br>            <span class="hljs-comment"># this is different than what is described in the paper but should not affect performance</span><br>            nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(<span class="hljs-number">5</span>))<br>            <span class="hljs-comment"># B 要全 0 初始化，确保初始输出于原始模型一致</span><br>            nn.init.zeros_(self.lora_B)<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">train</span>(<span class="hljs-params">self, mode: <span class="hljs-built_in">bool</span> = <span class="hljs-literal">True</span></span>):<br>        <span class="hljs-keyword">def</span> <span class="hljs-title function_">T</span>(<span class="hljs-params">w</span>):<br>            <span class="hljs-keyword">return</span> w.transpose(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>) <span class="hljs-keyword">if</span> self.fan_in_fan_out <span class="hljs-keyword">else</span> w<br>        nn.Linear.train(self, mode)<br>        <span class="hljs-comment"># 模式切换时的权重融合与逆融合逻辑</span><br>        <span class="hljs-keyword">if</span> mode:<br>            <span class="hljs-keyword">if</span> self.merge_weights <span class="hljs-keyword">and</span> self.merged:<br>                <span class="hljs-comment"># Make sure that the weights are not merged</span><br>                <span class="hljs-comment"># 切回训练模式：从主模型权重中扣除 Adapter 权重</span><br>                <span class="hljs-keyword">if</span> self.r &gt; <span class="hljs-number">0</span>:<br>                    self.weight.data -= T(self.lora_B @ self.lora_A) * self.scaling<br>                self.merged = <span class="hljs-literal">False</span><br>        <span class="hljs-keyword">else</span>:<br>            <span class="hljs-keyword">if</span> self.merge_weights <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> self.merged:<br>                <span class="hljs-comment"># Merge the weights and mark it</span><br>                <span class="hljs-comment"># 进入推理模式：将 Adapter 权重加合并进主模型，消除推理延迟</span><br>                <span class="hljs-keyword">if</span> self.r &gt; <span class="hljs-number">0</span>:<br>                    self.weight.data += T(self.lora_B @ self.lora_A) * self.scaling<br>                self.merged = <span class="hljs-literal">True</span>       <br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, x: torch.Tensor</span>):<br>        <span class="hljs-keyword">def</span> <span class="hljs-title function_">T</span>(<span class="hljs-params">w</span>):<br>            <span class="hljs-keyword">return</span> w.transpose(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>) <span class="hljs-keyword">if</span> self.fan_in_fan_out <span class="hljs-keyword">else</span> w<br>        <span class="hljs-keyword">if</span> self.r &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> self.merged:<br>	        <span class="hljs-comment"># 训练或未合并状态：计算“原始矩阵路径 + 低秩旁路”</span><br>            result = F.linear(x, T(self.weight), bias=self.bias)            <br>            result += (self.lora_dropout(x) @ self.lora_A.transpose(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>) @ self.lora_B.transpose(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>)) * self.scaling<br>            <span class="hljs-keyword">return</span> result<br>        <span class="hljs-keyword">else</span>:<br>	        <span class="hljs-comment"># 已合并状态：直接执行单次普通线性计算</span><br>            <span class="hljs-keyword">return</span> F.linear(x, T(self.weight), bias=self.bias)<br></code></pre></td></tr></table></figure>
+<h3 id="qlora-code">4.2 QLoRA code</h3>
+<p>代码：</p>
+<ul>
+<li><a
+target="_blank" rel="noopener" href="https://github.com/artidoro/qlora/blob/main/examples/guanaco_7B_demo_colab.ipynb">QLoRA
+Inference Demo</a></li>
+</ul>
+<p>训练加载配置：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">import</span> torch<br><span class="hljs-keyword">from</span> transformers <span class="hljs-keyword">import</span> AutoModelForCausalLM, BitsAndBytesConfig<br><br><span class="hljs-comment"># 1. 设置 QLoRA 4-bit / 双重量化配置</span><br>compute_dtype = torch.bfloat16<br><br>quantization_config = BitsAndBytesConfig(<br>    load_in_4bit=<span class="hljs-literal">True</span>,                       <span class="hljs-comment"># 启用 4-bit 量化加载</span><br>    load_in_8bit=<span class="hljs-literal">False</span>,<br>    llm_int8_threshold=<span class="hljs-number">6.0</span>,<br>    llm_int8_has_fp16_weight=<span class="hljs-literal">False</span>,<br>    bnb_4bit_compute_dtype=compute_dtype,    <span class="hljs-comment"># 设置前向/反向计算的精度 (BF16)</span><br>    bnb_4bit_use_double_quant=<span class="hljs-literal">True</span>,          <span class="hljs-comment"># 启用双重量化 (Double Quantization)</span><br>    bnb_4bit_quant_type=<span class="hljs-string">&quot;nf4&quot;</span>,               <span class="hljs-comment"># 指定使用 4-bit NormalFloat (NF4) 数据类型</span><br>)<br><br><span class="hljs-comment"># 2. 从 Hugging Face 加载大模型（如 Llama-2-70B）</span><br>model = AutoModelForCausalLM.from_pretrained(<br>    <span class="hljs-string">&quot;meta-llama/Llama-2-70b&quot;</span>,<br>    quantization_config=quantization_config,<br>    device_map=<span class="hljs-string">&quot;auto&quot;</span><br>)<br></code></pre></td></tr></table></figure>
+<h2 id="conclusion">5. Conclusion</h2>
+<ul>
+<li>LoRA
+<ul>
+<li>LoRA/CIAT enables cost-effective adaptation of large models by
+modifying fewer parameters (low-rank).</li>
+<li>Scalability: Effective for giant models like GPT-3, making
+adaptation more accessible.</li>
+<li>Low-Data Efficacy: Superior in low-data settings, reducing the need
+for large datasets.</li>
+</ul></li>
+<li>QLoRA
+<ul>
+<li>QLoRA: double quantizing weights using NF4, computing in BF16</li>
+<li>QLoRA matches original Low-rank Adapter performance.</li>
+<li>1st method that enables fine-tuning of 33B LLM on a single consumer
+GPU</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/LoRA/">#LoRA</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LLM Systems 21: Parameter Efficient Fine-Tuning for LLM</div>
+      <div>https://arcsin2.cloud/posts/2026/11/3838233336/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/11/3300237491/" title="LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">LLM Systems 22: Flash Attention: Optimizing Attention for Modern Hardware</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/11/4083942997/" title="LLM Systems 20: LLM Quantization: GPTQ">
+                        <span class="hidden-mobile">LLM Systems 20: LLM Quantization: GPTQ</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

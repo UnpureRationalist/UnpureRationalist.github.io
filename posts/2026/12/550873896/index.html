@@ -1,0 +1,1464 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving arXiv 提交日期：18 Jan 2024（发表于 OSDI 2024） 代码：DistServe 作者：    摘要  DistServe 通过将 Prefill（预填） 与">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/550873896/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving arXiv 提交日期：18 Jan 2024（发表于 OSDI 2024） 代码：DistServe 作者：    摘要  DistServe 通过将 Prefill（预填） 与">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213422397.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213437605.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213448548.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213511625.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213521781.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213551971.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213609346.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213621288.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213635177.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213646900.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213657096.png">
+<meta property="article:published_time" content="2026-12-12T13:10:24.000Z">
+<meta property="article:modified_time" content="2026-12-12T13:38:01.703Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="PD Disaggregation">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/550873896/image-20261212213422397.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:10" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          11k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          37 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2401.09670">DistServe: Disaggregating
+Prefill and Decoding for Goodput-optimized Large Language Model
+Serving</a></li>
+<li>arXiv 提交日期：18 Jan 2024（发表于 OSDI 2024）</li>
+<li>代码：<a
+target="_blank" rel="noopener" href="https://github.com/LLMServe/DistServe">DistServe</a></li>
+<li>作者： <img src="/posts/2026/12/550873896/image-20261212213422397.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213422397"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>DistServe 通过将 <strong>Prefill（预填）</strong> 与
+<strong>Decoding（解码）</strong>
+计算进行<strong>解耦</strong>（Disaggregate），显著提升了大语言模型（LLM）的服务性能。现有的
+LLM Serving 系统通常将这两个阶段共置（Colocate）在相同的 GPU
+上，并在所有用户和请求之间对 Prefill 和 Decoding
+进行混合批处理。我们发现，这种策略不仅会导致严重的 Prefill 与 Decoding
+相互干扰，还会将两个阶段的资源分配和模型并行策略强行耦合在一起。LLM
+应用通常对每个阶段的独立延迟有特定要求：Prefill
+阶段关注首字延迟（TTFT），而 Decoding
+阶段关注每个请求的逐字输出延迟（TPOT）。在面临严格的延迟要求时，现有系统不得不牺牲其中一种延迟来满足另一种，或者通过过度配置计算资源来同时满足两者。</p>
+<p>DistServe 将 Prefill 和 Decoding 的计算分配到不同的 GPU
+上，从而彻底消除了 Prefill 与 Decoding 之间的相互干扰。根据应用对 TTFT
+和 TPOT 的具体要求，DistServe
+为每个阶段量身定制并联合优化其资源分配与模型并行策略。此外，DistServe
+还根据服务集群的网络带宽来部署（Place）这两个阶段，以最大限度地减少因解耦产生的通信开销。结果表明，DistServe
+显著提升了单 GPU 在同时满足 TTFT 和 TPOT
+约束下所能服务的最大请求速率（Per-GPU
+Goodput）。我们的评估表明，在各种主流 LLM、应用场景和延迟要求下，在保障
+&gt;90% 的请求满足延迟约束的前提下，相比现有最先进的系统，DistServe
+能够服务高达 <strong>7.4 倍</strong>的请求量，或承载 <strong>12.6
+倍</strong>更严苛的 SLO（Service-Level Objective）。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li><strong>背景</strong>：
+<ul>
+<li>SLO：
+<ul>
+<li>Profile：TTFT</li>
+<li>Decode：TPOT</li>
+</ul></li>
+<li>超额资源以达成 SLO：
+<ul>
+<li>为了保证服务质量，达到 SLO 约束，过度配置（Over-provision） GPU
+计算资源，导致单卡 Goodput（满足 SLO 下的单位 GPU
+最大服务吞吐量）较低，部署成本升高。</li>
+</ul></li>
+</ul></li>
+<li>已有系统 PD 共置在一个 GPU 上存在的<strong>问题</strong>：
+<ul>
+<li>Prefill-Decode 互相影响：
+<ul>
+<li>如下图 2 所示，在 Decode 请求 batch 内增加一个 Prefill 请求，由于
+Prefill 步骤耗时通常远长于单个 Decoding 步骤，混合批处理会导致 Batch
+内的 Decoding 步骤被较长的 Prefill 阻塞，显著拉长 TPOT。</li>
+<li>Decoding 任务的加入也会拉大 Prefill 耗时并增加 TTFT。</li>
+</ul></li>
+<li>Prefill 与 Decode 对时延的要求不同，对并行策略的要求因此也不同：
+<ul>
+<li>Prefill 阶段属于算力密集型，核心目标是降低单次执行时间以满足严格的
+TTFT SLO，因而更偏好张量并行。</li>
+<li>Decoding 阶段属于内存带宽密集型，且受限于显存保存 KV Cache，在 Batch
+Size 扩大时更依赖流水线并行来线性扩展吞吐量。</li>
+</ul></li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/550873896/image-20261212213437605.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213437605">
+<p><br></p>
+<ul>
+<li>观察到的<strong>实验现象</strong>：如下图所示
+<ul>
+<li>现有共置系统在 90% SLO 达成率下，单卡 A100 的最大 Goodput 仅有约 1.6
+reqs/s。</li>
+<li>若将两阶段物理解耦独立部署：Prefill-only 单卡可达 5.6
+reqs/s，Decode-only 单卡可达 10 reqs/s。配置 2 张 Prefill 卡与 1 张
+Decode 卡时，平均单卡 Goodput 可达 3.3 reqs/s（为共置系统的 2.1
+倍）。</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/550873896/image-20261212213448548.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213448548">
+<p><br></p>
+<ul>
+<li><strong>Motivation</strong>：
+<ul>
+<li>Prefill 和 Decoding 两个阶段在计算特性（Compute-bound vs.
+Memory-bound）、延迟目标（TTFT vs. TPOT）及模型并行偏好（TP vs.
+PP）上存在本质差异与强干扰。通过在物理层面上将 Prefill 和 Decoding
+解耦部署到不同的 GPU
+实例上，不仅能彻底消除相互干扰，还能打破并行策略与资源配置的强耦合，针对两阶段独立定制最佳并行策略与
+GPU 资源比例，从而最大化 Per-GPU Goodput。</li>
+</ul></li>
+<li><strong>方法</strong>：
+<ul>
+<li><strong>物理解耦架构</strong>：将系统划分为独立运行的 Prefill 实例与
+Decoding 实例。Prefill 实例处理 Prompt 并生成首个 Token，随后将生成的 KV
+Cache 传输给 Decoding 实例完成后续生成。</li>
+<li><strong>联合优化与自动化 Placement
+算法</strong>：构建推理执行模型与模拟器（Simulator），根据应用给定的
+TTFT/TPOT SLO 约束及集群网络带宽，自动为 Prefill 与 Decoding
+独立搜索最佳的 GPU
+分配、张量并行及流水线并行配置，并通过副本扩展（Replication）满足目标流量。</li>
+<li><strong>带宽感知部署与 Pull
+传输机制</strong>：在低跨节点带宽集群中，将同一模型 Stage 的 Prefill 和
+Decoding 段部署在同一节点内，强制通过节点内高带宽 NVLINK 传输 KV
+Cache；解码端采用异步 Pull 模式按需拉取 KV Cache，利用 Prefill
+端显存作为缓冲平滑突发流量。</li>
+</ul></li>
+<li><strong>效果</strong>：
+<ul>
+<li>在 OPT-13B 到 OPT-175B 模型以及 Chatbot、Code
+Completion、Summarization 等真实工作负载中，在保障 &gt;90% 请求满足 SLO
+的前提下，DistServe 相比现有最先进系统（vLLM、DeepSpeed-MII）提升了最高
+<strong>7.4 倍</strong>的服务请求吞吐量（Per-GPU Goodput），或承受
+<strong>12.6 倍</strong>更严苛的 SLO 约束。</li>
+<li>跨卡/跨节点 KV Cache 传输开销在总延迟中占比低于
+<strong>0.1%</strong>，超过 95% 请求的传输延迟小于 30ms。</li>
+</ul></li>
+</ul>
+<h2 id="background-and-motivation">2. Background and Motivation</h2>
+<h3 id="llm-inference">2.1 LLM Inference</h3>
+<p>几个关键概念：</p>
+<ul>
+<li>Prefill</li>
+<li>Decode</li>
+<li>kernel 执行过程：
+<ul>
+<li>加载模型权重/KV Cache：global memory -&gt; shared memory</li>
+</ul></li>
+<li>KV Cache</li>
+</ul>
+<h3 id="llm-serving-optimization">2.2 LLM Serving Optimization</h3>
+<ul>
+<li>Batching
+<ul>
+<li>Contiguous Batch</li>
+<li>Chunked Prefill</li>
+</ul></li>
+<li>Model parallelism
+<ul>
+<li>TP</li>
+<li>PP</li>
+<li>DP</li>
+</ul></li>
+</ul>
+<h3 id="problems-and-opportunities">2.3 Problems and Opportunities</h3>
+<ul>
+<li>Prefill-decoding interference：
+<ul>
+<li>问题：略，Introduction 部分已提及。</li>
+<li>缓解这一问题的尝试：
+<ul>
+<li>Chunked Prefill</li>
+<li>存在的问题
+<ul>
+<li>若 chunk size 过小，将导致无法充分利用 GPU，Prefill
+整体执行耗时反而增加。</li>
+<li>若增长 chunk size 以充分利用 GPU，则对 decode 影响增加，导致 TPOT
+增长。</li>
+<li>导致了更多的内存访问：模型权重与 KV Cache 都需要多次访问。</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Ineffective scheduling
+<ul>
+<li>Prefill 与 Decode 请求分别 batch 进行调度。</li>
+<li>问题：
+<ul>
+<li>导致 Decode 请求的排队时延增长。</li>
+<li>只做 Decode 的 batch 无法充分利用 GPU。</li>
+<li>优先级调度会影响另一个指标，导致优先级调度不可用。</li>
+</ul></li>
+</ul></li>
+<li>Resource and parallelism coupling
+<ul>
+<li>Prefill 更偏向 TP：通过将 GEMM 分到多个 GPUs 计算减少整体耗时，降低
+TTFT。</li>
+<li>Decode 阶段最佳并行策略与 batch size 有关。</li>
+<li>先有共置策略导致并行策略只能折中设置，导致资源过量供应和浪费。</li>
+</ul></li>
+<li><strong>Opportunities</strong>：PD 分离
+<ul>
+<li>instance：包含一份完整模型权重的若干个 GPUs。</li>
+<li>请求执行过程：
+<ul>
+<li>首先发送给 Prefill 节点进行计算，得到所有 prompts KV Cache；</li>
+<li>Decode 节点拉取 KV Cache 循环进行 decode。</li>
+</ul></li>
+<li>由于 Decode 过程 GPU 利用率更低，可以给一个 Decode 节点分配多个
+Prefill 节点，以提高 batch size 和 GPU 利用率。</li>
+<li>可以独立设置 Prefill/Decode 节点并行策略；独立扩缩容。</li>
+</ul></li>
+</ul>
+<h2 id="tradeoff-analysis">3. Tradeoff Analysis</h2>
+<h3 id="analysis-for-prefill-instance">3.1 Analysis for Prefill
+Instance</h3>
+<ul>
+<li>核心问题：
+<ul>
+<li>给定请求达到率，如何用最少的资源达到 TTFT 要求？</li>
+</ul></li>
+</ul>
+<p><strong>Batching strategy</strong></p>
+<img src="/posts/2026/12/550873896/image-20261212213511625.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213511625">
+<p><br></p>
+<ul>
+<li>如上图左侧所示，Prefill 阶段为计算受限，当 seq len
+足够长时，继续增加 batch size 并不能继续提升吞吐，反而让一个 batch
+内所有 request 的计算耗时都增加。</li>
+<li>因此，需要针对特定模型和 GPU，考虑当输入序列长度达到多少时，Prefill
+阶段变为计算受限，这一长度记作 <span class="math inline">\(L_m\)</span>
+。</li>
+<li>实际请求 prompts 通常有数百 token，因此 Prefill 阶段 batch size
+通常比较小。</li>
+</ul>
+<p><strong>Parallelism plan</strong></p>
+<img src="/posts/2026/12/550873896/image-20261212213521781.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213521781">
+<p><br></p>
+<ul>
+<li>上图左侧结果说明：当 QPS 较低时，TP 对降低 TTFT 更有益；当 QPS
+增长时，PP 对 TTFT 更有益。</li>
+<li>用排队论来建模 Prefill 阶段平均 TTFT，有：</li>
+</ul>
+<p><span class="math display">\[
+Avg\_TTFT = D + \frac{R D^2}{2(1 - RD)} \quad
+\]</span></p>
+<p>其中，<span class="math inline">\(D\)</span> 表示单个 request Prefill
+执行耗时（不考虑 batch，FCFS 调度）；假设请求按 Poisson
+过程到达，到达率为 <span class="math inline">\(R\)</span> （必须满足
+<span class="math inline">\(RD \lt 1\)</span>
+，即到达速率小于处理速率，否则队列将无限积压）。上式两项含义如下：</p>
+<ul>
+<li><strong>第一项</strong> <span
+class="math inline">\(D\)</span>：单次前向计算的纯执行时间（Execution
+Time）。</li>
+<li><strong>第二项</strong> <span class="math inline">\(\frac{R D^2}{2(1
+- RD)}\)</span>：请求在队列中等待 GPU 调度的排队延时（Queuing
+Delay）。</li>
+</ul>
+<p>若引入 <strong>PP 按层切分模型</strong>，单 Stage 执行时间 <span
+class="math inline">\(D_m \approx D/2\)</span>，总前向执行时间 <span
+class="math inline">\(D_s \approx D\)</span>（跨 Stage
+激活值传输开销极小可忽略）。推导出的平均 TTFT 为：</p>
+<p><span class="math display">\[
+Avg\_TTFT_{inter} = D_s + \frac{R D_m^2}{2(1 - R D_m)} = D + \frac{R
+D^2}{4(2 - RD)} \quad
+\]</span> - 执行耗时不变； - 排队耗时减小。</p>
+<p>若引入 <strong>TP 切分权重矩阵</strong>，引入加速系数 <span
+class="math inline">\(K\)</span>（<span class="math inline">\(1 &lt; K
+&lt;
+2\)</span>，反映因跨卡通信开销导致的非完美线性加速），单次执行时间缩短为
+<span class="math inline">\(D_{intra} = D/K\)</span>。推导出的平均 TTFT
+为：</p>
+<p><span class="math display">\[
+Avg\_TTFT_{intra} = \frac{D}{K} + \frac{R D^2}{2K(K - RD)} \quad
+\]</span></p>
+<ul>
+<li>执行耗时减小；</li>
+<li>排队耗时减小。</li>
+</ul>
+<p>根据上述 PP/TP TTFT 公式，得到以下结论：</p>
+<ul>
+<li><strong>低到达率（Low Arrival Rate</strong> <span
+class="math inline">\(R\)</span><strong>）/ 严苛 TTFT SLO
+场景</strong>： 在请求速率较低或 SLO 门槛极高时，纯计算执行时间（第一项
+<span class="math inline">\(D\)</span>）占据主导地位。由于 TP
+能够直接将单次物理计算耗时缩短为 <span
+class="math inline">\(D/K\)</span>，因此： <strong>在低负载或高 TTFT
+要求的场景下，TP（Intra-op Parallelism）占据绝对优势</strong>。</li>
+<li><strong>高到达率（High Arrival Rate</strong> <span
+class="math inline">\(R\)</span><strong>）场景</strong>： 随着请求到达率
+<span class="math inline">\(R\)</span>
+的升高，排队延时（第二项）迅速攀升并成为瓶颈。PP 将单个 Stage
+的耗时减半为 <span class="math inline">\(D_m \approx
+D/2\)</span>，从而显著降低了单个请求占用 GPU
+的时间，在<strong>高并发负载下展现出更高的吞吐与排队延时控制能力</strong>。</li>
+<li><strong>加速系数</strong> <span class="math inline">\(K\)</span>
+<strong>的敏感性</strong>： <span class="math inline">\(K\)</span> 受
+Prompt
+长度、模型架构及硬件跨卡通信带宽影响。如果集群跨卡带宽较低导致通信开销变大（<span
+class="math inline">\(K\)</span> 值下降），TP
+的收益会急剧削弱，从而改变整体的最优并行决策（如上述图 4b 所示）。</li>
+</ul>
+<h3 id="analysis-for-decoding-instance">3.2 Analysis for Decoding
+Instance</h3>
+<ul>
+<li>核心问题：
+<ul>
+<li>如何以最少的资源满足 TPOT 要求？</li>
+</ul></li>
+</ul>
+<p><strong>Batching strategy</strong></p>
+<ul>
+<li>Decode 为内存带宽受限，增加 batch size 可以提升 GPU
+利用率和吞吐。</li>
+<li>Decode batch size 大小直接受限于 GPU
+显存容量，因为系统必须在显存中维护所有活跃请求的 KV Cache。</li>
+</ul>
+<p><strong>Parallelism plan</strong></p>
+<img src="/posts/2026/12/550873896/image-20261212213551971.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213551971">
+<p><br></p>
+<ul>
+<li>TP
+<ul>
+<li><strong>作用与必要性</strong>：TP 通过切分 GEMM 算子直接压低单次前向
+step 的物理执行耗时。当应用对 TPOT SLO 要求极其严苛时，选用 TP
+可以降低单步延迟以达到 SLO。</li>
+<li><strong>局限性</strong>：随着 TP 并行度增加，频繁的跨卡通信（如
+All-Reduce）以及算子切分后的计算效率下降，会导致延迟降低出现明显的收益递减。</li>
+</ul></li>
+<li>PP
+<ul>
+<li><strong>作用与优势</strong>：PP 按层切分模型，跨 Stage
+仅传递激活张量（Activation），通信开销极低。能够近乎线性地扩展系统的
+Token 吞吐量，并按比例扩充集群可容纳 KV Cache 的总显存容量。</li>
+<li><strong>策略建议</strong>：在利用 TP 将单步物理延迟压至满足 TPOT SLO
+门槛之后，应优先使用 PP 来线性堆叠吞吐量与并发容量。</li>
+</ul></li>
+<li>DP
+<ul>
+<li>在模型显存能够放入单卡或单组并行卡的前提下，直接复制模型实例不仅能线性扩展系统的服务速率上限，还能将请求到达率
+<span class="math inline">\(R\)</span> 分流为 <span
+class="math inline">\(R/N\)</span>，从而有效降低排队延时，代价是需要占用额外的显存来保存模型权重。</li>
+</ul></li>
+</ul>
+<h3 id="practical-problems">3.3 Practical Problems</h3>
+<ul>
+<li>PD 分离在实际部署/实现时会遇到的问题：
+<ul>
+<li>Variable prefill length：
+<ul>
+<li><strong>问题</strong>：真实应用中的 Prompt
+长度存在剧烈的不均匀性。当 Prefill 实例采用流水线并行（Inter-op /
+PP）切分模型时，不同长度的请求会导致各个 Pipeline Stage
+的计算耗时产生严重偏差，从而在 Stage
+之间触发大量的<strong>流水线气泡（Pipeline
+Bubbles）</strong>。这直接破坏了理论 M/D/1 排队模型的理想运行状态。</li>
+<li><strong>解决思路</strong>：DistServe
+不依赖单一静态推导，而是通过真实 Workload
+数据集建模。在运行时调度中，系统以<strong>总 Token 数量</strong>作为
+Batch 执行时间的评估指标，将短 Prompt 拼接、长 Prompt 拆分，使得调度到
+Prefill 实例的每个 Batch 总 Token 数尽量贴近 GPU 算力饱和临界值 <span
+class="math inline">\(L_m\)</span>，从而平抑 Stage
+间的耗时差异并消除气泡。</li>
+</ul></li>
+<li>Communication overhead：
+<ul>
+<li><strong>问题</strong>：物理解耦带来了阶段间传输 KV Cache 的开销。以
+OPT-66B 模型为例，单个 512-token 请求产生的 KV Cache 体积约 <strong>1.13
+GB</strong>。在 10 reqs/s 的服务吞吐下，系统需要维持至少 <strong>90
+Gbps</strong> 的稳定传输带宽才能防止网络拖垮延迟。如果集群缺乏 800 Gbps
+的高性能 InfiniBand 互联，跨节点网络将迅速成为吞吐瓶颈。</li>
+<li><strong>解决思路</strong>：
+<ul>
+<li><strong>层级拓扑映射（Stage-level Intra-node
+Placement）</strong>：在低跨节点带宽集群中，DistServe 将具有相同模型
+Stage 的 Prefill 段与 Decoding
+段部署在同一个物理节点（Node）内。利用节点内 GPU 之间高达 600 GB/s 的
+NVLINK 高速互联来完成 KV Cache 传输，直接将 GB
+级数据的传输延时压低至毫秒级，使通信开销在系统总延迟中的占比下降至 0.1%
+以下。</li>
+<li><strong>异步按需拉取（Pull-based KV Transfer）</strong>：解码端采用
+Pull 模式根据计算节奏从 Prefill 端的 GPU 显存缓冲池中按需拉取 KV
+Cache，有效解耦了两端的吞吐步调，防止流量突发（Burstiness）引发解码端显存溢出。</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul>
+<h2 id="method">4. Method</h2>
+<ul>
+<li>DistServe：在给定模型、工作负载特征、延迟要求以及 SLO
+达成率目标的前提下，DistServe 将自动确定：
+<ul>
+<li>Prefill 实例与 Decoding 实例各自的模型并行策略；</li>
+<li>待部署的每种实例类型的数量；</li>
+<li>如何将它们映射并部署到物理集群中。</li>
+</ul></li>
+<li>将这一综合解法称为一个<strong>部署方案（Placement）</strong>。</li>
+<li>目标：寻找一个能够最大化单 GPU 有效吞吐量（Per-GPU
+Goodput）的最优部署方案。</li>
+</ul>
+<h3 id="placement-for-high-node-affinity-cluster">4.1 Placement for High
+Node-Affinity Cluster</h3>
+<ul>
+<li>适用条件：
+<ul>
+<li>具有高速跨机互联网络（Infiniband/RDMA）的集群，KV Cache
+传输不会成为瓶颈。</li>
+</ul></li>
+<li>部署策略：
+<ul>
+<li>不考虑任何限制，可以将 Prefill/Decode 节点部署在任意 node。</li>
+</ul></li>
+<li>算法核心思想：两阶段独立优化与副本扩展
+<ul>
+<li><strong>单实例并行优化</strong>：分别独立为 Prefill 实例和 Decoding
+实例寻找各自能达到最大 Per-GPU Goodput 的模型并行方案（TP 与 PP
+的组合）。</li>
+<li><strong>副本扩展（Replication）</strong>：根据各自阶段单实例的能力，计算满足总流量目标
+<span class="math inline">\(R\)</span> 所需的 Prefill 副本数 <span
+class="math inline">\(n\)</span> 与 Decoding 副本数 <span
+class="math inline">\(m\)</span>，直接线性堆叠。</li>
+</ul></li>
+<li>算法流程如下图所示：</li>
+</ul>
+<img src="/posts/2026/12/550873896/image-20261212213609346.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213609346">
+<p><br></p>
+<ul>
+<li>算法核心流程：
+<ul>
+<li>遍历可行（内存可以放在一个 GPU）TP/PP 并行策略，模拟指定 workload 的
+Prefill/Decode goodput，选择 goodput 最高的并行配置。</li>
+<li>遍历结束后，计算为了服务全局请求到达率 <span
+class="math inline">\(R\)</span> 所需要的 Prefill 和 Decode
+副本数。</li>
+</ul></li>
+<li>时间复杂度：<span class="math inline">\(O(N \cdot M^2)\)</span>
+，其中 <span class="math inline">\(M\)</span> 为单 Node GPU 数（通常为
+8），<span class="math inline">\(N\)</span> 为单实例最大节点限制。</li>
+</ul>
+<p><strong>Simulator building</strong></p>
+<ul>
+<li>关键问题：
+<ul>
+<li>如何针对指定模型的并行策略和工作负载，估计 goodput？</li>
+</ul></li>
+<li><strong>解决方案</strong>：
+<ul>
+<li><strong>离线拟合与 Trace 采样</strong>：DistServe
+根据历史请求日志拟合出输入/输出长度的分布模型，采样生成测试 Trace。</li>
+<li><strong>基于算力/访存模型的模拟器（Simulator）</strong>：结合
+Appendix A 的闭式耗时模型（根据 Prefill/Decode 阶段特性，根据
+FLOPs/内存访存量估计执行耗时，在特定 workload 上模拟进而计算
+goodput），快速评估某一配置下的排队与计算时延。</li>
+<li><strong>二分查找
+Goodput</strong>：针对每一种并行配置，利用二分查找法反复调用模拟器（<code>simu_prefill</code>
+和 <code>simu_decode</code>），快速找到满足既定 SLO 达成率（如
+90%）的前提下，系统能承受的最大请求速率。</li>
+</ul></li>
+</ul>
+<h3 id="placement-for-low-node-affinity-cluster">4.2 Placement for Low
+Node-Affinity Cluster</h3>
+<ul>
+<li>适用于无 Node 间高速互联的集群。</li>
+<li>问题：
+<ul>
+<li>当模型规模非常大，一个 Node 8 卡（80GB x 8 = 640GB &lt; 2 x
+ModelSize）时，朴素的将 Prefill 和 Decode instance 放在一个 Node
+的方法不可行。</li>
+</ul></li>
+<li>解决方法：
+<ul>
+<li>引入 PP；</li>
+<li>同一个 PP Stage 的 Prefill 和 Decode 节点放在一个 Node
+上，即可利用机内高速 NVLink 进行 KV Cache 传输。</li>
+<li>跨 Node 只需要传输激活值，通信量减小。</li>
+</ul></li>
+<li>算法流程：</li>
+</ul>
+<img src="/posts/2026/12/550873896/image-20261212213621288.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213621288">
+<p><br></p>
+<ul>
+<li>算法流程：
+<ul>
+<li>枚举所有 <span class="math inline">\((PP, TP_{Prefill},
+TP_{Decode})\)</span> 配置，对应满足同一个 PP Stage 的 Prefill + Decode
+GPUs 可以放在一个 Node 的（即：<span class="math inline">\(P_{Prefill},
+TP_{Decode} \le M\)</span>），模拟计算其 goodput，保存 goodput 最高的
+config。</li>
+<li>计算所需要的 DP 数，返回最佳 placement：<span
+class="math inline">\((n, (PP, TP_{Prefill}, TP_{Decode}))\)</span>
+。</li>
+</ul></li>
+</ul>
+<h3 id="online-scheduling">4.3 Online scheduling</h3>
+<p>DistServe 整体架构如下：</p>
+<img src="/posts/2026/12/550873896/image-20261212213635177.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213635177">
+<p><br></p>
+<ul>
+<li>所有 request 先经过 Controller，按 FCFS 调度。</li>
+<li>选择负载最小（等待队列长度最小）的 Prefill Instance，发送 Request
+给其执行。</li>
+<li>Prefill 节点完成后，选择负载最小的 Decode Instance，转发 request
+继续执行 Decode 流程。</li>
+</ul>
+<p><strong>一些问题和对应解决方法</strong></p>
+<ul>
+<li>Reducing pipeline bubbles
+<ul>
+<li><strong>问题</strong>：真实应用中 Prompt
+长度不均匀。当开启流水线并行时，不同 Prompt 长度会导致各个 Pipeline
+Stage 的计算耗时不同，产生流水线气泡。</li>
+<li><strong>优化机制</strong>：利用 Batch 中<strong>新 Token
+的总数量</strong>作为 Batch 真实物理执行时间的评估指标。</li>
+<li><strong>具体做法</strong>：
+<ul>
+<li><strong>Prefill 实例</strong>：通过离线 Profiling 确定 GPU
+达到算力饱和的临界 Token 长度 <span
+class="math inline">\(L_m\)</span>。调度时，将多个短于 <span
+class="math inline">\(L_m\)</span> 的请求打包组装，使其总 Token 数量贴近
+<span class="math inline">\(L_m\)</span>；对于单条长于 <span
+class="math inline">\(L_m\)</span> 的请求则单独调度。</li>
+<li><strong>Decoding 实例</strong>：直接将 <span
+class="math inline">\(L_m\)</span> 设置为允许的最大 Batch Size。</li>
+</ul></li>
+</ul></li>
+<li>Combat busrtiness
+<ul>
+<li><strong>问题</strong>：高并发流量突发（Burstiness）会导致 Prefill
+端在极短时间内产生大量 KV
+Cache。如果采用传统的“推（Push）”模式主动发送给 Decoding
+实例，极易引发解码端的显存溢出（Memory Overload）。</li>
+<li><strong>优化机制</strong>：将 KV Cache
+的传输模式由“推（Push）”改为“拉（Pull）”。</li>
+<li><strong>具体做法</strong>：Prefill 实例完成首字计算后，将 KV Cache
+暂留在自身的 GPU 显存缓冲池中，并可继续处理后续 Prefill 任务；Decoding
+实例根据自身的计算节奏与空闲显存，按需向 Prefill 实例发起 Pull
+拉取请求。这一机制使 Prefill 与 Decoding
+两端彻底解耦了吞吐步调，无需复杂的跨端同步控制。</li>
+</ul></li>
+<li>Replaning
+<ul>
+<li><strong>问题</strong>：Placement 算法基于历史流量分布（平均
+Prompt/Output 长度、到达率）求解。一旦线上流量模式（Workload
+Pattern）发生剧烈偏移，原有的 GPU 分配与 TP/PP 并行配置就会失配。</li>
+<li><strong>优化机制</strong>：系统内置 <strong>Workload
+Profiler</strong>
+监控模块，实时跟踪请求平均输入/输出长度与到达率。当检测到显著的 Pattern
+Shift 时，系统会自动重新运行 Placement
+搜索算法更新配置。由于算法求解仅需数秒，模型权重重载仅需数分钟，远小于现实流量发生小时级偏移的时间窗口，因此重规划开销完全可控。</li>
+</ul></li>
+<li>Preemption and fault tolerance
+<ul>
+<li><strong>护航效应与抢占</strong>：FCFS 策略在 Prefill
+端存在“护航效应”（长请求阻塞后续短请求），未来可通过引入微秒级抢占调度（Preemption）进一步降低
+short-job 的排队延时。</li>
+<li><strong>故障传播风险</strong>：在解耦架构中，单个 Decoding
+实例通常映射多个 Prefill 实例，若某个 Decoding
+节点发生故障，可能引发级联服务失效，论文将针对解耦架构的容错机制列为后续探索方向。</li>
+</ul></li>
+</ul>
+<h2 id="implementation">5. Implementation</h2>
+<ul>
+<li>DistServe
+<ul>
+<li><strong>算法模块、前端与编排层（Python 实现， ~6.5K
+行代码）</strong>：包括 Placement 部署算法模块、RESTful API
+前端以及全局编排层。</li>
+<li><strong>并行执行引擎（C++/CUDA 实现， ~8.1K
+行代码）</strong>：负责底层 GPU 上的高效算子执行与分布式显存/KV Cache
+管理。</li>
+</ul></li>
+<li>四大模块：
+<ul>
+<li><strong>Placement Algorithm Module</strong>
+<ul>
+<li><strong>功能</strong>：内置了 4.1 与 4.2 节提出的 Placement
+算法及基于算力/访存模型的离线模拟器。</li>
+<li><strong>作用</strong>：在部署前读取模型结构、物理集群拓扑（如节点数、NVLINK/网络带宽）以及请求分布
+Trace，秒级求解并输出使系统 Per-GPU Goodput
+最大化的并行配置（TP/PP）与实例比例。</li>
+</ul></li>
+<li><strong>RESTful API Frontend（前端接口层）</strong>
+<ul>
+<li><strong>功能</strong>：对外提供与 OpenAI API 兼容接口。</li>
+<li><strong>作用</strong>：客户端可以直接传入
+<code>max_tokens</code>、<code>temperature</code>
+等标准采样参数，无缝无感地替换现有的 vLLM 或 OpenAI 服务端点。</li>
+</ul></li>
+<li><strong>Orchestration Layer（编排层）</strong>
+<ul>
+<li><strong>功能</strong>：作为全局中央控制器，负责请求分发、跨端 KV
+Cache 传输协调以及最终生成结果的流式吐回。</li>
+<li><strong>通信实现</strong>：
+<ul>
+<li><strong>跨节点通信（Cross-node）</strong>：采用 NCCL
+库完成分布式数据传输。</li>
+<li><strong>节点内通信（Intra-node）</strong>：采用 异步 cudaMemcpyAsync
+操作。在 NVLINK 高速通道下完成传输的同时，避免阻塞 GPU
+主流水线的张量计算。</li>
+</ul></li>
+</ul></li>
+<li><strong>Parallel Execution Engine（并行执行引擎）</strong>
+<ul>
+<li><strong>分布式 Worker 管理</strong>：基于 <strong>Ray Actor</strong>
+机制构建 GPU Worker 进程，实现 Prefill 实例与 Decoding
+实例的分布式并行计算和显存管理。</li>
+<li><strong>融合最新 SOTA 优化</strong>：引擎深度集成了现代 LLM Serving
+的核心优化技术，包括 Continuous Batching、FlashAttention 以及
+PagedAttention。</li>
+<li><strong>模型支持</strong>：支持 OPT、LLaMA 等主流开源 Transformer
+大模型系列。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h2 id="evaluation">6. Evaluation</h2>
+<img src="/posts/2026/12/550873896/image-20261212213646900.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213646900">
+<p><br></p>
+<blockquote>
+<p>The evaluation shows that DistServe consistently outperforms the
+current state-of-the-art system across all the settings. Specifically,
+DistServe can handle up to 7.4× higher rates and 12.6×more stringent SLO
+while meeting the latency requirements for over 90% requests.</p>
+</blockquote>
+<p><strong>Latency Breakdown</strong></p>
+<img src="/posts/2026/12/550873896/image-20261212213657096.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213657096">
+<p><br></p>
+<ul>
+<li>将请求的完整生命周期拆解为 <strong>Prefill 排队、Prefill 执行、KV
+Cache 传输、Decoding 排队、Decoding 执行</strong> 5 个阶段。</li>
+<li><strong>KV 传输开销占比极其微小</strong>：在 OPT-175B
+模型最严苛的测试中，跨端 KV Cache
+传输时间在端到端总延时中的占比<strong>低于 0.1%</strong>。</li>
+<li><strong>传输延时 CDF 统计</strong>：即使在跨节点网络带宽仅为 25Gbps
+的限制环境中，通过算法将相同 Stage 的 Prefill 和 Decoding
+绑定在同一个物理节点内走 NVLink 传输，超过 <strong>95% 的请求 KV Cache
+传输延时控制在 30ms 以内</strong>。</li>
+</ul>
+<h2 id="discussion">7. Discussion</h2>
+<ul>
+<li>在不同场景，LLM 的部署有不同的优化目标，不存在一个方法能解决 LLM
+Serving 的所有问题。</li>
+<li>DistServe 局限性：
+<ul>
+<li>在吞吐量优先的场景，DistServe 预计并不能展现优势；Chunked Prefill
+方法更适合这种离线推理吞吐量优先的场景。</li>
+<li>资源受限场景，不存在很多 GPUs 用来 PD
+分离部署，此时更适合使用共置部署。</li>
+</ul></li>
+<li>支持超长上下文场景：
+<ul>
+<li><strong>传输 vs 计算耗时占比下降</strong>：尽管随着 Prompt
+长度增加，传输的 KV Cache 体积呈线性 <span
+class="math inline">\(\mathcal{O}(N)\)</span> 增长；但 Prefill
+的计算量是按二次方 <span class="math inline">\(\mathcal{O}(N^2)\)</span>
+增长的。因此，跨卡传输耗时占 Prefill 计算耗时的相对比例反而会随着
+Context 变长而显著下降。</li>
+<li><strong>干扰进一步加剧</strong>：超长 Prompt 会使 Prefill
+步骤的物理耗时暴增至数百毫秒甚至数秒，在共置系统中会对同 Batch 的
+Decoding 任务产生极其毁灭性的阻塞。解耦对于保护 Decoding 的 TPOT
+变得更加迫切。</li>
+</ul></li>
+</ul>
+<h2 id="conclusion">8. Conclusion</h2>
+<ul>
+<li>DistServe：PD 分离
+<ul>
+<li>colocate 存在的问题：
+<ul>
+<li>PD 互相干扰，影响 SLO TTFT/TPOT。</li>
+<li>并行策略耦合。</li>
+</ul></li>
+<li>PD 分离：
+<ul>
+<li>支持 P/D 独立并行策略 &amp; 扩缩容。</li>
+<li>考虑跨 Node 互联带宽情况，决定 P/D 部署策略（是否控制 KV Cache
+传输在同一个 PP Stage 内走 NVLink）。</li>
+<li>per-GPU goodput 对比 colocate 策略明显提升。</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/PD-Disaggregation/">#PD Disaggregation</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</div>
+      <div>https://arcsin2.cloud/posts/2026/12/550873896/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/1680983871/" title="Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/1374728453/" title="LLM Systems 30: Applications Stack and LLM Serving">
+                        <span class="hidden-mobile">LLM Systems 30: Applications Stack and LLM Serving</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

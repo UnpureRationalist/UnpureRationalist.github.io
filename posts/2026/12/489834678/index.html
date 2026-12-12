@@ -1,0 +1,1211 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="1. Background TL, DR:  LLM 已经被各行各业广泛使用，随之带来了对 LLM 推理的巨大需求。  2. AI Inference 2.1 Training v.s. Inference       比较维度 LLM 训练 LLM 推理     核心定位与范式 通过大规模数据更新模型参数的集中式计算任务。 根据已训练好的模型响应海量并">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Systems 26: Serving with Disaggregated Prefill-Decoding">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/489834678/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="1. Background TL, DR:  LLM 已经被各行各业广泛使用，随之带来了对 LLM 推理的巨大需求。  2. AI Inference 2.1 Training v.s. Inference       比较维度 LLM 训练 LLM 推理     核心定位与范式 通过大规模数据更新模型参数的集中式计算任务。 根据已训练好的模型响应海量并">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211830293.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211846066.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211857154.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211912989.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211927118.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211940889.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211955529.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212212006716.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212212018509.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212212030903.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212212045887.png">
+<meta property="article:published_time" content="2026-12-12T13:07:31.000Z">
+<meta property="article:modified_time" content="2026-12-12T13:26:08.010Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="PD Disaggregation">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/489834678/image-20261212211830293.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>LLM Systems 26: Serving with Disaggregated Prefill-Decoding - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LLM Systems 26: Serving with Disaggregated Prefill-Decoding"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:07" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          21 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">LLM Systems 26: Serving with Disaggregated Prefill-Decoding</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h2 id="background">1. Background</h2>
+<p>TL, DR:</p>
+<blockquote>
+<p>LLM 已经被各行各业广泛使用，随之带来了对 LLM 推理的巨大需求。</p>
+</blockquote>
+<h2 id="ai-inference">2. AI Inference</h2>
+<h3 id="training-v.s.-inference">2.1 Training v.s. Inference</h3>
+<img src="/posts/2026/12/489834678/image-20261212211830293.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212211830293">
+<p><br></p>
+<table>
+
+<thead>
+<tr class="header">
+<th>比较维度</th>
+<th>LLM 训练</th>
+<th>LLM 推理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>核心定位与范式</strong></td>
+<td>通过大规模数据更新模型参数的集中式计算任务。</td>
+<td>根据已训练好的模型响应海量并发用户请求的部署服务。</td>
+</tr>
+<tr class="even">
+<td><strong>作业形态与调度模式</strong></td>
+<td>由中央协调器/主节点统一调度的<strong>单一长时间超大作业</strong>（Single
+job execution）。</td>
+<td>包含<strong>海量短小作业</strong>（Several small
+jobs），需具备弹性扩缩容能力。</td>
+</tr>
+<tr class="odd">
+<td><strong>流量与负载特征</strong></td>
+<td>负载固定可预测，计算与通信资源集中协调。</td>
+<td>流量动态波动大，输入Prompt（ISL）与输出Token（OSL）长度高度随机。</td>
+</tr>
+<tr class="even">
+<td><strong>核心性能与衡量指标</strong></td>
+<td>侧重扩展性（Strong/Weak
+scaling）、算力利用率（FLOPs）及吞吐量。</td>
+<td>侧重服务等级目标 SLO/SLA（如首字延迟 TTFT、单字生成延迟
+TPOT）、Goodput 与 AI 工厂 TCO。</td>
+</tr>
+<tr class="odd">
+<td><strong>技术栈与专用优化</strong></td>
+<td>侧重并行策略（DP/TP/PP）、优化器状态管理、数据预处理及Checkpoint容错恢复。</td>
+<td>催生了动态批处理（In-flight batching）、KV Cache
+内存管理、模型量化及自定义调度器。</td>
+</tr>
+<tr class="even">
+<td><strong>阶段计算特性</strong></td>
+<td>统一的前向传播与反向传播，主要是计算密集型矩阵乘法。</td>
+<td>拆分为<strong>Prefill（Prompt处理，计算密集）</strong>与<strong>Decode（Token生成，内存带宽密集）</strong>两阶段。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="transformer-computation-kv-cache">2.2 Transformer Computation
+&amp; KV Cache</h3>
+<img src="/posts/2026/12/489834678/image-20261212211846066.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212211846066">
+<p><br></p>
+<ul>
+<li>自回归生成：
+<ul>
+<li>seqlen 可能增长到百万级别，随着序列增长，每轮重新计算会导致 GEMM
+开销极其昂贵</li>
+</ul></li>
+<li>观察：
+<ul>
+<li>在自回归 Decoding 阶段，从上一个 Step 到下一个 Step，输入矩阵 <span
+class="math inline">\(X\)</span>
+仅仅<strong>增加了一行</strong>（即新生成的单个 Token）。</li>
+<li>可以利用 GEMM 的拆分与叠加特性，仅计算新 Token 的 <span
+class="math inline">\(Q&#39;, K&#39;,
+V&#39;\)</span>，从而<strong>避免对历史 Token
+进行重复计算</strong>。</li>
+</ul></li>
+<li>KV Cache：
+<ul>
+<li><strong>空间换时间</strong>：复用历史 Step 中已计算好的 <span
+class="math inline">\(K, V\)</span>
+结果并追加缓存，以显存占用为代价大幅减少了重复计算量。</li>
+<li><strong>瓶颈转移</strong>：计算模式从
+<strong>GEMM（矩阵×矩阵）</strong> 转变成
+<strong>GEMV（矩阵×向量）</strong>；Decode
+阶段的性能瓶颈从算力受限（Compute-bound）转变为<strong>内存带宽受限（Memory-bound）</strong>。</li>
+<li>由此带来的 KV Cache 内存管理问题和解决方法：
+<ul>
+<li>PagedAttention</li>
+<li>RadixAttention</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="llm-inference-framework">2.3 LLM Inference Framework</h3>
+<img src="/posts/2026/12/489834678/image-20261212211857154.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212211857154">
+<p><br></p>
+<ul>
+<li><strong>API Server (Entry
+point)</strong>：推理服务的统一入口，负责接收来自客户端的 HTTP/gRPC
+请求并解析。</li>
+<li><strong>Replication Unit（单节点服务单元内部架构）</strong>：
+<ul>
+<li><strong>Tokenizer /
+Detokenizer</strong>：负责将输入的自然语言文本转换为 Token ID
+序列，以及将输出的 Token ID 还原为文本。</li>
+<li><strong>Scheduler（调度器）</strong>：负责请求在节点内部的批处理调度（如
+In-flight batching / Continuous batching），决定哪些请求何时进入 GPU
+执行。</li>
+<li><strong>Model
+Cache</strong>：显存/内存中加载和维护的模型权重数据。</li>
+<li><strong>Mem Manager（内存管理器）</strong>：负责管理 KV Cache
+的显存空间。在 SGLang 框架中，它借助 <strong>Radix tree based KV
+metadata</strong>（基于基数树的 KV 元数据）来精细化管理 <strong>KV
+blocks</strong>，实现跨请求与多轮对话间的前缀缓存共享（Prefix
+Sharing）。</li>
+<li><strong>GPUs</strong>：底层的硬件算力资源，执行矩阵乘法与注意力机制计算。</li>
+</ul></li>
+</ul>
+<p><strong>基于 K8s 的朴素自动扩缩容方案存在的问题</strong></p>
+<ol type="1">
+<li><strong>粗粒度的整体打包（Coarse-grained Scaling）</strong>：
+<ul>
+<li>在传统 K8s 部署中，上述整个
+<code>Replication Unit</code>（包括模型权重、GPU 显存、KV Cache
+和调度器）被紧密绑定在一个 Pod 内部。</li>
+<li>当集群流量增加时，K8s 只能<strong>按 Pod
+为单位进行整块复制</strong>，造成显存和 GPU 资源浪费。</li>
+</ul></li>
+<li><strong>Prefill 与 Decode 资源强耦合</strong>：
+<ul>
+<li>每一个 Replication Unit 内部既要处理计算密集的 Prefill
+阶段，又要处理内存带宽密集的 Decode
+阶段。高并发下，计算密集与带宽密集的请求在同一个 GPU
+内部互相争抢资源，导致首字延迟（TTFT）和单字生成延迟（TPOT）恶化。</li>
+</ul></li>
+<li><strong>KV Cache 状态孤岛</strong>：
+<ul>
+<li>各个 Replication Unit 之间的 KV Cache 互相隔离，前端路由器无法感知各
+Pod 内部真实的缓存命中状态，无法做到基于 KV 命中的智能请求调度。</li>
+</ul></li>
+</ol>
+<h3 id="llm-serving-metric">2.4 LLM Serving Metric</h3>
+<p><strong>TTFT &amp; TPOT</strong></p>
+<ul>
+<li>TTFT = Time for First Token</li>
+<li>TPOT = Time Per Output Token</li>
+</ul>
+<p>不同业务场景对 SLO 的要求不同：</p>
+<ul>
+<li><strong>Chat（聊天）</strong>：TTFT &lt; 1s，TPOT ~
+100ms（匹配人类阅读速度）。</li>
+<li><strong>Search（搜索）</strong>：TTFT ~ 200ms（极低），TPOT ~
+100ms。</li>
+<li><strong>Program/Code（代码生成）</strong>：对延迟要求最为苛刻，TTFT
+~ 200ms，TPOT ~ 50ms。</li>
+</ul>
+<p><strong>Throughput &amp; Goodput</strong></p>
+<ul>
+<li><strong>Throughput（吞吐量）</strong>：每秒处理的总请求数（#
+Requests/sec），代表集群的总算力输出与平均单次请求成本。</li>
+<li><strong>Goodput（有效吞吐量）</strong>：<strong>在满足 SLO
+约束前提下</strong>每秒完成的有效请求数（# Requests/sec satisfying
+SLO）。在大规模商业化部署中，真正决定用户体验与 AI 工厂 TCO 的是
+Goodput。</li>
+</ul>
+<p><strong>Pareto Curve</strong></p>
+<img src="/posts/2026/12/489834678/image-20261212211912989.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212211912989">
+<p><br></p>
+<ul>
+<li><strong>吞吐量与交互延迟的折衷</strong>：上图展示了系统在“TPS per
+GPU（高吞吐量）”与“TPS per
+User（高交互性/低延迟）”之间的帕累托前沿曲线（Pareto Frontier）。</li>
+<li><strong>并行策略的选择与取舍</strong>：
+<ul>
+<li><strong>高吞吐量导向</strong>（如离线批处理、Post-training）：可采用
+DEP2/DEP4（ Data-Parallel Attention + Expert Parallelism，作为 PD
+分离部署中的 Prefill 节点并行策略） 等部署策略，在较大幅度提高 GPU
+整体吞吐量的同时容忍稍高的延迟。</li>
+<li><strong>低延迟导向</strong>（如实时代码补全）：需采用张量并行（TP2,
+TP4, TP8）来切分模型以压低单请求延迟，但这会带来跨卡通信开销并降低单位
+GPU 的吞吐量。</li>
+</ul></li>
+</ul>
+<h2 id="inference-at-scale-using-dynamo">3. Inference at scale using
+Dynamo</h2>
+<h3 id="challenges-serving-ai-inference-at-scale">3.1 Challenges Serving
+AI Inference at scale</h3>
+<ul>
+<li>需要灵活调整并行策略，以满足性能 SLA</li>
+<li>海量并发请求的输入序列长度（ISL）与输出序列长度（OSL）差异巨大/高度动态
+<ul>
+<li>部分请求为多轮对话</li>
+<li>部分请求来自 Agents</li>
+</ul></li>
+<li>硬件异构性（Heterogeneous hardware）
+<ul>
+<li>跨越不同代际（如 Hopper、Blackwell）与不同硬件平台</li>
+</ul></li>
+<li>需要集群故障容错与高可用性（Fault Tolerance）</li>
+<li>需要同时托管与提供多种大模型的推理服务</li>
+<li>大规模部署下，AI 工厂的 TCO（总拥有成本）是核心关切
+<ul>
+<li>针对 Goodput 进行优化</li>
+<li>针对功耗与能效（Power）进行优化</li>
+<li>针对最大化 KV Cache 命中率进行优化</li>
+</ul></li>
+<li>...</li>
+</ul>
+<h3 id="nvidia-dynamo-distributed-inference-at-scale">3.2 NVIDIA Dynamo:
+Distributed Inference At Scale</h3>
+<img src="/posts/2026/12/489834678/image-20261212211927118.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212211927118">
+<p><br></p>
+<ul>
+<li><strong>API Server（统一入口层）</strong>：兼容 OpenAI API、Llama
+Stack API 等多种主流接口标准。</li>
+<li><strong>Smart Router（智能路由器）</strong>：集成 KV Cache
+感知路由算法，配合专用的 KV 插入与淘汰机制。</li>
+<li><strong>Disaggregated Serving</strong>：
+<ul>
+<li><strong>Prefill
+Worker</strong>：专门运行计算密集型（Compute-bound）Prompt 处理。</li>
+<li><strong>Decode
+Worker</strong>：专门运行内存带宽密集型（Memory-bound）Token 生成。</li>
+</ul></li>
+<li><strong>NIXL 传输引擎（NVIDIA Inference Transfer
+Engine）</strong>：提供硬件无关（Interconnect-Agnostic）、低延迟的跨节点数据传输。</li>
+<li><strong>Planner（实时性能调优控制面）</strong>：收集集群 metrics
+并在在线运行中动态调节扩缩容策略。</li>
+<li><strong>KV Cache Manager（内存卸载与管理）</strong>：支持将 KV Cache
+缓存卸载至主机内存（Host Memory）或 对象存储（Object Storage）。</li>
+</ul>
+<h3 id="disaggregated-serving">3.3 Disaggregated serving</h3>
+<img src="/posts/2026/12/489834678/image-20261212211940889.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212211940889">
+<p><br></p>
+<ul>
+<li>PD 分离的必要性：
+<ul>
+<li><strong>计算特性冲突</strong>：
+<ul>
+<li><strong>Prefill 阶段</strong>（Prompt 处理）：属于
+<strong>Compute-bound（计算密集型）</strong>，主要是大规模 GEMM
+矩阵乘法。</li>
+<li><strong>Decode 阶段</strong>（Token 生成）：属于
+<strong>Memory-bound（内存带宽密集型）</strong>，主要是 GEMV
+向量乘法。</li>
+</ul></li>
+<li><strong>互相干扰与资源耦合（Interference &amp; Resource
+Coupling）</strong>：
+<ul>
+<li>当新的 Prefill 请求到达时，会抢占算力资源，导致正在进行 Decode
+的请求延迟被大幅拉长（造成首字延迟 TTFT 与单字生成延迟 TPOT
+恶化）。</li>
+<li>两种阶段无法根据各自的最佳物理拓扑施加不同的并行策略。</li>
+</ul></li>
+</ul></li>
+<li>支持独立扩展 Prefill 或 Decode 阶段 GPUs。</li>
+<li>Prefill/Decode 节点使用不同并行策略。</li>
+<li>RDMA P2P 将 KV Cache 从 Prefill 阶段传输至 Decode 节点。</li>
+</ul>
+<p><strong>实现</strong></p>
+<ul>
+<li>Good proxy example for learning
+<ul>
+<li>https://docs.vllm.ai/en/stable/examples/disaggregated/disaggregated_serving/</li>
+</ul></li>
+<li>Use for production
+<ul>
+<li>https://github.com/ai-dynamo/dynamo/blob/main/examples/backends/vllm/deploy/disagg_kvbm_2p2d.yaml</li>
+</ul></li>
+</ul>
+<h3 id="scheduling">3.4 Scheduling</h3>
+<p><strong>KV aware routing</strong></p>
+<img src="/posts/2026/12/489834678/image-20261212211955529.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212211955529">
+<p><br></p>
+<ul>
+<li>感知各个 Worker 节点的 <strong>KV Cache 命中率</strong>（如
+20%、50%、90%）与 <strong>KV
+负载情况</strong>，将带有重复/重合前缀（Prefix）的请求精准分发到命中率最高且负载合理的
+Worker 节点上。</li>
+</ul>
+<h3 id="online-perf-optimizer">3.5 Online perf optimizer</h3>
+<img src="/posts/2026/12/489834678/image-20261212212006716.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212212006716">
+<p><br></p>
+<ul>
+<li><strong>核心挑战</strong>：LLM
+的推理流量具有极强的动态性与不可预测性。</li>
+<li><strong>闭环控制流程</strong>：
+<ol type="1">
+<li><strong>离线阶段（Offline）</strong>：事先进行 <strong>Initial
+profiling</strong>。</li>
+<li><strong>在线阶段（Online）</strong>：
+<ul>
+<li><strong>Metrics Collection</strong>：实时收集 TTFT（首字延迟）与
+ITL（Inter-Token Latency/TPOT）等指标。</li>
+<li><strong>Load Predictor</strong>：使用 <strong>ARIMA /
+Prophet</strong> 模型预测未来流量走向。</li>
+<li><strong>Interpolator</strong>：结合离线 Profiling
+数据计算出所需的最佳资源节点比例。</li>
+<li><strong>Scaling Logic</strong>：根据结果在线动态扩缩容
+<strong>Prefill Worker</strong> 与 <strong>Decode Worker</strong>
+的数量比例，确保系统时刻满足延迟 SLA 约束。</li>
+</ul></li>
+</ol></li>
+<li><strong>实测效益（阿里 ACK 部署实践）</strong>：在阿里云 ACK
+集群上，该方案实现了 <strong>TTFT 降低 80%</strong>，同时<strong>节省了
+5% 的 GPU 算力资源</strong>。</li>
+</ul>
+<h3 id="memory-management">3.6 Memory Management</h3>
+<img src="/posts/2026/12/489834678/image-20261212212018509.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212212018509">
+<p><br></p>
+<ul>
+<li>KV Cache 四级存储
+<ul>
+<li>HBM</li>
+<li>Host Memory</li>
+<li>Local SSD</li>
+<li>Network storage</li>
+</ul></li>
+</ul>
+<h3 id="nixl">3.7 NIXL</h3>
+<img src="/posts/2026/12/489834678/image-20261212212030903.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212212030903">
+<p><br></p>
+<ul>
+<li>P2P 通信库
+<ul>
+<li>向推理引擎侧暴露 NIXL 抽象出的 P2P 通信相关 API（North-Bound NIXL
+API）。</li>
+<li><strong>传输代理（Transfer
+Agent）</strong>：内部由两大核心模块协同工作：
+<ul>
+<li><strong>Memory Section</strong>：负责管理本地注册内存信息（Local
+Registered Memory Info）以及跨节点/跨内存缓存列表（Cross-node &amp;
+cross-mem buffer list）的快速定位。</li>
+<li><strong>Metadata
+Handler</strong>：负责传输元数据的解析与控制逻辑。</li>
+</ul></li>
+<li>向通信后端（UCX/Mooncake/GDS 等）暴露需要实现的底层通信相关
+API（South-Bound Backend API），不同 backend 接入实现这些接口。</li>
+</ul></li>
+</ul>
+<h3 id="fault-tolerance">3.8 Fault tolerance</h3>
+<img src="/posts/2026/12/489834678/image-20261212212045887.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212212045887">
+<p><br></p>
+<ul>
+<li><strong>高可用性（High availability）</strong>
+<ul>
+<li><strong>自动重启与状态共享</strong>：利用<strong>共享路由器状态（Shared
+router state）</strong>，当节点发生故障时可以实现自动重启（Automatic
+restart），确保路由器和 Worker 能快速恢复上下文与服务状态。</li>
+</ul></li>
+<li><strong>请求取消（Request cancellation）</strong>
+<ul>
+<li><strong>及时止损</strong>：当客户端中断请求或上游节点发生异常时，系统会快速<strong>取消请求（Cancel
+request）</strong>，防止无用计算继续占用计算资源和 GPU 显存（avoid
+computation）。</li>
+</ul></li>
+<li><strong>请求迁移（Request migration）</strong>
+<ul>
+<li><strong>Token 级别的细粒度迁移</strong>：在 Token
+级别对部分已生成的响应进行迁移（Migrate partial response at token
+level）。当某个 Prefill Worker 或 Decode Worker
+发生故障时，无需从头重新执行，而是将已有状态迁移至健康节点继续生成，避免算力浪费。</li>
+</ul></li>
+</ul>
+<h3 id="challenges-and-opportunities">3.9 Challenges and
+opportunities</h3>
+<ul>
+<li>We are barely at the start of large-scale AI inference
+deployment</li>
+<li>Heterogenous model deployment is least explored at scale
+<ul>
+<li>End to end agentic tasks need multiple models to closely exist
+together for performing the task</li>
+<li>KV cache and other efficiency management</li>
+<li>Fast data transfer mechanism</li>
+</ul></li>
+<li>Fault tolerance and performance measurement tools for inference at
+scale do not exist
+<ul>
+<li>AIPerf – a stab at performance measurement at scale from API
+standpoint of view</li>
+<li>Agentic performance modelling?</li>
+<li>Multimodal performance characterization?</li>
+<li>Fault injection frameworks for inference?
+<ul>
+<li>Dynamo is working towards building something here but it is quite a
+task itself</li>
+</ul></li>
+</ul></li>
+<li>Speculative decoding, diffusion-based reasoning model, … all open
+for exploration</li>
+<li>Enterprise RAG with CAG (cache augmented generation) at scale is
+unsolved issue</li>
+<li>How to evolve the stack fast with rapid innovations in model
+development?</li>
+<li>...</li>
+</ul>
+<h2 id="conclusion">4. Conclusion</h2>
+<ul>
+<li>Dynamo
+<ul>
+<li>Disaggregated serving</li>
+<li>KV Cache aware scheduling</li>
+<li>Online perf optimizer</li>
+<li>Memory Management</li>
+<li>NIXL</li>
+<li>Fault tolerance</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/PD-Disaggregation/">#PD Disaggregation</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LLM Systems 26: Serving with Disaggregated Prefill-Decoding</div>
+      <div>https://arcsin2.cloud/posts/2026/12/489834678/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/1325833992/" title="LLM Systems 27: Better KV Cache for LLM Serving">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">LLM Systems 27: Better KV Cache for LLM Serving</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/1626115138/" title="LLM Systems 25: Efficient Reinforcement Learning System for LLMs">
+                        <span class="hidden-mobile">LLM Systems 25: Efficient Reinforcement Learning System for LLMs</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

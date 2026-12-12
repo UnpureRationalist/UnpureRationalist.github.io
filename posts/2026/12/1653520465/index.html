@@ -1,0 +1,1197 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving arXiv 提交日期：11 Oct 2023（发表于 SIGCOMM&#39;24） 代码：CacheGen 作者：    摘要  随着大语言模型（LLM）开始承担越来越复杂的任务，其输入中通常会补充包含领域知识的更长上下">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/1653520465/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving arXiv 提交日期：11 Oct 2023（发表于 SIGCOMM&#39;24） 代码：CacheGen 作者：    摘要  随着大语言模型（LLM）开始承担越来越复杂的任务，其输入中通常会补充包含领域知识的更长上下">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215111408.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215122681.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215134550.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215144494.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215201318.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215211248.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215222637.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215233629.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215246321.png">
+<meta property="article:published_time" content="2026-12-12T13:12:05.000Z">
+<meta property="article:modified_time" content="2026-12-12T13:52:52.979Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="KV Cache">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/1653520465/image-20261212215111408.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:12" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          27 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2310.07240">CacheGen: KV Cache
+Compression and Streaming for Fast Large Language Model Serving</a></li>
+<li>arXiv 提交日期：11 Oct 2023（发表于 SIGCOMM'24）</li>
+<li>代码：<a
+target="_blank" rel="noopener" href="https://github.com/UChi-JCL/CacheGen">CacheGen</a></li>
+<li>作者： <img src="/posts/2026/12/1653520465/image-20261212215111408.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215111408"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>随着大语言模型（LLM）开始承担越来越复杂的任务，其输入中通常会补充包含领域知识的更长上下文。然而，使用长上下文面临着巨大的挑战——在
+LLM
+完成对整个上下文的处理之前，系统无法生成任何内容。虽然可以通过在不同输入之间复用上下文的
+KV Cache 来减少上下文处理延迟，但通过网络传输包含海量张量的 KV Cache
+会带来高昂的额外网络延迟。</p>
+<p>CacheGen 是一个用于 LLM 系统的高效上下文加载模块。首先，CacheGen
+采用定制的张量编码器，利用 KV Cache
+的数值分布特性将其编码为极其紧凑的比特流（Bitstream）表示，在解码开销微乎其微的前提下节省带宽开销。其次，CacheGen
+能够根据可用带宽的变化自适应调整 KV Cache
+不同部分的压缩等级，以维持低上下文加载延迟<strong>与</strong>高生成质量。</p>
+<p>我们在主流 LLM 和常用数据集上对 CacheGen 进行了测试。与近期复用 KV
+Cache 的系统相比，CacheGen 将 KV Cache 体积缩小了 3.5–4.3
+倍，将上下文拉取与处理的总延迟降低了 3.2–3.7 倍，且对 LLM
+的生成质量几乎无影响。</p>
+<p>开源代码：<a
+target="_blank" rel="noopener" href="https://github.com/UChi-JCL/CacheGen">https://github.com/UChi-JCL/CacheGen</a>
+。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<img src="/posts/2026/12/1653520465/image-20261212215122681.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215122681">
+<p><br></p>
+<ul>
+<li>问题背景：
+<ul>
+<li>想要 LLM
+更好的解决问题，需要更长的输入上下文提供更多的背景信息。</li>
+<li>由此带来的问题：
+<ul>
+<li>Prefill 耗时增长明显，为了缓解这一问题，需要进行 KV Cache 复用以减少
+Prefill 重计算。</li>
+</ul></li>
+<li>随着而来的新问题：
+<ul>
+<li>KV Cache 存储与 GPU 计算不在一个节点时，需要传输大量 KV
+Cache（尤其上下文较长时，KV Cache
+传输时间线性增长），由此带来的网络传输时延可能反而让 TTFT
+更加恶化。如上图 1（a）所示。</li>
+</ul></li>
+</ul></li>
+<li>本文提出的解决方法：CacheGen
+<ul>
+<li><strong>KV Cache 编码与解码（Encoding &amp; Decoding）</strong>：
+<ul>
+<li>打破张量形状约束：区别于传统显存压缩技术（需维持 Tensor 结构以便 GPU
+直接计算），CacheGen 在传输端将 KV Cache
+编码为比特流（Bitstreams）。</li>
+<li>利用分布特性：利用相邻 Token 间 KV 张量的局部连续性（Token-wise
+Locality）实施 Delta 编码；利用 Transformer
+不同层对量化损失的非对称敏感度（Layer-wise
+Sensitivity）进行按层动态非均匀量化；并基于通道-层（Channel-Layer）联合概率分布进行
+GPU 算术编码。</li>
+<li>GPU 流水线并行解码：在接收端利用 CUDA Kernel
+毫秒级解压，并将解码与网络传输进行流水线（Pipelining）重叠，最大限度减少额外开销。</li>
+</ul></li>
+<li><strong>KV Cache 自适应流式传输（Streaming Adaptation）</strong>：
+<ul>
+<li>将长上下文切分为多个 Context Chunks，离线预编码为多种压缩等级。</li>
+<li>在传输过程中根据实时变化的网络带宽，自适应挑选每个 Chunk
+的最佳编码等级；当带宽极低时自动退化为发送文本并让 GPU
+重算，确保严格满足 SLO 目标和高生成质量。</li>
+</ul></li>
+</ul></li>
+<li>效果：如下表 1 所示
+<ul>
+<li>TTFT 大幅降低：相比文本重新计算降低 3.1–4.7×，相比均匀量化基线降低
+3.2–3.7×；相比无损的 8-bit 量化依然能缩短 1.67–1.81×
+的上下文加载延迟。</li>
+<li>传输体积显著缩小：在生成质量（F1 值、准确率、困惑度）降低低于 2%
+的前提下，将 KV Cache 传输体积缩小 3.5–4.3×。</li>
+<li>高协同与扩展性：在现有的 Token 剪枝/上下文压缩方法（如
+H2O、LLMLingua）处理后的 KV Cache 基础之上，CacheGen
+仍可进一步将传输体积再缩小 3.3–4.2×，展现出极强的正交叠加能力。</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/1653520465/image-20261212215134550.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215134550">
+<p><br></p>
+<h2 id="background-and-motivation">2. Background and Motivation</h2>
+<h3 id="large-language-model-basics">2.1 Large language model
+basics</h3>
+<ul>
+<li>Transformer</li>
+<li>Prefill</li>
+<li>Decode</li>
+<li>KV Cache</li>
+<li>TTFT: 本文优化目标</li>
+</ul>
+<h3 id="context-in-llm-input">2.2 Context in LLM input</h3>
+<ul>
+<li>Context 越来越长成为普遍趋势。</li>
+<li>需要进行 Context KV Cache 复用以减少 Prefill 计算耗时。</li>
+</ul>
+<h2 id="the-hidden-network-bottleneck">3. The Hidden Network
+Bottleneck</h2>
+<img src="/posts/2026/12/1653520465/image-20261212215144494.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215144494">
+<p><br></p>
+<ul>
+<li>问题：
+<ul>
+<li>由于 GPU 显存容量有限，KV Cache 往往不在计算节点 VRAM，而是需要跨
+Node 通过网络传输拉取。</li>
+<li>由此带来了在带宽有限的网络上传输 KV Cache 的时延问题，甚至可能 KV
+Cache 传输时延超过重计算耗时，如上图 b 所示。</li>
+</ul></li>
+<li>解决方法：如上图 c 所示。
+<ul>
+<li>先将 KV Cache 压缩编码为字节流，然后再进行网络传输。</li>
+</ul></li>
+</ul>
+<h2 id="cachegen-kv-cache-encoding-and-streaming">4. CacheGen: KV Cache
+Encoding and Streaming</h2>
+<ul>
+<li>为了降低 KV Cache 传输开销，本文提出引入一个新的模块：KV Cache
+Streamer，负责完成以下功能：
+<ul>
+<li>Encoding：将 KV Cache 编码为更紧凑的字节流。</li>
+<li>Streaming：在动态波动的网络带宽下，按块（Chunk）自适应选择传输策略。</li>
+<li>Decoding：将接收到的字节流解码为 KV Cache。</li>
+</ul></li>
+<li>本文实现的系统：CacheGen，作为 KV Cache Streamer
+的一个具体实现，特性如下：
+<ul>
+<li>针对 KV Cache 特性实现专门的编解码器，降低 KV Cache
+大小和带宽需求，进而降低 TTFT。</li>
+<li>分块进行 KV Cache encoding 与传输时，根据带宽的动态变化情况，决定 KV
+Cache 压缩精度；极端情况下支持直接传输原始文本退化为重计算，以保证
+TTFT。</li>
+<li>KV Cache 编解码开销很小，并进行了 chunk
+级别流水线（encode/decode/transfer
+同时进行），以最小化对端到端时延的影响。</li>
+</ul></li>
+</ul>
+<h2 id="cachegen-design">5. CacheGen Design</h2>
+<h3 id="empirical-insights-of-kv-cache">5.1 Empirical insights of KV
+cache</h3>
+<p>本小节内容介绍作者观察到的 KV Cache
+特性，这是后续压缩方法的前提。</p>
+<h4 id="token-wise-locality">5.1.1 Token-wise locality</h4>
+<blockquote>
+<p><strong>Insight 1</strong>. Within the same layer and channel, tokens
+in closer proximity have more similar K/V tensor values compared to
+tokens that are further apart.</p>
+</blockquote>
+<img src="/posts/2026/12/1653520465/image-20261212215201318.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215201318">
+<p><br></p>
+<ul>
+<li><strong>核心观察 (Insight 1)</strong>：在同一个
+Layer（网络层）和同一个 Channel（特征通道）内，位置越相邻的 Token，其
+Key/Value 张量的数值越接近。</li>
+<li>如上图所示，作者对比了原始 K/V 张量数值的分布与相邻 Token
+间差值（Delta Tensor）的分布。实验显示，Delta 的数值高度集中在 0
+附近，其数值方差比原始张量降低了 2.4–2.9 倍。</li>
+<li>原因：Self-Attention 机制在计算当前 Token 的 KV
+张量时，本质上是在前面所有 Token 状态的基础上进行增量变换，因此相邻
+Token 在隐空间中的表达天然具有高度的相关性。</li>
+<li><strong>编码设计映射</strong>：这一特性启发 CacheGen
+放弃对原始浮点数直接编码，转而采用 <strong>Delta
+差分编码</strong>，从源头上大幅收缩数值的取值范围与方差。</li>
+</ul>
+<h4 id="layer-wise-sensitivity-to-loss">5.1.2 Layer-wise sensitivity to
+loss</h4>
+<blockquote>
+<p>Insight 2. The output quality of the LLM is more sensitive to losses
+in the KV cache values of the shallower layers than to losses in those
+of the deeper layers.</p>
+</blockquote>
+<img src="/posts/2026/12/1653520465/image-20261212215211248.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215211248">
+<p><br></p>
+<ul>
+<li><strong>核心观察 (Insight 2)</strong>：LLM
+的最终输出质量对浅层（Early Layers）KV Cache
+的信息损失极度敏感，而对深层（Deeper Layers）的损失容忍度显著更高。</li>
+<li>如上图所示，在浅层施加精度损失会导致模型预测准确率陡峭下降，而在深层施加同样的损失时，模型准确率受到的影响微乎其微。</li>
+<li>原因：Transformer
+的浅层主要负责提取文本的原始基础特征与低级结构。浅层的任何误差都会随着网络前向传播被逐层累积放大，破坏后续特征的提取。而深层提取的是高层抽象语义，对适度的数值量化噪声具备更强的鲁棒性。</li>
+<li><strong>编码设计映射</strong>：这一特性启发 CacheGen
+抛弃传统的均匀量化（Uniform
+Quantization），转而采用<strong>按层非均匀量化（Layer-wise
+Quantization）</strong>——在浅层保留更多 Bit 保护精度，在深层增大 Bin
+Size 榨干压缩率。</li>
+</ul>
+<h4 id="distribution-along-layers-channels-and-tokens">5.1.3
+Distribution along layers, channels, and tokens</h4>
+<blockquote>
+<p>Insight 3. Each value in a KV cache is indexed by its channel, layer,
+and token position. The information gain of grouping values by their
+channel and layer is significantly higher than the information gain of
+grouping values by their token position.</p>
+</blockquote>
+<img src="/posts/2026/12/1653520465/image-20261212215222637.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215222637">
+<p><br></p>
+<ul>
+<li><strong>核心观察 (Insight 3)</strong>：KV Cache 矩阵由
+Layer、Channel 和 Token Position 三个维度共同索引。按 Channel 和 Layer
+对 KV 数值进行分组统计获得的信息增益（信息熵降低），显著高于按 Token
+Position 进行分组。</li>
+<li>作者对比了不分组、按 Token 位置分组、按 Channel 分组以及按 Layer
+分组这四种策略下的平均香农熵（Bits per element）。结果表明，按 Token
+位置分组对降低信息熵的效果较弱，而按 Channel 或 Layer
+分组能获得显著更低的信息熵。</li>
+<li>原因：Transformer 的不同 Channel
+会专门捕捉特定的语法/语义特征（例如主谓关系、形容词修饰等），不同 Layer
+则表征不同层级的语义抽象。因此在相同的 Layer 和 Channel 内，不同 Token
+的 KV 数值展现出高度的统计一致性。</li>
+<li><strong>编码设计映射</strong>：这一特性启发 CacheGen
+在算术编码（Arithmetic Coding）阶段，按 (Layer, Channel)
+联合建模概率分布。通过为每个 (Layer, Channel)
+组合独立建立符号概率表，相比全局统一概率表额外缩小了高达 53%
+的比特流体积。</li>
+</ul>
+<h3 id="kv-cache-encoding">5.2 KV cache encoding</h3>
+<p><strong>Change-based encoding</strong></p>
+<img src="/posts/2026/12/1653520465/image-20261212215233629.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215233629">
+<p><br></p>
+<ul>
+<li><strong>Token Grouping 划分</strong>：编码器首先将长上下文按每 10
+个连续 Token 划分为一个 Token Group。</li>
+<li><strong>Anchor Token 机制</strong>：每个 Group 的第 1 个 Token
+被设定为 <strong>Anchor Token</strong>。组内其余 9 个 Token
+并不计算两两相邻的增量，而是统一计算相对于该 Anchor Token 的差值张量
+<span class="math inline">\(\Delta = KV_{\text{token}} -
+KV_{\text{anchor}}\)</span>。</li>
+<li><strong>并行解压的工程巧思</strong>：经典视频编码（如
+H.264）通常计算相邻帧之间的残差，但这种链式依赖会导致解压必须串行执行。CacheGen
+让组内所有 Token 统一参照 Anchor Token，消除了 Token 间的依赖链，使得
+GPU 在解压时能够<strong>对组内所有 Token 进行全并行解码</strong>。</li>
+</ul>
+<p><strong>Layer-wise quantization</strong>：有损压缩（量化）</p>
+<ul>
+<li><strong>按层分组策略</strong>：将 Transformer 的所有 Layer 均分为 3
+个层组（前 1/3 浅层、中 1/3 层、后 1/3 深层）。</li>
+<li><strong>非均匀 Bin Size
+分配</strong>：基于浅层敏感、深层容错的物理特性，量化 Bin Size
+从浅层到深层逐步增大。在默认配置下，三个层组的量化 Bin Size 分别设为
+0.5、1.0 和 1.5。浅层使用更小的 Bin Size（保留更高精度），深层使用更大的
+Bin Size（容忍适度噪声以换取极高压缩倍率）。</li>
+<li><strong>Anchor Token 8-bit 高精度保护</strong>：对于每个 Token Group
+的 Anchor Token，CacheGen 始终保留 8-bit 高精度量化。因为 Anchor Token
+的数值直接作为后续 9 个 Delta 向量的还原基准，保护 Anchor
+的精度能有效防止整个 Group 的差分基准发生偏离。</li>
+</ul>
+<p><strong>Arithmetic coding</strong>：无损编码（利用 KV Cache 特性按
+layer/channel 分组编码以提升编码效率）</p>
+<ul>
+<li><strong>离线概率表建模</strong>：量化后的离散 Symbol
+需提交给算术编码器（AC）进行无损熵编码。根据通道与层维度具备极低条件熵的洞察，CacheGen
+离线为模型的每一个 (Layer, Channel)
+组合独立统计并建立符号概率分布表（Symbol Frequency Table）。</li>
+<li><strong>极限降熵收益</strong>：算术编码的核心原理是给高频符号分配更短比特、低频符号分配更长比特。实验表明，相比粗暴地使用全局统一概率表，这种按
+(Layer, Channel) 分组建模的策略使比特流体积<strong>额外缩小了高达
+53%</strong>。</li>
+<li><strong>GPU CUDA 极速并行解压</strong>：CacheGen 实现了基于 CUDA 的
+GPU 算术编解码 Kernel，每个 CUDA 线程独立承担一个 Token
+比特流的解压工作，使 GPU
+解压延迟微乎其微，并能与网络传输完全流水线重叠（Pipelining）。</li>
+</ul>
+<h3 id="kv-cache-streaming-adaptation">5.3 KV cache streaming
+adaptation</h3>
+<img src="/posts/2026/12/1653520465/image-20261212215246321.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215246321">
+<p><br></p>
+<ul>
+<li>根据网络带宽波动，自适应压缩（量化）精度：
+<ul>
+<li><strong>离线切块与多级预编码（Chunking &amp; Multi-level
+Pre-encoding）</strong>： 在用户 Query 到达之前（离线阶段），CacheGen
+将长上下文沿着 Token 维度切分为若干个 Context Chunks（默认每个 Chunk
+包含 1.5K Tokens）。每个 Chunk 被独立预编码为多种不同量化精度/压缩等级的
+Bitstream。</li>
+<li><strong>在线吞吐量测量与预测（Online Throughput
+Estimation）</strong>： 发送端按 Chunk 顺序逐个传输。在发送第 <span
+class="math inline">\(k\)</span> 个 Chunk 时，系统通过上一 Chunk（<span
+class="math inline">\(k-1\)</span>）实际消耗的时间测量出当前网络的真实吞吐量，并假设该吞吐量在接下来极短时间内保持稳定。</li>
+<li><strong>配置决策与退化机制（Configuration Selection &amp;
+Fallback）</strong>： 系统计算剩余的 SLO
+时间窗口（<code>remaining_time = SLO - time_elapsed</code>）。在满足延时约束前提下，选择精度损失最小（Bitstream
+质量最高）的配置发送下一个 Chunk。
+<ul>
+<li><strong>极端退化（Text
+Fallback）</strong>：当带宽骤降到极低水平、发送 Bitstream
+都会超时时，系统会自动将该 Chunk 退化为直接发送原始文本，交由接收端 GPU
+重新运行 Prefill 算 KV。</li>
+</ul></li>
+</ul></li>
+<li>几个问题和解决方法：
+<ul>
+<li><strong>疑问一：频繁切换不同精度的 Chunk，会破坏压缩率吗？</strong>
+<ul>
+<li><strong>不会</strong>。因为 CacheGen 的 Delta 差分编码是以 10 个
+Token 为 Group（参照 Anchor Token）独立进行的。只要 Chunk 的长度（如
+1.5K Tokens）大于 Group 长度（10 Tokens），每个 Chunk 的 Bitstream
+就能实现完全独立的编解码与拼接，压缩倍率毫无损失。</li>
+</ul></li>
+<li><strong>疑问二：混合不同压制的
+Chunk，会导致量化误差扩散吗？</strong>
+<ul>
+<li><strong>不会</strong>。低带宽下某个 Chunk
+采用了粗粒度量化，其精度损失只会保留在该 Chunk
+内部，不会传导或放大相邻高精度 Chunk 的量化误差。</li>
+</ul></li>
+<li><strong>疑问三：Chunk 长度为什么定为 1.5K Tokens？</strong>
+<ul>
+<li>这是一场<strong>响应灵敏度</strong>与 <strong>GPU
+算力利用率</strong>的权衡：
+<ul>
+<li>Chunk 若太大，带宽骤降时系统无法及时做出降级响应；</li>
+<li>Chunk 若太小，当退化为文本传输时，无法有效利用 GPU 的 Batching
+算力进行高效 Prefill 重算。</li>
+</ul></li>
+</ul></li>
+<li><strong>疑问四：如何支持并发多请求（Multi-request
+Batching）？</strong>
+<ul>
+<li>当多个请求同时到达时，CacheGen 将它们按 Chunk 对齐并组批（Batch Size
+上限为 <span
+class="math inline">\(B\)</span>）。发送端根据测量到的总吞吐量统一调配并发请求各
+Chunk 的 Bitstream 等级，接收端 GPU 则在显存中 Padding 并行解码。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h2 id="evaluation">6. Evaluation</h2>
+<p>主要实验结果：</p>
+<ul>
+<li><strong>首字延迟（TTFT）大幅缩短</strong>：在 3 Gbps
+带宽环境下，CacheGen 相比直接传输文本重算将 TTFT 降低了 <strong>3.1–4.7
+倍</strong>；相比均匀量化基线降低了 <strong>3.2–3.7
+倍</strong>；即便是对比近乎无损的 8-bit 均匀量化，CacheGen
+依然能将上下文加载延迟缩短 <strong>1.67–1.81 倍</strong>。</li>
+<li><strong>传输体积显著压缩</strong>：在不同模型与数据集上，CacheGen
+编码器将 KV Cache 传输体积缩小了 <strong>3.5–4.3 倍</strong>。</li>
+<li><strong>模型生成精度几乎无损</strong>：在实现高倍率压缩的同时，模型生成质量劣化极其微小，准确率下降低于
+<strong>2%</strong>，F1 分数降低小于
+<strong>0.1%</strong>，困惑度增加小于 <strong>0.1</strong>。</li>
+</ul>
+<h2 id="discussion-and-limitations">7. Discussion and Limitations</h2>
+<ul>
+<li><strong>与其它 KV Cache 压缩技术的兼容性（Compatibility）</strong>：
+<ul>
+<li>CacheGen 与其他运行态压缩方法是完全互补的。在量化处理之后，CacheGen
+仍可继续对其施加 Delta 差分编码与算术编码实现二次压缩。</li>
+</ul></li>
+<li><strong>渐进式 KV Cache 流式传输（Incremental Streaming）</strong>：
+<ul>
+<li>未来可参考可扩展视频编码（Scalable Video Coding,
+SVC）机制，扩展为增量式流传输。即先发送低质量的基线 KV Cache
+以实现极低延迟首字生成，随后再增量发送残差数据来恢复生成质量。</li>
+</ul></li>
+<li><strong>真实场景上下文复用数据集（Real-world Context Reuse
+Datasets）</strong>：
+<ul>
+<li>尽管许多实际应用存在上下文复用需求，但目前工业界缺乏公开的真实上下文复用数据集进行定量分析。未来需要挖掘或创建此类公开数据集。</li>
+</ul></li>
+<li><strong>硬件算力与超大模型评估（Higher-end GPUs &amp; Larger
+Models）</strong>：
+<ul>
+<li>论文实验基于 NVIDIA A40 GPU
+展开。若在算力极高且网络带宽较低的环境下，GPU 重新计算 Prefill
+的耗时会大幅缩短，此时 CacheGen
+相比直接发送文本重算的延迟优势可能会有所收敛。</li>
+<li>受限于 GPU 显存容量，论文尚未在 OPT-175B
+等百亿/千亿级超大模型上进行验证。</li>
+</ul></li>
+<li><strong>系统层面的配套存储管理（System Design &amp;
+Orchestration）</strong>：
+<ul>
+<li>CacheGen 专注于编解码器与流控传输器本身。至于 KV Cache
+持久化的存储介质选择、缓存淘汰策略以及快速索引定位等，交由并发的相关系统工作协同解决。</li>
+</ul></li>
+<li><strong>其它局限性（Task, Network &amp; Context Volatility
+Limitations）</strong>：
+<ul>
+<li><strong>任务类型</strong>：评估未涵盖开放式文本生成（如故事创作），因为这类任务缺乏客观明确的质量评估指标。</li>
+<li><strong>网络条件</strong>：网络模型未包含极高带宽条件下的实验。</li>
+<li><strong>应用场景</strong>：实时搜索类应用（如 Google、Bing
+RAG）使用实时搜索结果作为上下文，其上下文波动大且时效性强，难以形成重复调用的缓存。</li>
+</ul></li>
+</ul>
+<h2 id="conclusion">8. Conclusion</h2>
+<ul>
+<li>CacheGen
+<ul>
+<li>Delta Tensor Quant</li>
+<li>Layer-wise Quant/Compress Precision</li>
+<li>Chunk encoding/decoding/transfer for Pipeline</li>
+<li>(layer, channel) group Arithmetic coding</li>
+<li>Bandwidth aware quant precision</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/KV-Cache/">#KV Cache</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving</div>
+      <div>https://arcsin2.cloud/posts/2026/12/1653520465/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/128351466/" title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/2493005575/" title="KTransformers: Unleashing the Full Potential of CPU GPU Hybrid Inference for MoE Models">
+                        <span class="hidden-mobile">KTransformers: Unleashing the Full Potential of CPU GPU Hybrid Inference for MoE Models</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

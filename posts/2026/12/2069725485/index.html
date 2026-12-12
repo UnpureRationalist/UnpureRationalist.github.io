@@ -1,0 +1,1920 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation 论文发表日期：27 April 2024（发表于：ASPLOS &#39;24: Proceedings of the 29th ACM International Conference">
+<meta property="og:type" content="article">
+<meta property="og:title" content="torch cimpile paper: PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/2069725485/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation 论文发表日期：27 April 2024（发表于：ASPLOS &#39;24: Proceedings of the 29th ACM International Conference">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2069725485/image-20261212220742069.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2069725485/image-20261212220807220.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2069725485/image-20261212220855009.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2069725485/image-20261212220907844.png">
+<meta property="article:published_time" content="2026-12-12T14:05:11.000Z">
+<meta property="article:modified_time" content="2026-12-12T14:09:28.605Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="PyTorch">
+<meta property="article:tag" content="torch compile">
+<meta property="article:tag" content="AI Compiler">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/2069725485/image-20261212220742069.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>torch cimpile paper: PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="torch cimpile paper: PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 22:05" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          24k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          80 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">torch cimpile paper: PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://docs.pytorch.org/assets/pytorch2-2.pdf">PyTorch 2:
+Faster Machine Learning Through Dynamic Python Bytecode Transformation
+and Graph Compilation</a></li>
+<li>论文发表日期：27 April 2024（发表于：ASPLOS '24: Proceedings of the
+29th ACM International Conference on Architectural Support for
+Programming Languages and Operating Systems, Volume 2）</li>
+<li>torch compile（PyTorch 2.0） 发布日期：Mar 15, 2023，见 <a
+target="_blank" rel="noopener" href="https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html">Introduction
+to <code>torch.compile</code></a></li>
+<li>作者：</li>
+</ul>
+<img src="/posts/2026/12/2069725485/image-20261212220742069.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220742069">
+<p><br></p>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>本文介绍了主流机器学习框架 PyTorch
+的两项扩展——<strong>TorchDynamo</strong> 与
+<strong>TorchInductor</strong>，它们共同实现了 PyTorch 2 中发布的
+<code>torch.compile</code> 特性。<strong>TorchDynamo</strong> 是一种
+Python 层面的即时（JIT）编译器，能够在完全不牺牲 Python
+灵活性的前提下，为 PyTorch 程序实现图编译功能。它通过在运行前动态修改
+Python 字节码，将 PyTorch 操作序列提取为 FX
+计算图，随后交由可扩展的后端进行 JIT
+编译。<strong>TorchInductor</strong> 是 TorchDynamo
+的默认编译器后端，能够将 PyTorch 程序翻译为面向 GPU 的 OpenAI Triton
+代码以及面向 CPU 的 C++ 代码。</p>
+<p>实验结果表明，与以往方法相比，TorchDynamo
+能够以极小的运行时开销更加鲁棒地捕获计算图；在涵盖 180
+多个真实模型的基准测试中，TorchInductor 在 NVIDIA A100 GPU 上实现了 2.27
+倍（推理） 与 1.41 倍（训练） 的几何平均加速，性能超越了其余 6
+款深度学习编译器。这两项扩展为在像 PyTorch 这样的命令式（Eager
+Mode）框架中应用编译器优化开辟了一条全新路径。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li><strong>机器学习框架分类</strong>：
+<ul>
+<li><strong>动态图（eager mode）</strong>：以 PyTorch 和 JAX
+为代表。采用命令式（imperative
+define-by-run）范式，将模型直接表达为每次运行都会依次执行的代码。</li>
+<li><strong>静态图（graph mode）</strong>：以 TensorFlow、Caffe、Theano
+和 CNTK 为代表。采用声明式（declarative
+define-and-run）范式，要求开发者先调用专用 API
+手工构建完整的计算图，随后再通过引擎运行该图。</li>
+</ul></li>
+<li><strong>动态图机器学习框架优缺点</strong>：
+<ul>
+<li><strong>优点</strong>：具备极高的易用性与灵活性，在 AI
+研究者中获得了压倒性的偏好。模型代码符合原生编程逻辑，能直接使用 Python
+标准调试工具（如 <code>print</code> 和
+<code>pdb</code>）进行逐行断点调试，这种体验优势甚至促使传统静态图框架转向动态图模式。</li>
+<li><strong>缺点</strong>：难以应用编译器的图级优化（graph-level
+optimizations）。运行时每次仅能感知单个 Operator
+的执行，无法跨越算子边界实施自动算子融合（fusion）与调度（scheduling）。</li>
+</ul></li>
+<li><strong><code>torch.compile</code> 核心组件</strong>：
+<ul>
+<li><strong>TorchDynamo</strong>：一个 Python 层面的 JIT
+编译器，通过挂载 CPython 解释器的 frame evaluation API
+钩子，在执行前动态拦截并修改 Python 字节码。它将连续的 PyTorch
+张量运算提取为 FX 计算图，同时将复杂或不支持的 Python
+逻辑留给原生解释器运行，实现了高性能编译与动态特性的结合。</li>
+<li><strong>TorchInductor</strong>：<code>torch.compile</code>
+的默认后端编译器，负责将提取出的 FX 计算图翻译为面向 GPU 的 OpenAI
+Triton 代码以及面向 CPU 的 C++/OpenMP 代码。它采用了类似于 PyTorch
+动态图本身的底层抽象与 define-by-run 循环级 IR，能够原生支持动态 Shapes
+与复杂的张量视图操作。</li>
+</ul></li>
+<li><strong>效果</strong>：
+<ul>
+<li><strong>高鲁棒性图捕获</strong>：相比传统方案，TorchDynamo
+能够以极低的运行开销更鲁棒地捕获计算图。大部分模型均可捕获为单一完整的全局图，遇到无法图化的代码时也能安全回退为局部图段。</li>
+<li><strong>大幅性能提升</strong>：在涵盖 180
+多个真实复杂模型的基准测试集中，TorchInductor 在 NVIDIA A100 GPU
+上取得了 2.27 倍（推理） 与 1.41 倍（训练）
+的几何平均加速，性能全面超越了其余 6 款深度学习编译器后端。</li>
+</ul></li>
+</ul>
+<h2 id="prior-attempts-at-pytorch-graph-capture">2. Prior Attempts at
+PyTorch Graph Capture</h2>
+<ul>
+<li>在动态图的 PyTorch 框架上支持 graph capture 的核心矛盾：动态灵活性
+vs 静态图表达：
+<ul>
+<li><strong>根本挑战</strong>：与传统的静态图框架（如
+TensorFlow、Caffe）要求开发者在受限 API 内编写代码不同，PyTorch
+给予了开发者极高自由度，可以在模型中自由嵌入任意 Python
+语法与第三方库。</li>
+<li><strong>常见冲突操作</strong>：频繁将 Tensor 转换为 Python 标量（如
+<code>.item()</code>、<code>.tolist()</code>）、调用外部非 PyTorch
+库（如 <code>numpy</code>、<code>logging</code>）、以及使用复杂 Python
+语言特性（如类、闭包、异常和动态控制流）。这些操作无法映射到固定结构的计算图抽象中。</li>
+</ul></li>
+<li>由于 PyTorch/Python
+本身提供的灵活性与图表示的不灵活性之间的矛盾，之前的图捕获（graph
+capture）相关工作在用户体验上会有限制。下面介绍之前的相关工作和它们的局限性。</li>
+</ul>
+<h3 id="torch.jit.trace">2.1 torch.jit.trace</h3>
+<ul>
+<li>工作原理：<strong>基于示例输入的录制/重放</strong>
+<ul>
+<li>record/replay 特定输入下的算子执行序列，产生 TorchScript 图。</li>
+<li>record 发生在 PyTorch dispatch 层（C++ 实现），将 operator 分发到
+device 特定 kernel 实现。</li>
+</ul></li>
+<li>问题：
+<ul>
+<li><strong>丢弃 Python 控制流</strong>：无法 capture 任何 Python
+控制流，输入改变可能产生错误结果。</li>
+<li><strong>丢失非 PyTorch 操作</strong>：任何非 PyTorch 算子（如
+<code>print</code>、<code>logging</code>
+或第三方库）都会在录制中直接被忽略丢失。</li>
+</ul></li>
+</ul>
+<p><strong>丢失 Python 控制流示例：</strong></p>
+<p>原本代码： ` <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">example1</span>(<span class="hljs-params">x</span>):<br>	<span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(torch.nonzero(x)) &gt; <span class="hljs-number">1</span>:<br>		<span class="hljs-keyword">return</span> x + <span class="hljs-number">1</span><br>	<span class="hljs-keyword">return</span> x - <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure></p>
+<p>给定输入：<code>torch.tensor([0, 0])</code> 进行 capture，得到的
+graph 表示以下代码序列：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">example1_incorrect_capture</span>(<span class="hljs-params">x</span>):<br>	torch.nonzero(x)<br>	<span class="hljs-keyword">return</span> x - <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+<ul>
+<li>问题：
+<ul>
+<li>丢失了 <code>if</code> 分支内的操作，输入变化可能产生错误结果。</li>
+</ul></li>
+</ul>
+<h3 id="torch.jit.script">2.2 torch.jit.script</h3>
+<ul>
+<li>工作原理：<strong>基于 Python AST 的静态解析</strong>
+<ul>
+<li>通过解析 Python 的抽象语法树（AST）并进行静态类型分析来构建
+TorchScript 图。它是语义严谨（Sound）的，不会像 Trace
+那样生成错误的图（可以正确完成上面 2.1 小节示例代码的 graph
+capture）。</li>
+</ul></li>
+<li>问题：全有或全无（All-or-Nothing）
+<ul>
+<li><strong>静态重构 Python
+的死胡同</strong>：它本质上试图在静态语言里重新实现完整的 Python
+语言规范。一旦遭遇未实现的 Python 特性，整个编译直接报错中断。</li>
+<li><strong>真实模型覆盖率极低</strong>：在 TorchBench
+真实模型库中成功率仅约 50%（在 HuggingFace 上甚至为
+0%）。研究人员常需花费数周甚至数月手动重构模型才能“TorchScript
+化”。</li>
+</ul></li>
+</ul>
+<h3 id="lazy-tensors">2.3 Lazy Tensors</h3>
+<ul>
+<li>工作原理：<strong>C++ 层的延迟执行与积累</strong>
+<ul>
+<li>源于 PyTorch/XLA 项目，在 C++
+运行时延迟算子的物理执行，积累构建计算图后提交给 XLA
+编译器优化，并通过哈希缓存计算图以避免重复编译。</li>
+</ul></li>
+<li>问题：开销巨大与延迟挂起
+<ul>
+<li><strong>高运行时开销（High Overheads）</strong>：在运行 Python 和
+Dispatcher 的同时，还需要维护额外的图数据结构，增加了运行期开销。</li>
+<li><strong>宿主机/设备流水线阻塞（Delays &amp;
+Flushes）</strong>：Eager 模式可在第一个算子触发时立即发射到 GPU
+执行（实现 CPU/GPU 重叠）；而 Lazy Tensors
+必须等待整个模型代码跑完才发射 Kernel。一旦遇到依赖 Tensor
+数值的操作（如 <code>.item()</code> 或
+<code>.any()</code>），流水线必须强制 Flush 挂起等待 GPU 结果返回
+CPU，造成严重卡顿。</li>
+<li><strong>重编译风暴</strong>：一旦图哈希发生变化，就会触发昂贵的重编译。</li>
+</ul></li>
+</ul>
+<h3 id="torch.fx.symbolic_trace">2.4 torch.fx.symbolic_trace</h3>
+<ul>
+<li>工作原理：<strong>Python 级的 Proxy 符号追踪</strong>
+<ul>
+<li>PyTorch 2.0 FX 图格式的前身。使用 <strong>Proxy 对象</strong> 在
+Python 层运行代码以记录行为，能识别许多 C++ Dispatcher
+层看不到的操作。</li>
+</ul></li>
+<li>问题：unsound 且受限于“全有或全无”
+<ul>
+<li><strong>状态突变丢失与常量硬编码</strong>：由于无法追踪未与 Proxy
+对象发生交互的操作，遇到全局变量操作（如
+<code>global call_count += 1</code>）时会被直接丢弃；遇到随机数采样（如
+<code>torch.rand()</code>）时，会把采样到的数值<strong>错误地固化硬编码</strong>为固定常量，导致后续运行失去随机性。</li>
+<li><strong>控制流限制</strong>：遇到数据依赖的分支时，仍要求用户手动改写代码，无法自动处理。</li>
+</ul></li>
+</ul>
+<p><strong>出错示例：</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">example3</span>(<span class="hljs-params">x</span>):<br>	<span class="hljs-keyword">global</span> call_count<br>	call_count += <span class="hljs-number">1</span><br>	<span class="hljs-keyword">return</span> torch.rand(<span class="hljs-number">10</span>) + x<br></code></pre></td></tr></table></figure>
+<p>基于这个示例代码运行 <code>torch.fx.symbolic_trace</code>
+将产生如下错误代码：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">example3_incorrect_capture</span>(<span class="hljs-params">x</span>):<br>	<span class="hljs-keyword">return</span> _tensor_constant0 + x<br></code></pre></td></tr></table></figure>
+<ul>
+<li><code>torch.rand</code> 调用被删除并被错误替换为一个常量
+tensor，后续调用将失去随机性。</li>
+<li><code>call_count</code> 的操作完全丢失，因为其未与代理对象
+<code>x</code> 产生交互。<code>call_count</code> 第一次 trace 的时候增长
+1，后续调用将不再增长。</li>
+</ul>
+<h3 id="torch.onnx.export">2.5 torch.onnx.export</h3>
+<ul>
+<li>定位澄清：
+<ul>
+<li>它本质上是一个导出格式工具，而非独立的底层图捕获机制。</li>
+</ul></li>
+<li>问题：
+<ul>
+<li>内部依赖 <code>torch.jit.trace</code> 和
+<code>torch.jit.script</code> 抓图，因此继承了二者的所有缺点；加上 ONNX
+算子集未能覆盖全部 PyTorch 算子，导致其支持的模型范围比 TorchScript
+更窄。</li>
+</ul></li>
+</ul>
+<h3 id="comparison-to-graph-capture-in-jax">2.6 Comparison To Graph
+Capture In JAX</h3>
+<ul>
+<li><strong>JAX 的设计哲学</strong>：JAX 从一开始就围绕 XLA
+编译器设计，强制要求用户代码符合编译约束（如纯函数式编程、禁止数据依赖的
+Python 控制流）。因此 JAX 的图捕获机制（类似于
+<code>symbolic_trace</code>）可以做得很简洁。</li>
+<li><strong>PyTorch 的设计哲学</strong>：PyTorch 从 Eager
+命令式模式起家，生态中沉淀了海量未经编译约束的存量模型代码。因此，PyTorch
+2.0 无法强制要求用户重写代码，必须依靠 TorchDynamo
+从解释器字节码层面实现高鲁棒性的“无感”捕获。</li>
+</ul>
+<h2 id="torchdynamo-design-and-implementation">3. TorchDynamo Design and
+Implementation</h2>
+<ul>
+<li>TorchDynamo 设计原则与上述 graph capture 方法都不同：
+<ul>
+<li><code>Rather than trying to remove or replace Python, TorchDynamo tries to work with CPython by just-in-time (JIT) compiling Python bytecode.</code></li>
+<li>TorchDynamo 本质上是一个 Python 字节码到字节码转换器（Python
+bytecode to Python bytecode translator），提取原始字节码中的 PyTorch
+相关操作，将它们替换为将许多 PyTorch 操作融合到一起的编译后组件。</li>
+<li>示意图如下：</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/2069725485/image-20261212220807220.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220807220">
+<p><br></p>
+<h3 id="prerequisites-of-torchdynamo-python-bytecode">3.0 Prerequisites
+of TorchDynamo: Python bytecode</h3>
+<p>本小节补充理解 TorchDynamo 需要的核心前置知识：CPython
+虚拟机的底层运作以及 TorchDynamo 内部符号评估器的判断细则。</p>
+<h4 id="前置知识cpython-栈帧与字节码执行机制">3.0.1 前置知识：CPython
+栈帧与字节码执行机制</h4>
+<p>Python 是一种解释型语言，CPython
+解释器的本质是一个<strong>基于栈（Stack-based）的虚拟机</strong>。</p>
+<p>当在 Python 里调用一个函数时，CPython 会在内存中创建一个名为
+<strong><code>PyFrameObject</code>（运行帧）</strong> 的 C
+语言结构体。这个帧里包含了函数运行所需的一切：</p>
+<ul>
+<li><strong><code>f_locals</code></strong>：局部变量表（保存函数内部的变量引用）。</li>
+<li><strong><code>f_valuestack</code></strong>：求值栈（用于暂存指令操作数和中间计算结果）。</li>
+<li><strong><code>f_lasti</code></strong>：当前正在执行的字节码指令索引（Instruction
+Pointer）。</li>
+<li><strong><code>f_code</code></strong>：指向
+<strong><code>PyCodeObject</code></strong>
+的指针，里面包含了编译好的二进制字节码数组（<code>co_code</code>）及常量表。</li>
+</ul>
+<p>举个例子，执行简单的加法 <code>c = a + b</code> 时，CPython
+内部会按顺序跑 4 条字节码指令：</p>
+<ol type="1">
+<li><code>LOAD_FAST 0</code>：从局部变量表第 0 位读取
+<code>a</code>，压入求值栈。</li>
+<li><code>LOAD_FAST 1</code>：从局部变量表第 1 位读取
+<code>b</code>，压入求值栈。</li>
+<li><code>BINARY_ADD</code>：从求值栈弹出顶部两个元素相加，将结果压回求值栈。</li>
+<li><code>STORE_FAST 2</code>：从求值栈弹出结果，写入局部变量表第 2
+位（即 <code>c</code>）。</li>
+</ol>
+<p>PEP 523 为 CPython 引入了 <code>eval_frame</code>
+钩子，允许用户自定义 C 函数来接管每个帧的执行。TorchDynamo
+正是挂载了这个钩子，在 CPython 准备跑这套字节码之前，先用自己写的
+<strong>符号求值器（Symbolic Evaluator）</strong> 把指令过一遍。</p>
+<h4 id="字节码层面pytorch-api第三方库与-print-的本质区别">3.0.2
+字节码层面：PyTorch API、第三方库与 <code>print</code> 的本质区别</h4>
+<p>在普通的 CPython 解释器看来，调用 <code>torch.sin(x)</code>、调用
+<code>numpy.sin(x.numpy())</code> 以及运行 <code>print(x)</code>
+没有任何区别：它们都是加载全局/局部变量、压栈，然后触发
+<code>CALL_FUNCTION</code> 或 <code>CALL_METHOD</code> 字节码指令。</p>
+<p>但在 <strong>TorchDynamo 的符号求值器</strong>
+扫描到这些字节码时，三者触发的底层行为截然不同：</p>
+<h5 id="pytorch-api-调用如-torch.sinx">① PyTorch API 调用（如
+<code>torch.sin(x)</code>）</h5>
+<ul>
+<li><strong>字节码序列</strong>：<code>LOAD_GLOBAL (torch)</code> <span
+class="math inline">\(\to\)</span> <code>LOAD_ATTR (sin)</code> <span
+class="math inline">\(\to\)</span> <code>LOAD_FAST (x)</code> <span
+class="math inline">\(\to\)</span> <code>CALL_FUNCTION 1</code>。</li>
+<li><strong>Dynamo 求值栈状态</strong>：栈顶的 <code>x</code>
+并不是真实的 Tensor 数据，而是一个
+<strong><code>TensorVariable</code></strong>（内部挂载了一个
+<code>FX Proxy</code> 节点和用于推导元数据的
+<code>FakeTensor</code>）。</li>
+<li><strong>Dynamo 处理逻辑</strong>：评估器发现调用的函数属于
+<code>torch.*</code> 名字空间。它<strong>不需要真的在 GPU
+上运行矩阵计算</strong>，而是直接向正在构建的 FX 计算图中追加一个
+<code>call_function</code> 节点，同时将一个新的
+<code>TensorVariable</code>
+压回符号求值栈，指向这个新节点。计算图成功延伸，继续扫描下一条字节码。</li>
+</ul>
+<h5 id="第三方库调用如-numpy.sinx.numpy">② 第三方库调用（如
+<code>numpy.sin(x.numpy())</code>）</h5>
+<ul>
+<li><strong>字节码序列</strong>：<code>LOAD_FAST (x)</code> <span
+class="math inline">\(\to\)</span> <code>CALL_METHOD (numpy)</code>
+<span class="math inline">\(\to\)</span>
+<code>LOAD_GLOBAL (numpy)</code> <span
+class="math inline">\(\to\)</span> <code>CALL_FUNCTION 1</code>。</li>
+<li><strong>Dynamo 求值栈状态</strong>：评估器在处理
+<code>.numpy()</code> 时，发现代码试图把 <code>TensorVariable</code>
+转换为 CPython 原生的 C 扩展对象（如
+<code>NumpyNumberVariable</code>）。</li>
+<li><strong>Dynamo 处理逻辑</strong>：第三方库（如 NumPy、OpenCV、C++
+扩展）不受 PyTorch 的 FX 图引擎托管，它们的内部函数无法表示为 FX
+图节点，也不可能交由 TorchInductor 生成 Triton 内核。Dynamo
+识别到符号求值栈陷入了“无法追踪的第三方对象”，在此处停止图构建，触发
+<strong>Graph Break</strong>。</li>
+</ul>
+<h5 id="调试打印与侧效应如-printshape-x.shape">③ 调试打印与侧效应（如
+<code>print("shape:", x.shape)</code>）</h5>
+<ul>
+<li><strong>字节码序列</strong>：<code>LOAD_GLOBAL (print)</code> <span
+class="math inline">\(\to\)</span> <code>LOAD_CONST ("shape:")</code>
+<span class="math inline">\(\to\)</span> <code>LOAD_FAST (x)</code>
+<span class="math inline">\(\to\)</span> <code>LOAD_ATTR (shape)</code>
+<span class="math inline">\(\to\)</span> <code>CALL_FUNCTION 2</code>
+<span class="math inline">\(\to\)</span> <code>POP_TOP</code>。</li>
+<li><strong>Dynamo 求值栈状态</strong>：评估器识别到内置函数
+<code>print</code>。</li>
+<li><strong>Dynamo 处理逻辑</strong>：<code>print</code> 属于终端 I/O
+侧效应操作。如果要打印 Tensor 的具体数值，会强制触发
+<code>__str__</code> 或 <code>.item()</code>，这要求从 GPU
+同步读取物理显存里的真实数据。后端编译器（Triton/C++）无法把控制台打印逻辑打包进
+GPU 融合 Kernel 中。Dynamo 会将 <code>print</code>
+标记为“必须在原解释器中运行的侧效应”，在此处断开图，把前后的 PyTorch
+矩阵计算切分为两个独立的子图。</li>
+</ul>
+<h4 id="torchdynamo-如何识别是否可以进行-graph-capture">3.0.3
+TorchDynamo 如何识别是否可以进行 Graph Capture？</h4>
+<p>TorchDynamo 识别代码能否图化（Graph
+Capture）的本质，是一套<strong>基于符号评估与
+<code>VariableTracker</code> 抽象层级分类的归纳推导过程</strong>。</p>
+<p>在扫描字节码时，求值栈上的每一个变量都被 Dynamo 包装为
+<code>VariableTracker</code> 的子类：</p>
+<ul>
+<li><strong><code>TensorVariable</code></strong>：代表 PyTorch
+张量（包含 FX Proxy 和 FakeTensor）。</li>
+<li><strong><code>UserFunctionVariable</code> /
+<code>UserMethodVariable</code></strong>：代表可内联（Inline）展开的
+Python 函数。</li>
+<li><strong><code>ConstDictVariable</code> / <code>ListVariable</code> /
+<code>TupleVariable</code></strong>：代表纯 Python 静态容器。</li>
+<li><strong><code>UserDefinedObjectVariable</code></strong>：代表自定义
+Python 对象。</li>
+</ul>
+<h4 id="dynamo-的图捕获判断决策树">Dynamo 的图捕获判断决策树</h4>
+<p>针对每一条字节码，Dynamo 都会沿着以下规则链进行判别：</p>
+<figure class="highlight gradle"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs gradle">                【扫描一条 Python 字节码】<br>                            │<br>         ┌──────────────────┴──────────────────┐<br> [是否为 pure Python 容器 /              [是否涉及数据或对象操作]<br>  可内联函数 / 基础算术指令]                            │<br>         │                                     ▼<br>         ▼                          【检查变量的 VariableTracker 类型】<br> 【静态内联<span class="hljs-regexp">/展开 loop/</span>                                │<br>  添加 Guard 校验】            ┌──────────────────────┼──────────────────────┐<br>         │                     │                      │                      │<br>         ▼               [PyTorch 算子]         [元数据依赖控制流]     [数据依赖控制流 /<br>(继续向后扫描)                 │                      │             第三方库 <span class="hljs-regexp">/ 物理 I/</span>O]<br>                               ▼                      ▼                      │<br>                        【追加 FX 节点】      【注册 Shape Guard，            ▼<br>                               │               静态消除分支】         【触发 Graph <span class="hljs-keyword">Break</span>】<br>                               ▼                      │                      │<br>                        (继续向后扫描)                ▼                      ▼<br>                                               (继续向后扫描)        【生成 continuation，<br>                                                                      交还 CPython 运行】<br></code></pre></td></tr></table></figure>
+<ol type="1">
+<li><strong>准许捕获（Proceed）</strong>：
+<ul>
+<li><strong>标准 Tensor 计算</strong>：操作数均为
+<code>TensorVariable</code>，且调用的函数可映射为 FX 图原语，直接向 FX
+图追加节点。</li>
+<li><strong>静态可展开结构</strong>：对 <code>nn.ModuleList</code>
+的遍历，或纯 Python 列表/字典的读写。Dynamo
+会直接将循环在符号层面展开（Unroll），把复杂的 Python
+容器操作静态打平为直线的算子序列。</li>
+<li><strong>仅依赖元数据（Metadata）的分支</strong>：例如
+<code>if x.dim() == 2:</code> 或
+<code>if x.dtype == torch.float32:</code>。Dynamo 不需要数据，它直接查看
+<code>FakeTensor</code> 的属性确定走哪条分支，并将
+<code>x.dim() == 2</code> 作为一条 <strong>Guard 断言</strong>
+记录下来。只要后续 Step 传入的输入满足 Guard
+条件，就继续复用该分支捕获出的计算图。</li>
+</ul></li>
+<li><strong>拒绝捕获，触发 Graph Break（Fallback）</strong>：
+<ul>
+<li><strong>数据依赖的控制流（Data-Dependent Control
+Flow）</strong>：代码中包含 <code>if x.item() &gt; 0:</code> 或
+<code>if torch.any(x):</code>。因为分支走向取决于 GPU
+物理显存里计算出的实际数值，Dynamo
+在编译期无法预知结果，无法把两条分支合并成直线型的 FX
+图，必须中断图抓取。</li>
+<li><strong>无法追踪的物理侧效应与 C
+扩展</strong>：对文件系统的读写、网络 Socket 发送、<code>numpy</code> /
+<code>logging</code> 等第三方库调用，以及未注册符号推导的 C++
+自定义算子。</li>
+<li><strong>函数内联失败</strong>：尝试递归评估某个复杂的嵌套函数时，由于内部访问了未支持的闭包状态或复杂的魔法方法，评估器触发快照回滚（Checkpoint
+Rollback），退回到该函数调用处并打断图。</li>
+</ul></li>
+</ol>
+<p>一旦决定打断图，TorchDynamo
+会把此前捕获到的子图交给后端编译，同时生成一个
+<strong><code>resume_at_XX</code> 续接函数（Continuation
+Function）</strong>，利用 <code>JUMP_ABSOLUTE</code>
+字节码指令跳过已编译的部分，将执行权无缝还给原生的 CPython 解释器。</p>
+<p><strong>总结</strong>：TorchDynamo
+的精髓在于它不是去“静态猜代码”，而是构建了一个<strong>以
+<code>FakeTensor</code> 和 <code>FX Proxy</code> 为核心的虚拟 CPython
+求值器</strong>。能用符号表示的算子全部切下来织成 FX
+图，不能符号化的部分退回给 CPython
+原生解释器，从而在语言兼容性与编译加速之间找到了完美的平衡。</p>
+<h3 id="usage-api">3.1 Usage API</h3>
+<ul>
+<li>核心 API：<code>torch.compile</code> ，可以传入一个 PyTorch Module
+调用或者作为函数装饰器。有以下参数：
+<ul>
+<li><code>backend</code>：指定编译器后端，接收 FX
+计算图（<code>torch.fx.Graph</code>）并返回 Python 可调用对象，默认是
+TorchInductor，也支持内置或自定义后端。</li>
+<li><code>options</code>：传递给后端的特定配置字典。</li>
+<li><code>mode</code>：预设配置的快捷选项，包含
+<code>"default"</code>、<code>"reduce-overhead"</code>（开启 CUDA
+Graphs）和 <code>"max-autotune"</code>。</li>
+</ul></li>
+<li>最新 API 文档和参数解释：<a
+target="_blank" rel="noopener" href="https://docs.pytorch.org/docs/2.14/generated/torch.compile.html">torch.compile
+docs</a>
+<ul>
+<li>支持自定义 backend：<a
+target="_blank" rel="noopener" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_custom_backends.html#registering-custom-backends">register
+custom backends</a></li>
+</ul></li>
+</ul>
+<h3 id="cpython-frame-evaluation-hook">3.2 CPython Frame Evaluation
+Hook</h3>
+<p>TorchDynamo 的底层基石是 <strong>PEP 523</strong> 引入的 CPython
+Frame Evaluation API。</p>
+<ul>
+<li><strong>拦截机制</strong>：CPython 在调用任意函数时都会创建
+<code>PyFrameObject</code> 并交由 <code>eval_frame</code>
+函数指针（默认为
+<code>_PyEval_EvalFrameDefault</code>）执行。TorchDynamo 将默认的
+<code>_PyEval_EvalFrameDefault</code> 替换为自定义的拦截函数。</li>
+<li><strong>TorchDynamo 自定义 eval_frame 函数执行工作流</strong>：
+<ol type="1">
+<li><strong>检查与跳过</strong>：检测文件是否属于标准库/第三方排除库（如
+<code>numpy</code>），或者是否已达到缓存上限；若是则直接跳过并走原生
+CPython 运行。</li>
+<li><strong>Guard 缓存校验</strong>：若此前已编译该函数，优先运行对应的
+Guard 函数。若 Guard 返回
+<code>True</code>，直接执行缓存的高性能字节码。</li>
+<li><strong>符号分析与图抽取</strong>：若无缓存，进行符号分析，逐条扫描分析函数字节码，提取
+FX 图、Guard 条件及副作用（Side
+Effects）。如果函数内有不支持的操作，分析可能中途终止。</li>
+<li><strong>后端编译与字节码生成</strong>：调用后端编译 FX 图，生成
+Guard
+函数以及控制流断点处的<strong>续接函数（<code>resume_at_XX</code>）</strong>。</li>
+<li><strong>字节码改写与缓存</strong>：重写原函数的字节码（改为调用编译后的图并处理副作用/状态恢复），通过
+<code>_PyCode_SetExtra</code> 存入 CPython 缓存后执行。
+<ul>
+<li>生成字节码执行流程：
+<ul>
+<li>调用编译后的 FX Graph；</li>
+<li>存储并恢复 local/stack 状态；</li>
+<li>执行原函数应有的副作用；</li>
+<li>末尾处理：
+<ul>
+<li>完整 graph 执行完成，直接返回。</li>
+<li>有图中断（graph break）时：调用原始函数字节码，然后调用生成的
+<code>resume_xxx</code> 续接函数执行下一个 sub-graph。</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ol></li>
+</ul>
+<p><strong>状态机视角理解 TorchDynamo</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs text">[符号状态机推演] ──► 遇到 Graph Break ──► [状态结晶 &amp; 编译已积攒子图]<br>                                                  │<br>                                                  ▼<br>[恢复 CPython 栈帧状态] ◄── [写回 f_locals / f_valuestack]<br>         │<br>         ▼<br>[原生 CPython 执行非编译指令 (如 print)]<br>         │<br>         ▼<br>[跳转到 resume_at_XX] ──► [重新挂钩 eval_frame] ──► [重启下一个符号状态机]<br></code></pre></td></tr></table></figure>
+<ol type="1">
+<li><strong>状态冻结与编译</strong>：Dynamo
+将断点前已经积攒的符号状态切断，编译为第一个子图（Subgraph 1）。</li>
+<li><strong>状态重构与写回（Reify State）</strong>：Dynamo
+将符号求值栈里的结果真实实例化，准确写回到 CPython 的
+<code>f_locals</code>（局部变量表）和
+<code>f_valuestack</code>（求值栈）中，恢复出一个合法的物理 CPython
+帧。</li>
+<li><strong>原生状态运行</strong>：让原生的 CPython
+解释器跑完这条无法图化的指令（例如执行 <code>print</code>）。</li>
+<li><strong>状态断点续接（Continuation Function）</strong>：Dynamo
+自动生成一个名为 <code>resume_at_XX</code> 的续接函数。该函数利用
+CPython 的 <code>JUMP_ABSOLUTE</code>
+字节码指令，<strong>直接将程序计数器</strong> <strong>f_lasti</strong>
+<strong>强制重置到断点后的偏移量位置</strong>，并在那里重新挂载
+<code>eval_frame</code> 钩子。</li>
+</ol>
+<p><strong><code>torch.compile</code> 的状态机视角
+Take-away</strong></p>
+<ul>
+<li><strong>CPython
+解释器</strong>：是一个粒度极细、解释开销极高，但<strong>兼容性 100%
+的底层物理状态机</strong>。</li>
+<li><strong>TorchDynamo</strong>：是一个<strong>运行在 CPython
+之上的元状态机（Meta-State
+Machine）</strong>。它利用符号评估去“观察”物理状态机的演进：
+<ul>
+<li>在<strong>纯净计算状态区</strong>，它把成百上千次微观状态转移折叠为一个巨型内核（实现加速）；</li>
+<li>在<strong>复杂动态状态区</strong>，它通过 Guard 设立保护边界，通过
+Graph Break 和 Continuation 机制平滑地将控制权还给 CPython
+原生状态机（实现 100% 兼容）。</li>
+</ul></li>
+</ul>
+<h3 id="guards">3.3 Guards</h3>
+<p><code>Guards are the mechanism TorchDynamo uses to recheck dynamic properties used by JIT compilation to determine is a cached compilation can be reused.</code></p>
+<p>Guard 是 TorchDynamo 确认“已编译图能否在后续 Step
+安全复用”的机制。</p>
+<ul>
+<li><strong>多维安全推导</strong>：分析期间累积对全局/局部变量、Tensor
+属性（Dtype、Device、Rank、Stride）、Python 类型、类属性及
+<code>nn.Module</code> 状态的逻辑断言（内置 30 余种 Guard 类型）。</li>
+<li><strong>无干扰并行</strong>：Guard 独立校验且贯穿
+TorchDynamo、AOTAutograd 及 TorchInductor
+全层级，确保一旦运行时假设失效能发现并触发重新编译。</li>
+</ul>
+<h3 id="symbolic-evaluation">3.4 Symbolic Evaluation</h3>
+<ul>
+<li>符号求值器（the symbolic Python bytecode evaluator）负责分析 Python
+字节码并分析每条指令的影响。其包含数据结构追踪以下信息：
+<ul>
+<li>栈状态</li>
+<li>局部变量</li>
+<li>异常上下文</li>
+<li>累积 FX Graph</li>
+<li>累积 guards</li>
+<li>副作用</li>
+</ul></li>
+<li><strong>按指令归纳（Inductive
+Soundness）</strong>：评估器逐条处理字节码（如 <code>LOAD_FAST</code>
+入栈、<code>BINARY_ADD</code> 出栈并计算）。若操作数包含 PyTorch
+Tensor，则向 FX 图追加对应节点，并压入指向该节点的新符号
+Tensor。只要单条字节码模拟准确，归纳法保证了全局分析的完备性与准确性。</li>
+</ul>
+<h3 id="modeling-python-data-structures">3.5 Modeling Python Data
+Structures</h3>
+<ul>
+<li>本小节解决的问题：TorchDynamo
+如何通过构建符号数据结构抽象体系，来精确建模和模拟 Python
+各种变量与数据结构的语义行为。</li>
+<li>由于 Python
+的大量语义和逻辑体现在其丰富的数据结构与库中，符号评估器必须能够分析并预测这些类型的操作。</li>
+</ul>
+<p><strong>核心抽象：<code>VariableTracker</code> 类层级</strong></p>
+<p>为了分析求值栈和局部变量的行为，TorchDynamo 设计了一套继承自
+<strong>VariableTracker</strong> 的基类体系。主要的子类类型包括：</p>
+<ul>
+<li><strong>TensorVariable</strong>：代表 <code>torch.Tensor</code>
+变量。它<strong>不存储真实物理张量数值</strong>，而是包含一个指向当前构建中
+FX 计算图的 <code>fx.Proxy</code>，以及一个仅记录 Shape、Dtype
+等元数据的 <strong>FakeTensor</strong>。</li>
+<li><strong>ConstDictVariable</strong> <strong>与</strong>
+<strong>DataClassVariable</strong>：用于表示键为常量字符串的键值对容器，其
+Value 可以是任意类型的符号变量（包括嵌套字典/列表）。</li>
+<li><strong>ListVariable</strong> <strong>与</strong>
+<strong>TupleVariable</strong>：代表 Python
+的列表与元组，可包含任意类型的 <code>VariableTracker</code> 对象。</li>
+<li><strong>UserFunctionVariable</strong> <strong>与</strong>
+<strong>UserMethodVariable</strong>：代表用户自定义的函数与方法。它们支持内联（Inlining）展开以及包含闭包（Closures）的动态构造函数。</li>
+<li><strong>UserDefinedClassVariable</strong> <strong>与</strong>
+<strong>UserDefinedObjectVariable</strong>：分别代表用户自定义的类和类实例对象。TorchDynamo
+在访问其属性时会进行<strong>惰性特化（Lazy
+Specialization）</strong>，并实时追踪其状态突变（Mutation）。</li>
+</ul>
+<hr />
+<p><strong><code>VariableTracker</code> 的通用机制</strong></p>
+<p>每一个 <code>VariableTracker</code>
+实例在存储类型特有数据的同时，还承担以下职责：</p>
+<ul>
+<li><strong>Guard 收集与传播</strong>：实例在创建时会初始化对应的 Guard
+校验断言，并在符号运算过程中通过 <strong>并集（Union）</strong>
+方式向后续变量传播。</li>
+<li><strong>来源追踪（Origin
+Tracking）</strong>：记录当前符号变量的来源（例如来自全局变量、局部变量还是嵌套属性），以便在最后重写输出字节码时能够准确加载或修改该变量。</li>
+</ul>
+<h3 id="inlining-control-flow-and-closures">3.6 Inlining, Control Flow,
+and Closures</h3>
+<ul>
+<li>本小节解决的问题：TorchDynamo
+如何通过<strong>函数内联</strong>、<strong>控制流消除与特化</strong>以及<strong>闭包（Closure）平滑重构</strong>，将复杂嵌套的
+Python 代码“拉平”并打散为更大、更连续的 FX
+计算图，从而给后端编译器留出更大的优化空间。</li>
+</ul>
+<p><strong>函数内联与回滚</strong></p>
+<ul>
+<li><strong>内联动机</strong>：无论是显式函数调用，还是通过魔术方法（如
+<code>__getitem__</code>）触发的隐式调用， TorchDynamo
+都会尝试将其<strong>递归内联展开</strong>，以打平程序结构。</li>
+<li><strong>快照（Checkpointing）机制</strong>：在准备进入一个函数调用前，符号求值器会先对当前的符号状态建立快照。</li>
+<li><strong>图中断回退</strong>：若递归求值被调函数时遇到无法处理的代码（触发
+Graph Break
+或报错），求值器会触发状态回滚（Rollback），安全恢复到调用前的快照状态，并仅在该函数调用处切分图；若求值成功，则将状态修改合并回父函数并继续向下分析。</li>
+</ul>
+<p><strong>控制流消除与静态特化</strong></p>
+<p>大部分 Python 字节码中的控制流，在 TorchDynamo
+分析阶段都会被<strong>优化消除</strong>或<strong>特化为 flatten
+代码</strong>：</p>
+<ul>
+<li><strong>循环展开（Loop Unrolling）</strong>：例如在遍历
+<code>torch.nn.ModuleList</code> 时，TorchDynamo 会注册 Guard
+校验该列表结构未发生改变，并直接将循环在符号层面展开。</li>
+<li><strong>基于元数据（Metadata）的分支消除</strong>：若分支条件仅依赖
+Tensor 的 Type、Dtype、Device 或 Shape（如
+<code>if x.dim() == 2:</code>），TorchDynamo 会将该条件注册为
+<strong>Guard
+校验</strong>，直接剔除未选中的分支，仅保留当前被执行的单条路径。</li>
+<li><strong>基于数值（Data-Dependent）的分支处理</strong>：若分支走向取决于
+Tensor 物理显存里的具体数值（如
+<code>if x.item() &gt; 0:</code>），评估器无法进行静态推导，此时会触发
+<strong>Graph Break</strong> 将控制权交还给 CPython
+原生执行，并在分支跳转后通过续接函数（Continuation
+Function）重新接管分析。</li>
+</ul>
+<p><strong>闭包与 Cell 变量处理</strong></p>
+<p>CPython 内部使用 <strong>Cell
+变量</strong>（增加了间接引用指针）来实现跨作用域的闭包变量读写与突变。TorchDynamo
+将闭包划分为 3 种场景进行针对性处理：</p>
+<ul>
+<li><strong>场景 A：外部传入的 Cell 变量（Created Outside）</strong>：
+<ul>
+<li>在顶层函数中，通过生成 <code>LOAD_DEREF</code> 和
+<code>STORE_DEREF</code> 字节码进行读写。</li>
+<li>在内联函数内部，则直接生成显式读取/修改 Cell 内容的代码（例如
+<code>fn.__closure__[0].cell_contents</code>），变量突变一并纳入副作用系统管理。</li>
+</ul></li>
+<li><strong>场景 B：捕获区域内创建并销毁（Created and Destroyed
+Within，最常见）</strong>：
+<ul>
+<li>若闭包的完整生命周期完全落在被捕获的图区域内，TorchDynamo
+会在静态分析时直接将该闭包完全优化消除。</li>
+</ul></li>
+<li><strong>场景 C：捕获区域内创建但逃逸（Escaping
+Frame，最复杂）</strong>：
+<ul>
+<li>闭包在图捕获区域内被创建，但作为函数返回值逃逸到外部（例如
+<code>return lambda z: y + z</code>）。</li>
+<li>TorchDynamo
+会先在计算图内部优化消除对该闭包的所有调用；随后在生成的输出字节码末尾，<strong>重新构造合法的
+CPython Cell 与 Function
+对象</strong>并返回。对于外部调用者而言，完全无法察觉返回的闭包曾被编译和重构过。</li>
+</ul></li>
+</ul>
+<h3 id="mutation-and-side-effects">3.7 Mutation and Side Effects</h3>
+<ul>
+<li>本小节介绍了 TorchDynamo
+如何在不打断图捕获的前提下，精准追踪并延迟应用 Python 代码中的各种
+<strong>副作用（Side Effects）</strong> 与
+<strong>状态突变（Mutation）</strong>。</li>
+</ul>
+<p><strong>核心机制：延迟应用与多写合并</strong></p>
+<ul>
+<li><strong>延迟应用（Deferred Application）</strong>：Python
+函数在运行期间可能会修改全局变量、对象属性或列表容器。TorchDynamo
+在符号评估期间<strong>不会立即触发物理修改</strong>，而是将这些修改记录在专门的
+<strong>副作用数据结构（Side Effects Data Structure）</strong>
+中。只有在 FX 计算图执行完毕后，才会通过生成的输出字节码（Output
+Bytecode）统一施加这些侧效应。</li>
+<li><strong>读写一致性（Read-Your-Own-Writes）</strong>：如果在符号评估过程中代码尝试读取已被突变的值，TorchDynamo
+会优先从侧效应数据结构中读取最新的暂存值，确保符号推导逻辑的正确性。</li>
+<li><strong>死代码消除与多写合并（Collapsing Multiple
+Writes）</strong>：在生成最终字节码前，TorchDynamo
+会运行垃圾回收（Garbage Collection Pass），剔除 未逃逸（Didn't Escape）
+出当前分析上下文的局部侧效应。这种设计还会自动将针对同一变量的多次重复写入折叠归并为单次最终写入，从而消除无效开销。</li>
+</ul>
+<p><strong>支持的 5 种典型副作用类型与处理方式</strong></p>
+<p>TorchDynamo 针对 Python
+中不同的状态突变场景，提供了相应的抽象映射机制：</p>
+<ol type="1">
+<li><strong>全局变量修改（Writes to Global Variables）</strong>：
+<ul>
+<li>若修改的全局变量与当前函数在同一文件，输出字节码中会生成对应的
+<code>STORE_GLOBAL</code> 指令。</li>
+<li>若因函数内联导致修改的是其他模块的文件全局变量，则生成跨模块修改代码。</li>
+</ul></li>
+<li><strong>属性写入（Writes to Attributes）</strong>：
+<ul>
+<li>针对类实例或对象属性的修改（如
+<code>obj.attr = val</code>），映射为输出字节码中的
+<code>STORE_ATTR</code> 指令。</li>
+<li>利用 <code>VariableTracker</code>
+记录的来源信息，精确加载待修改目标对象的引用。</li>
+</ul></li>
+<li><strong>闭包/Cell 变量修改（Writes to Cells/Closures）</strong>：
+<ul>
+<li>结合 3.6 节的闭包处理逻辑，通过 <code>STORE_DEREF</code> 或直接修改
+<code>cell_contents</code> 来追踪和恢复闭包状态。</li>
+</ul></li>
+<li><strong>类对象构造（Class Construction）</strong>：
+<ul>
+<li>遇到类实例化时，先创建一个符号占位对象（Placeholder Symbolic
+Object），并<strong>内联展开其 <code>__init__</code>
+构造方法</strong>，将属性初始化记录在占位对象上。</li>
+<li>若该对象在函数结束时依然存活（逃逸），输出字节码会绕过原构造函数直接创建对象并一次性填充所需属性。</li>
+</ul></li>
+<li><strong>字典与列表突变（Dict and List Mutation）</strong>：
+<ul>
+<li><strong>输入/全局容器突变</strong>：若被修改的字典/列表来自外部传入参数、全局变量或类属性，TorchDynamo
+的 <code>VariableTracker</code>
+会先记录初始符号状态，再符号化追踪所有修改。最终在 FX
+图中优化消除这些中间容器操作，并在输出字节码中构造新容器来对原对象进行物理状态更新。</li>
+<li><strong>内部局部容器优化</strong>：若字典/列表完全在捕获区域内创建且未逃逸，所有突变操作都会被<strong>完全剥离优化</strong>，不产生任何物理开销。</li>
+</ul></li>
+</ol>
+<h3 id="graph-breaks-and-continuation-functions">3.8 Graph Breaks and
+Continuation Functions</h3>
+<ul>
+<li>本小节介绍当 TorchDynamo
+遇到无法处理的代码（如第三方库调用、数据依赖控制流）时，如何通过
+<strong>图中断（Graph Break）</strong> 和生成
+<strong>续接函数（Continuation Functions）</strong>
+来实现“混合执行”（Hybrid Execution）与递归图捕获。</li>
+</ul>
+<p><strong>图中断与混合执行机制（Graph Break &amp; Hybrid
+Execution）</strong></p>
+<ul>
+<li><strong>图中断触发</strong>：当符号评估器遇到不支持的 Python
+字节码指令（例如调用外部非 PyTorch 库）时，TorchDynamo
+会立刻切断分析，将此前已经积累的局部 FX 图编译为可执行产物。</li>
+<li><strong>混合执行模式</strong>：在最终生成的代码中，TorchDynamo
+将编译好的局部图碎片与原生的 Python
+执行混合在一起。首先运行编译好的前半部分图，接着由 CPython
+执行不支持的原生字节码，随后通过<strong>续接函数</strong>继续分析和运行剩余的代码。</li>
+</ul>
+<p><strong>续接函数（Continuation Functions）的结构设计</strong></p>
+<p>为了在不受支持的代码执行完毕后继续接管后续程序的分析，TorchDynamo
+会自动生成一个或多个形如 <code>resume_at_X</code> 的续接函数：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs Python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">resume_at_X</span>(<span class="hljs-params">... livevars ...</span>):<br>    ... restore <span class="hljs-keyword">try</span>/<span class="hljs-keyword">except</span>/stack state ...<br>    JUMP_ABSOLUTE X<br>    ... original function bytecode ...<br></code></pre></td></tr></table></figure>
+<p>续接函数本质上是对原函数字节码的一次精准重构，具有以下 3
+个关键特征：</p>
+<ol type="1">
+<li><strong>活跃变量传参（Live Variables
+Passing）</strong>：函数的参数列表被重写为跨越图中断时刻依然存活的局部变量（<code>livevars</code>）。</li>
+<li><strong>状态前缀恢复（State Restoration
+Prefix）</strong>：在代码开头注入前缀指令，用于恢复中断发生时的求值栈（Stack）和异常上下文（<code>try/except</code>）状态。</li>
+<li><strong>精准绝对跳转（<em>JUMP_ABSOLUTE X</em>）</strong> ：使用
+<code>JUMP_ABSOLUTE X</code>
+字节码指令，将程序计数器直接重定向到断点偏移量 <span
+class="math inline">\(X\)</span>
+处，跳过前面已经编译和运行过的代码，从断点紧接着的位置继续执行。</li>
+</ol>
+<p><strong>递归触发与控制流处理</strong></p>
+<ul>
+<li><strong>递归接入</strong> <strong>eval_frame</strong>
+<strong>钩子</strong>：将续接逻辑封装为标准 Python
+函数的最大优势在于，当 CPython
+调用这个续接函数时，会<strong>再次无缝触发</strong> TorchDynamo 安装的
+CPython Frame Evaluation API 钩子。TorchDynamo 会将其视作一个全新的
+Python 函数，继续对其进行符号评估和图捕获。</li>
+<li><strong>多分支控制流处理</strong>：对于包含控制流（如分支跳转）的代码，由于控制流字节码通常有两个分支方向，TorchDynamo
+会生成
+<strong>两个续接函数</strong>，分别对应两条不同分支跳转后的后续执行路径。</li>
+</ul>
+<h3 id="aotautograd">3.9 AOTAutograd</h3>
+<ul>
+<li>本小节解决的问题：TorchDynamo
+本身仅捕获模型的<strong>前向图（Forward
+Graph）</strong>，而在神经网络训练场景中，还必须生成对应的<strong>反向图（Backward
+Graph）</strong>。Eager 模式依赖运行时的 Dynamic Tape
+引擎动态构建反向图，而 AOTAutograd
+则负责在编译期提前完成前反向图的构建、切分与优化。</li>
+</ul>
+<p><strong>核心定位与工作流程</strong></p>
+<ul>
+<li><strong>联合图追踪（Joint Graph Tracing）</strong>： AOTAutograd 在
+<code>FakeTensor</code> 伪张量输入上提前触发 PyTorch 原生的 Eager
+自动微分引擎，追踪并记录下一张包含前向计算和反向梯度计算的<strong>联合前反向图（Joint
+Forwards and Backwards Graph）</strong>。由于 <code>FakeTensor</code>
+不包含真实数据指针，遇到数据依赖的算子时，TorchDynamo 会触发 Graph Break
+将其留在图外运行。</li>
+<li><strong>Min-Cut 图切分算法（Min-Cut Partitioning）</strong>：
+拿到联合图后，AOTAutograd 运用
+<strong>Min-Cut（最小割）算法</strong>，将联合图精确切分为独立的<strong>前向图</strong>和<strong>反向图</strong>，以实现显存占用（Memory
+Usage）的最优化。</li>
+</ul>
+<p><strong>显存与计算图优化</strong></p>
+<ul>
+<li><strong>激活重算（Activation Rematerialization）</strong>： 在
+Min-Cut
+切分过程中，配合特定后端的优化策略，自动识别并重算在反向传播中计算成本较低的激活值，从而避免为了反向传播而保留过多前向中间激活张量，显著降低显存开销。</li>
+<li><strong>图函数化（Functionalization）</strong>：
+消除计算图中所有的原地突变（In-place
+Mutation）和副作用操作，将其改写为语义完全等价的 <strong>纯函数（Pure
+Functional）</strong> 形式，确保图结构的代数可推导性。</li>
+<li><strong>算子分解（Operator Decompositions）</strong>： 在 Dispatcher
+层面将复杂的高层 PyTorch
+算子分解归一化为更小、更底层的原语算子集合，方便下游编译器后端（如
+TorchInductor）进行统一的下发与内核融合。</li>
+</ul>
+<h2 id="torchinductor-design-and-implementation">4. TorchInductor Design
+and Implementation</h2>
+<ul>
+<li>TorchDynamo 解决了 graph capture 问题；</li>
+<li>仍需要一个编译器后段，将捕获的 FX Graph
+作为输入并生成高性能的融合后代码。TorchInductor 负责完成这一步骤。</li>
+</ul>
+<h3 id="design-principles-and-key-technologies">4.1 Design Principles
+and Key Technologies</h3>
+<p>TorchInductor 核心设计原则如下：</p>
+<ul>
+<li><strong>PyTorch Native (PyTorch 原生抽象)</strong>：PyTorch
+具有独特的张量语义（如显式 Strides、视图别名/Aliasing
+Views、原地突变/In-place Mutation）。TorchInductor 保持与 PyTorch Eager
+模式高度一致的底层抽象，使得翻译层极薄，能够无缝原生支持 PyTorch
+的全量动态图特性。</li>
+<li><strong>Python First (Python 优先)</strong>：整个 TorchInductor
+完全使用 Python 语言实现，极大地降低了开发者阅读、调试和 Hack
+代码的门槛。</li>
+<li><strong>Breadth First (广度优先)</strong>：不局限于少数模型（如
+ResNet 或
+BERT），早期就聚焦于支持广泛的算子、硬件与优化场景，且<strong>优先攻克训练场景</strong>（训练包含前反向图切分与复杂显存重算，比推理编译更难）。</li>
+<li><strong>Reuse State-Of-The-Art Languages (复用 SOTA
+DSL)</strong>：GPU 后端直接生成 <strong>OpenAI Triton Python
+DSL</strong>（Triton 生成的高性能内核性能常常超越手写库）；CPU
+后端生成带 OpenMP 的 C++ 代码。</li>
+</ul>
+<h3 id="decompositions">4.2 Decompositions</h3>
+<p>PyTorch 拥有 3000+ 个算子，如果为每个算子都单独编写
+Lowering，工作量极其庞大。TorchInductor 借助
+<strong>AOTAutograd</strong> 的 Decomposition 机制完成算子规范化：</p>
+<ul>
+<li><strong>递归归一化</strong>：通过 Python
+编写分解规则，将高级复杂算子分解为更简单、更底层的原语算子集合（例如将
+<code>log2(x)</code> 分解为
+<code>torch.log(x) * (1 / ln(2))</code>）。分解规则会被递归追踪下发，直到到达固定点（Fixed
+Point）。</li>
+<li><strong>通用算子库</strong>：大部分分解规则（论文发表时包含 191
+个分解，含重载共 387 个）存放在 <code>torch._decomp</code>
+模块中，可供第三方 Backend 共享复用。</li>
+</ul>
+<p><strong>例子：</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs Python">log2_scale = <span class="hljs-number">1</span> / math.log(<span class="hljs-number">2</span>)<br><br><span class="hljs-meta">@register_decomposition(<span class="hljs-params">torch.ops.aten.log2</span>)</span><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">log2</span>(<span class="hljs-params">x</span>):<br>	<span class="hljs-keyword">return</span> torch.log(x) * log2_scale<br></code></pre></td></tr></table></figure>
+<h3 id="lowerings-and-define-by-run-loop-level-ir">4.3 Lowerings and
+Define-By-Run Loop-Level IR</h3>
+<ul>
+<li>本小节要解决的问题：将 FX Graph
+转换为底层中间表示（IR）。例子如下：</li>
+</ul>
+<img src="/posts/2026/12/2069725485/image-20261212220855009.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220855009">
+<p><br></p>
+<ul>
+<li><code>inner_fn_buf0</code> 为 element-wise 函数表示；</li>
+<li>用
+<code>Pointwise</code>、<code>TensorBox</code>、<code>StorageBox</code>
+等表示为 IR。</li>
+</ul>
+<p>TorchInductor IR 构建过程：</p>
+<ul>
+<li><strong>Lowering 过程</strong>：通过符号评估 FX 图中的 433 个
+PyTorch 算子（含重载 1605 个），将其下发翻译为 Inductor 的内部
+IR。若遇到未知的算子，自动退回为 <strong>Fallback Kernel
+Node</strong>，运行时直接调用原生的 PyTorch Eager C++ 实现。</li>
+<li><strong>Define-By-Run IR 特性</strong>：IR 节点的循环体用可执行的
+Python 函数定义，直接利用 Python 闭包和 SymPy 符号（如
+<code>i0, i1</code> 表示索引坐标，<code>s0, s1</code>
+表示维度）表达物理内存寻址。</li>
+<li><strong>核心结构</strong>：
+<ul>
+<li><strong>TensorBox</strong> <strong>/</strong>
+<strong>StorageBox</strong>：对应 PyTorch 的 Tensor /
+Storage，负责处理下发过程中的 View 变换、别名与突变。</li>
+<li><strong>ComputedBuffer</strong>：代表需要通过代码生成的计算张量。</li>
+<li><strong>计算范式</strong>：支持
+<strong>Pointwise</strong>、<strong>Reduction</strong> 和
+<strong>Scatter</strong>。</li>
+</ul></li>
+<li><strong>虚拟化</strong> <strong>ops.</strong>*
+<strong>命名空间</strong>：通过重载 <code>ops.*</code> 动态改变行为：
+<ul>
+<li>指向<strong>分析 Pass</strong>
+时：用于记录内存访问集合、高低水位线及强度削减（Strength
+Reduction）；</li>
+<li>指向 <strong>FX Tracing</strong> 时：实现 IR 图形结构变换；</li>
+<li>指向 <strong>Codegen</strong> 时：直接输出 Triton 或 C++ 代码。</li>
+</ul></li>
+<li><strong>54 个基础 IR
+原语</strong>：包括内存读写（<code>ops.load</code>,
+<code>ops.store</code>）、规约算子（<code>ops.reduction</code>，支持
+sum/max/min 等）、索引转换（<code>ops.index_expr</code>,
+<code>ops.indirect_indexing</code>
+间接寻址）、条件掩码（<code>ops.masked</code>）、随机数生成以及基础
+elementwise 算术原语。</li>
+</ul>
+<h3 id="scheduling">4.4 Scheduling</h3>
+<p>调度阶段决定算子的融合策略（Fusion）、Kernel 运行顺序以及内存 Buffer
+的复用规划：</p>
+<ul>
+<li><strong>节点封装分类</strong>：
+<ul>
+<li><strong>SchedulerNode</strong>：标准生成代码 Kernel 节点。</li>
+<li><strong>ExternKernelSchedulerNode</strong>：调用 C++/CUDA
+外部库或用户自定义内核。</li>
+<li><strong>NopKernelSchedulerNode</strong>：空节点，仅用于构建依赖关系（如已被消除的
+<code>concatenate</code> 操作）。</li>
+<li><strong>FusedSchedulerNode</strong>：多个节点融合后的巨型
+Kernel。</li>
+</ul></li>
+<li><strong>依赖边与符号地址校验</strong>：提取读写内存集构建依赖边，包含符号地址校验（例如正向顺着写
+<code>i0</code>、反向逆着读 <code>s0 - 1 - i0</code>
+的节点因内存访问模式不匹配而无法融合）。</li>
+<li><strong>融合决策两大核心</strong>：
+<ul>
+<li><strong>can_fuse(node1,
+node2)</strong>：判定两个节点融合的合法性（如检查依赖边、后端限制；Triton
+支持 Reduction-Broadcast-Reduction 融合，而 C++ 不支持）。</li>
+<li><strong>score_fusion(node1,
+node2)</strong>：评估融合打分收益，按以下顺序排序：1)
+融合类别（Pointwise/Reduction/Template）；2) 能够节省的内存访存 Byte
+数；3) 图中的原始节点距离。</li>
+</ul></li>
+<li><strong>贪心融合算法</strong>：在循环中不断寻找所有合法的融合对
+<span class="math inline">\(\to\)</span> 打分排序 <span
+class="math inline">\(\to\)</span>
+依次应用合法融合，直到没有可融合节点为止。</li>
+</ul>
+<h3 id="triton-code-generation">4.5 Triton Code Generation</h3>
+<img src="/posts/2026/12/2069725485/image-20261212220907844.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220907844">
+<p><br> 将 Inductor IR 翻译输出为 OpenAI Triton Python 源代码：</p>
+<ul>
+<li><strong>分块（Blocking）与掩码</strong>：按 <code>XBLOCK</code>
+大小分块处理，超出边界部分自动通过 <code>xmask</code> 掩码掩蔽。</li>
+<li><strong>优化与修饰器</strong>：生成代码时会自动简化索引、进行公共子表达式消除（CSE，中间变量命名为
+<code>tmpX</code>）。生成的函数挂有
+<code>@pointwise</code>、<code>@reduction</code> 或
+<code>@template</code> 修饰器，内置了 Block 启发式搜索、Autotuning
+自动调优与 AOT 编译元数据。</li>
+<li><strong>规约（Reduction）生成模式</strong>：
+<ul>
+<li><strong>Persistent Reduction</strong>：针对小规模
+Reduction，整个维度一次性装入单个 Block / 寄存器 / Shared Memory
+中；</li>
+<li><strong>Loop Reduction</strong>：针对大规模 Reduction，在 Block
+内部循环累加，最后调用 Triton reduction 算子。</li>
+</ul></li>
+<li><strong>Matrix Multiply 与卷积模版</strong>：使用 Jinja2
+模版将手写高效 Triton 结构与 Inductor 生成代码融合，支持 GEMM 与
+Epilogue 融合。</li>
+</ul>
+<h3 id="c-code-generation">4.6 C++ Code Generation</h3>
+<p>针对 CPU 后端生成带 OpenMP (<code>#pragma omp for</code>) 并行化的
+C++ 代码：</p>
+<ul>
+<li><strong>向量化模式（Vectorized Variant）</strong>：结合 Tiling
+映射到 PyTorch 内置的 <code>at::vec::Vectorized</code> 类，一次处理 16
+个元素，适配各种 SIMD 指令集（AVX2/AVX-512 等）。</li>
+<li><strong>非向量化模式（Non-vectorized Variant）</strong>：生成标准
+C++ STL 代码，通过 OpenMP 自动处理规约和循环并行化。</li>
+</ul>
+<h3 id="wrapper-codegen">4.7 Wrapper Codegen</h3>
+<p>负责生成调用 Triton / C++ 内核的 C++ 或 Python
+调度代码，管理内存分配、释放与 Tensor 尺寸计算：</p>
+<ul>
+<li><strong>Python vs. C++ Wrapper</strong>：Python
+调度灵活性更高，能处理极少数角落边缘情况；C++ 调度开销更低。</li>
+<li><strong>CUDA Graphs 消除 Launch 开销</strong>：开启
+<code>mode="reduce-overhead"</code> 时，自动使用 <strong>CUDA
+Graphs</strong> 在驱动层录制和重放 Kernel Launch，彻底消除 CPU Host 端
+Launch 开销（在 Dynamic Shapes 或非 CUDA 场景会自动降级禁用）。</li>
+</ul>
+<h3 id="related-deep-learning-compilers">4.8 Related Deep Learning
+Compilers</h3>
+<p>论文对比了当时主流的 AI 编译器：</p>
+<ul>
+<li><strong>选择 Triton 的根本原因</strong>：在 GPU 上，Triton
+能够稳定自动生成超越 cuBLAS / cuDNN 等手写高性能库的
+Kernel，而许多传统编译器（如 early TVM、ONNX
+Runtime）主要依赖直接调用这些厂商库。</li>
+<li><strong>与其他体系对比</strong>：
+<ul>
+<li><strong>Halide 范式</strong>（Split semantics &amp; scheduling，如
+nvFuser, NNC, TVM）：将计算语义与调度分离，依赖庞大的搜索空间
+autotuning。</li>
+<li><strong>XLA / OpenXLA</strong>：TensorFlow 和 JAX 的后端，提出了 HLO
+高层 IR。</li>
+<li><strong>MLIR 生态</strong>：如 IREE、Triton 底层使用 MLIR 作为
+IR。</li>
+</ul></li>
+</ul>
+<h2 id="dynamic-shapes">5. Dynamic Shapes</h2>
+<p>传统 AI 编译器通常建立在 <strong>静态形状（Static Shapes）</strong>
+假设之上，一旦输入 Shape（如 Batch Size 或 Sequence
+Length）改变，就会触发昂贵的重编译。PyTorch 2.0 引入了一套基于
+<strong>SymPy 符号代数推导 + 0/1 特化 + Meta Functions</strong> 的动态
+Shape 引擎，解决了这一问题。</p>
+<p>真实深度学习场景中必须支持动态 Shape 的三大场景：</p>
+<ol type="1">
+<li><strong>动态维度</strong>：如 Adaptive Batching 带来的 Batch Size
+变化，或 NLP 中按 Batch 内最大文本长度进行的动态 Padding。</li>
+<li><strong>数据依赖的输出形状（Data-dependent
+Shapes）</strong>：如目标检测（Object
+Detection）模型中先生成不确定数量的 Bounding
+Boxes，再送入后续识别网络。</li>
+<li><strong>稀疏与不规则数据结构</strong>：如 Sparse Tensors、Jagged
+Tensors 以及图神经网络（GNNs）中随输入数据结构变化的图节点数。</li>
+</ol>
+<ul>
+<li><strong>明确的设计边界（Explicit Non-goal）</strong>： PyTorch 2.0
+显式<strong>拒绝支持动态 Rank（Tensor
+维度数量改变）</strong>。这是因为真实模型中绝少发生 Tensor
+维度增减的情况，排除动态 Rank
+可以避免引入极度繁琐的符号列表归纳推导，极大地简化了系统设计。</li>
+</ul>
+<h3 id="symbolic-shape-guards">5.1 Symbolic Shape Guards</h3>
+<ul>
+<li><strong>直线追踪与物理提示（Size Hint）</strong>： TorchDynamo
+延续了“直线追踪”（Straight-line
+Trace）的设计哲学，不采用去遍历分支的双向符号推导，而是在遇到 Shape
+分支时，读取首次 JIT 触发时的物理尺寸（Size Hint）确定走向，并注入对应的
+Guard。</li>
+<li><strong>元函数（Meta Functions）符号归算</strong>：
+如果代码分支依赖中间 Tensor 的尺寸（如
+<code>if z.size(0) &gt; 2:</code>，其中
+<code>z = torch.cat([x, y])</code>），Dynamo 需要将中间变量
+<code>z.size(0)</code> 归算为基于输入 Tensor 的符号表达式
+<code>x.size(0) + y.size(0)</code>。 为了实现这一点，PyTorch 为 2650+
+个算子编写了 <strong>Meta Functions（元函数）</strong>，它们只推导输出
+Tensor 的 Shape 和 Dtype 元数据，而不进行物理 GPU 矩阵计算。</li>
+</ul>
+<h3 id="optimizing-dynamic-shapes-reasoning">5.2 Optimizing Dynamic
+Shapes Reasoning</h3>
+<p>为了防止符号代数表达式变得过于庞大复杂，系统采用了 3 种化简策略：</p>
+<ol type="1">
+<li><strong>自动推断模式</strong>：
+默认情况下，所有输入维度均自动假设为潜在动态，模型权重自动假设为静态。同时提供了
+<code>assume_static_by_default</code> 开关配合
+<code>mark_dynamic(tensor, dim)</code> 供用户手动指定。</li>
+<li><strong>0/1 积极特化与负向推理 (Proactive 0/1 Specialization &amp;
+Negative Inference)</strong>：
+<ul>
+<li><strong>积极特化 0 和 1</strong>：PyTorch 内部存在大量针对 0
+维（空张量）或 1 维（广播广播语义）的连续性（Contiguity）优化代码。遇到
+0 或 1 时，系统不分配符号变量 <span
+class="math inline">\(s_0\)</span>，而是将其直接<strong>特化为常量</strong>并挂载
+Guard。</li>
+<li><strong>负向推理（Negative
+Inference）</strong>：一旦某个维度被成功分配为符号变量 <span
+class="math inline">\(s_0\)</span>，系统可以做负向断言——<strong>确定</strong>
+<span class="math inline">\(s_0 \neq 0\)</span> <strong>且</strong>
+<span class="math inline">\(s_0 \neq 1\)</span>。后续代码再检查
+<code>if s0 == 1:</code> 时，评估器可以直接返回
+<code>False</code>，<strong>无需再产生额外的 Guard</strong>。</li>
+</ul></li>
+<li><strong>SymPy 在线增量化简</strong>： 结合 SymPy
+符号代数库，在线对整除性、化简式进行推导，一旦确定某个 Guard
+在逻辑上已经包含在已知断言中，便自动将其淘汰剥离。</li>
+</ol>
+<h3 id="hint-free-unbacked-symbolic-integers">5.3 Hint-Free (Unbacked)
+Symbolic Integers</h3>
+<p>当 Shape 来自于数据依赖的操作（如 <code>.nonzero()</code> 或
+<code>.item()</code>）时，在编译期物理数值完全未知（没有具体的 Size
+Hint）613。这种符号整数被称为 <strong>Unbacked SymInt</strong>。</p>
+<p>由于缺乏物理 Hint，对 Unbacked SymInt
+进行控制流分支判断属于非法操作，通常会引发强制 Graph
+Break。为了缓解这一限制，PyTorch 实施了 3 项工程优化：</p>
+<ol type="1">
+<li><strong>重构底层的属性预计算</strong>：例如将
+<code>empty_strided</code> 改为高层 API <code>empty</code>，避免因
+Strides 内存布局排序产生大量无意义的 Guard。</li>
+<li><strong>延迟（Lazy）评估预计算属性</strong>：如果 Tensor
+的某个几何属性后续未被使用，则不触发 Guard 校验。</li>
+<li><strong>范围约束 API</strong> ：暴露 API
+允许开发者显式告知编译器该动态尺寸的上界和下界（例如 <span
+class="math inline">\(2 \le s_0 \le
+1024\)</span>），以便编译器在安全范围内进行内核优化。</li>
+</ol>
+<h2 id="conclusion">6. Conclusion</h2>
+<ul>
+<li><strong><code>torch.compile</code> 整体架构设计哲学</strong>
+<ul>
+<li>核心矛盾破解：成功解决了 PyTorch 动态图（Eager
+Mode）极佳灵活性与传统静态图（Graph
+Mode）极致性能之间的长期对立。摒弃了以往
+<code>torch.jit.trace</code>（不严谨、丢弃控制流）和
+<code>torch.jit.script</code>（“全有或全无”、对真实模型覆盖率极低）的技术路线，实现了
+100% 兼容 Python 语法的无感图捕获与高效编译。</li>
+</ul></li>
+<li><strong>TorchDynamo（前端：图捕获与混合执行引擎）</strong>
+<ul>
+<li>核心功能：在 CPython
+运行时解释器层面进行“无感”的字节码拦截与符号评估，将 PyTorch
+Module/Function 动态剥离并转换为纯净的 FX Graph。</li>
+<li>关键技术机制：
+<ul>
+<li><code>eval_frame</code> 钩子 (PEP 523)：接管 CPython
+帧计算流程，在字节码真正执行前拦截 <code>PyFrameObject</code>。</li>
+<li>抽象符号计算器与
+<code>VariableTracker</code>：构建虚拟求值栈，将物理 Tensor 包装为
+<code>FakeTensor</code>（推导元数据）与
+<code>FX Proxy</code>（构建图节点），实现对 Python
+各种复杂数据结构（容器、类对象、闭包等）与延迟副作用（Mutation &amp;
+Side Effects）的精确追踪。</li>
+<li>Guard 断言系统：收集编译期依赖的类型、尺寸、属性等条件；运行时若
+Guard 命中则直接复用已编译图，失败则触发秒级重新捕获。</li>
+<li>Graph Break &amp; 续接函数（Continuation
+Functions）：遇到不可图化的代码（第三方库调用、数据依赖控制流等）时安全切分图，写回
+CPython 状态帧，并通过 <code>JUMP_ABSOLUTE</code> 字节码构造
+<code>resume_at_XX</code> 续接函数无缝恢复 CPython 原生执行。</li>
+<li>AOTAutograd：在前向抓图基础上提前触发自动微分，捕获联合前反向图；运用
+Min-Cut 算法智能切分前反向图，兼顾显存占用与低开销激活重计算。</li>
+</ul></li>
+</ul></li>
+<li><strong>TorchInductor（后端：编译、优化与代码生成引擎）</strong>
+<ul>
+<li>核心功能：PyTorch 2.0 默认的深度学习编译器后端，接收 FX Graph
+并将其下发翻译为高吞吐、低延迟的底层融合内核（GPU 对应 OpenAI
+Triton，CPU 对应带 OpenMP C++）。</li>
+<li>关键技术机制：
+<ul>
+<li>算子分解（Decompositions）：通过 <code>torch._decomp</code> 模块将
+3000+ 个高级算子归一化分解为基础原语算子集。</li>
+<li>Define-By-Run 循环级 IR (Loop-Level IR)：结合 SymPy
+代数简化物理寻址表达式，支持 Pointwise、Reduction 与 Scatter
+计算范式。</li>
+<li>调度与贪心算子融合（Scheduling &amp; Fusion）：基于
+<code>can_fuse</code> 与 <code>score_fusion</code>
+评估算法，最大化将多个 elementwise 算子与规约算子融合为单个
+Kernel，消除频繁的 DRAM 显存读写 Round-trip。</li>
+<li>Triton Codegen 与 Template
+系统：自动生成带分块（Blocking）、掩码（Masking）与
+CSE（公共子表达式消除）的 Triton 代码；对 GEMM/Conv 等复杂算子采用
+Jinja2 模版系统。</li>
+<li>Wrapper Codegen 与 CUDA Graphs：生成内核调度代码，开启
+<code>reduce-overhead</code> 模式时通过 CUDA Graphs 彻底消除 Host 端的
+Kernel Launch 延迟。</li>
+</ul></li>
+<li>动态形状支持（Dynamic Shapes）：
+<ul>
+<li>建立在 SymPy 符号代数推导 + Meta Functions 体系之上，避免因输入
+Shape 改变触发重编译；</li>
+<li>采用 0/1 积极特化与负向推理（Proactive Specialization &amp; Negative
+Inference），大幅剪枝并简化 Guard 断言条件。</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/PyTorch/">#PyTorch</a>
+      
+        <a href="/tags/torch-compile/">#torch compile</a>
+      
+        <a href="/tags/AI-Compiler/">#AI Compiler</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>torch cimpile paper: PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation</div>
+      <div>https://arcsin2.cloud/posts/2026/12/2069725485/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/882459608/" title="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning">
+                        <span class="hidden-mobile">AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

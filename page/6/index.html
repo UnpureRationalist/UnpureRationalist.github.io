@@ -265,15 +265,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/3085498718/" target="_self">
-          PMPP Chapter 03: Multidimensional grids and data
+        <a href="/posts/2026/10/287615401/" target="_self">
+          LLM Systems Assignment 3: Transformer Architecture
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/3085498718/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/287615401/" target="_self">
         <div>
-          多维 grid &amp; block  gridDim  gridDim.x 范围：[1, 2^{31} -1] gridDim.y &amp; gridDim.z 范围：[1, 2^{16} -1]  blockDim  最多 1024 线程（blockDim.x blockDim.y blockDim.z &lt;= 1024）  blockIdx threadId
+          本次 homework 的任务是实现 Decoder-only 的 Transformer 模型，也就是 GPT-2，并在一个翻译任务数据集上进行模型训练。具体来说，包括以下几个子任务：  实现 CrossEntropy Loss 实现基础模块，包括 Linear/Dropout/LayerNorm1d/Embedding 实现 Transformer，包括：MultiHeadAtte
         </div>
       </a>
 
@@ -281,8 +281,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:52" pubdate>
-              2026-09-19
+            <time datetime="2026-10-05 20:50" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -316,9 +316,11 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/CUDA/">#CUDA</a>
+              <a href="/tags/GPT/">#GPT</a>
             
-              <a href="/tags/PMPP/">#PMPP</a>
+              <a href="/tags/Transformer/">#Transformer</a>
+            
+              <a href="/tags/minitorch/">#minitorch</a>
             
           </div>
         
@@ -332,15 +334,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/2496157368/" target="_self">
-          PMPP Chapter 02: Heterogeneous data parallel computing
+        <a href="/posts/2026/10/2104219689/" target="_self">
+          LLM Systems Assignment 2: Minitorch Framework
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/2496157368/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/2104219689/" target="_self">
         <div>
-          以 RGB 图片 -&gt; 灰度图片转换为例，说明 Data Parallel 如何运行并行计算：   CUDA 编程步骤：  分配 device global memory 拷贝 host memory 内容到 device memory launch kernel 在 device 进行计算 从 device 拷贝计算结果到 host 释放 device 内存  注：
+          本次 homework 需要编写的代码量实际上非常少（100 行左右），完成作业的关键是理解 minitorch 设计和已有代码。因此，本文主要介绍 minitorch 代码结构，解释其 Tensor、Parameter、Operator、Module、History 等关键设计和实现。 课程官方对 minitorch 有个 Jupyter Notebook 做了详细介绍可参考。本文
         </div>
       </a>
 
@@ -348,8 +350,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:52" pubdate>
-              2026-09-19
+            <time datetime="2026-10-05 20:50" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -383,9 +385,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/CUDA/">#CUDA</a>
-            
-              <a href="/tags/PMPP/">#PMPP</a>
+              <a href="/tags/minitorch/">#minitorch</a>
             
           </div>
         
@@ -399,15 +399,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/1418183045/" target="_self">
-          PMPP Chapter 01: Introduction
+        <a href="/posts/2026/10/1425595528/" target="_self">
+          LLaMA: Open and Efficient Foundation Language Models
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/1418183045/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1425595528/" target="_self">
         <div>
-          CPU vs. GPU 2003 年摩尔定律失效后，单核心 CPU 的频率/性能增长有限，新一代 CPU 的单核性能往往提升很小。面对这一问题 ，半导体产业产生了两条解决路径：  多核（multicore）CPU 多线程（multi-thread）GPU  在浮点运算性能（FLOPs）上，GPU 已经远远超过 CPU。这是因为二者设计哲学的区别：   CPU 设计目的是优化
+          LLaMA: Open and Efficient Foundation Language Models arXiv 提交日期：27 Feb 2023（ChatGPT 发布后约 3 个月） GitHub 链接：https://github.com/meta-llama/llama 作者：    摘要：  我们提出了 LLaMA，一组从 7B 到 65B 参数的基础语言模型。我们
         </div>
       </a>
 
@@ -415,8 +415,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:51" pubdate>
-              2026-09-19
+            <time datetime="2026-10-05 20:12" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -450,9 +450,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/CUDA/">#CUDA</a>
-            
-              <a href="/tags/PMPP/">#PMPP</a>
+              <a href="/tags/LLaMA/">#LLaMA</a>
             
           </div>
         
@@ -466,15 +464,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/1906032670/" target="_self">
-          LLM Systems 04: GPU Acceleration
+        <a href="/posts/2026/10/4151764295/" target="_self">
+          GPT-3: Language Models are Few-Shot Learners
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/1906032670/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/4151764295/" target="_self">
         <div>
-          0. Recap  Basic GPU CUDA operations  memory allocation data movement creating threads and running on SMs  specifying number of threads and number of blocks in a grid  referring to data in GP
+          Language Models are Few-Shot Learners arXiv 提交日期：28 May 2020 OpenAI blog：Language models are few-shot learners 作者：   摘要：  近期工作表明，通过在大规模文本语料上预训练，再针对特定任务进行微调，可以在许多 NLP 任务和基准上取得显著提升。虽然这种方法在架
         </div>
       </a>
 
@@ -482,8 +480,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:51" pubdate>
-              2026-09-19
+            <time datetime="2026-10-05 20:11" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -517,6 +515,8 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
+              <a href="/tags/GPT/">#GPT</a>
+            
           </div>
         
       </div>
@@ -529,15 +529,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/667991994/" target="_self">
-          LLM Systems 03: GPU Programming-2
+        <a href="/posts/2026/10/4222479410/" target="_self">
+          GPT-2: Language Models are Unsupervised Multitask Learners
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/667991994/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/4222479410/" target="_self">
         <div>
-          This article is the learning note of CMU 11868 LLM Systems course Lecture 3. For more details, please refer to the original slides.  0. Recap  GPU is composed of  streaming processing units (
+          Language Models are Unsupervised Multitask Learners OpenAI Technical Report，blog 链接：Better language models and their implications ，发布日期：February 14, 2019 官方 GitHub repo（TF 实现）：gpt-2 ，仅公布了小模型权重
         </div>
       </a>
 
@@ -545,8 +545,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:50" pubdate>
-              2026-09-19
+            <time datetime="2026-10-05 20:11" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -580,6 +580,8 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
+              <a href="/tags/GPT/">#GPT</a>
+            
           </div>
         
       </div>
@@ -592,15 +594,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/2032429701/" target="_self">
-          LLM Systems 02: GPU Programming
+        <a href="/posts/2026/10/247085281/" target="_self">
+          GPT-1: Improving Language Understanding by Generative Pre-Training
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/2032429701/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/247085281/" target="_self">
         <div>
-          This article is the learning note of CMU 11868 LLM Systems course Lecture 2. For more details, please refer to the original slides.  0. Recap  Autoregressive Language Model: \(P\left( x_{1..T}
+          Improving Language Understanding by Generative Pre-Training OpenAI Technical Report，blog 链接：Improving language understanding with unsupervised learning ，发布日期：June 11, 2018（Transformer paper 发布后的
         </div>
       </a>
 
@@ -608,8 +610,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-12 22:01" pubdate>
-              2026-09-12
+            <time datetime="2026-10-05 20:11" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -643,6 +645,8 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
+              <a href="/tags/GPT/">#GPT</a>
+            
           </div>
         
       </div>
@@ -655,15 +659,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/4065116746/" target="_self">
-          LLM Systems 01: Introduction
+        <a href="/posts/2026/10/3099712915/" target="_self">
+          The Annotated Transformer
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/4065116746/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/3099712915/" target="_self">
         <div>
-          This article is the learning note of CMU 11868 LLM Systems course Lecture 1. For more details, please refer to the original slides.  0. Learning Objective of This Course  Understand key techni
+          The Annotated Transformer code   本文仅摘录原始 blog 部分代码并添加部分注释，不涉及原文全部内容，推荐阅读原文。  Model Architecture 1234567891011121314151617181920212223class EncoderDecoder(nn.Module):    &quot;&quot;&quot;
         </div>
       </a>
 
@@ -671,8 +675,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-12 22:00" pubdate>
-              2026-09-12
+            <time datetime="2026-10-05 20:10" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -706,6 +710,8 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
+              <a href="/tags/Transformer/">#Transformer</a>
+            
           </div>
         
       </div>
@@ -718,15 +724,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/03/393817843/" target="_self">
-          读论文：Distributed LLM Serving Scheduling
+        <a href="/posts/2026/10/2017164533/" target="_self">
+          Transformer: Attention Is All You Need
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/03/393817843/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/2017164533/" target="_self">
         <div>
-          0. Background  不同工作负载 prompts/response token 数之比、共享前缀比例、共享一个前缀的 request 数量：  关键问题：实现最大 KV Cache 复用与 GPU 间负载均衡   Load balance ratio(CV) is: \[ CV = \frac{ \sqrt{ \frac{1}{n} \sum_{i=1}^{n}{\le
+          Attention Is All You Need 发表于 NIPS 2017（arXiv 提交日期：12 Jun 2017） 作者：   Abstract  主流的序列转换模型基于复杂的循环或卷积神经网络，这些网络包含一个编码器和一个解码器。性能最佳的模型还通过注意力机制连接编码器和解码器。我们提出了一种新的简单网络架构——Transformer，它完全基于注意力机制，彻底摒弃
         </div>
       </a>
 
@@ -734,8 +740,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-03-06 21:22" pubdate>
-              2026-03-06
+            <time datetime="2026-10-05 20:10" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -765,7 +771,11 @@
           <div class="post-meta">
             <i class="iconfont icon-tags"></i>
             
-              <a href="/tags/LLM-Serving-Scheduler/">#LLM Serving Scheduler</a>
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/Transformer/">#Transformer</a>
             
           </div>
         
@@ -779,15 +789,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2025/11/3352879504/" target="_self">
-          从 AlphaGo 到 ChatGPT，AI 浪潮下一名普通 00 后的十年
+        <a href="/posts/2026/10/3469689404/" target="_self">
+          TensorFlow: A system for large-scale machine learning
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2025/11/3352879504/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/3469689404/" target="_self">
         <div>
-          毕业工作后，博客月更似乎已经成为奢望。日复一日的工作的确让人少了许多输入和输出的时间与精力。今日机缘巧合，突然想记录如今这一波 AI 浪潮下，一名普通 00 后视角下对一些标志性事件的个人印象和经历。拥抱 AI，也许是这个时代必须做出的选择。  2016 春：AlphaGo 虽然如今 AI 这个词已经随处可见，人脸识别、指纹识别和语音助手等早已融入我们的日常生活。但是在我的记忆中，
+          TensorFlow: A system for large-scale machine learning  OSDI 2016 paper link  阅读该 paper 主要要了解：  TensorFlow 诞生背景  DistBelief 存在的问题  设计原则 关键概念&amp;实现（TensorFlow execution model） 如何支持大规模训练（E
         </div>
       </a>
 
@@ -795,69 +805,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2025-11-16 14:35" pubdate>
-              2025-11-16
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/%E4%B8%80%E6%94%AF%E8%8A%A6%E8%8B%87/" class="category-chain-item">一支芦苇</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/AI/">#AI</a>
-            
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2025/06/2163635685/" target="_self">
-          读论文：The Landscape of GPU-Centric Communication
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2025/06/2163635685/" target="_self">
-        <div>
-          Title：The Landscape of GPU-Centric Communication arXiv：https://arxiv.org/abs/2409.09874  1. 术语与通信类型 节点内（intro-node）通信：  API：程序员或库在何处进行通信 API 调用。 Data Path：指示谁参与了数据移动，并显示相应的数据路径。    节点间（i
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2025-06-02 21:23" pubdate>
-              2025-06-02
+            <time datetime="2026-10-05 20:10" pubdate>
+              2026-10-05
             </time>
           </div>
         
@@ -887,7 +836,76 @@
           <div class="post-meta">
             <i class="iconfont icon-tags"></i>
             
-              <a href="/tags/GPU-%E9%80%9A%E4%BF%A1/">#GPU 通信</a>
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/TensorFlow/">#TensorFlow</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/10/957201169/" target="_self">
+          LLM Systems 07: Pre-trained LLMs
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/957201169/" target="_self">
+        <div>
+          0. Recap  Sequence-to-sequence encoder-decoder framework for conditional generation, including Machine Translation Key components in Transformer  Positional Embedding (to distinguish tokens at d
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-10-05 20:09" pubdate>
+              2026-10-05
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/Transformer/">#Transformer</a>
             
           </div>
         
@@ -899,7 +917,7 @@
 
   <nav aria-label="navigation">
     <span class="pagination" id="pagination">
-      <a class="extend prev" rel="prev" href="/page/5/#board"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/4/#board">4</a><a class="page-number" href="/page/5/#board">5</a><span class="page-number current">6</span><a class="page-number" href="/page/7/#board">7</a><a class="page-number" href="/page/8/#board">8</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/#board">11</a><a class="extend next" rel="next" href="/page/7/#board"><i class="iconfont icon-arrowright"></i></a>
+      <a class="extend prev" rel="prev" href="/page/5/#board"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/4/#board">4</a><a class="page-number" href="/page/5/#board">5</a><span class="page-number current">6</span><a class="page-number" href="/page/7/#board">7</a><a class="page-number" href="/page/8/#board">8</a><span class="space">&hellip;</span><a class="page-number" href="/page/13/#board">13</a><a class="extend next" rel="next" href="/page/7/#board"><i class="iconfont icon-arrowright"></i></a>
     </span>
   </nav>
 

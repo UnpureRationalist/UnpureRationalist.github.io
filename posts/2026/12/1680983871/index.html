@@ -1,0 +1,1305 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot 发表于：FAST 2025（FAST &#39;25: Proceedings of the 23rd USENIX Conference on File and Storage">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/1680983871/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot 发表于：FAST 2025（FAST &#39;25: Proceedings of the 23rd USENIX Conference on File and Storage">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212213939609.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212213951416.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212214000409.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212214018313.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212214036993.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212214049939.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212214102911.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212214112406.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212214121810.png">
+<meta property="article:published_time" content="2026-12-12T13:10:54.000Z">
+<meta property="article:modified_time" content="2026-12-12T13:41:24.166Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="KV Cache">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/1680983871/image-20261212213939609.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:10" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          28 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a
+target="_blank" rel="noopener" href="https://www.usenix.org/system/files/fast25-qin.pdf">Mooncake:
+Trading More Storage for Less Computation — A KVCache-centric
+Architecture for Serving LLM Chatbot</a></li>
+<li>发表于：FAST 2025（FAST '25: Proceedings of the 23rd USENIX
+Conference on File and Storage Technologies）</li>
+<li>代码：<a
+target="_blank" rel="noopener" href="https://github.com/kvcache-ai/Mooncake">Mooncake</a></li>
+<li>作者： <img src="/posts/2026/12/1680983871/image-20261212213939609.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213939609"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>MOONCAKE 是由月之暗面（Moonshot AI）开发的大语言模型对话服务 Kimi
+的推理平台。该平台采用以 KVCache 为中心的分离式架构，不仅将 Prefill 与
+Decoding 集群物理拆分，还高效利用了 GPU 集群中此前未被充分调动的
+CPU、DRAM、SSD 及网卡（NIC）资源，构建出池化共享的分布式 KVCache
+存储体系。MOONCAKE 的核心在于其以 KVCache
+为中心的全局缓存系统，以及一个旨在严格保障延迟服务等级目标（SLO）的前提下最大化吞吐量的调度器。</p>
+<p>实验表明，MOONCAKE
+在长上下文输入场景下表现尤为突出。在基于真实线上请求轨迹（trace）的测试中，在满足
+SLO 的前提下，MOONCAKE 相较于基线方法将有效请求容量提升了 59% 至
+498%。目前，MOONCAKE 已部署于数千个节点，每日处理超过 1000 亿
+token。在实际生产部署中，相比之前的系统，MOONCAKE 的创新架构使 Kimi 在
+NVIDIA A800 和 H800 集群上分别多处理了 115% 和 107% 的请求量。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li>LLM Serving SLO:
+<ul>
+<li>TTFT: time to first token</li>
+<li>TBT: time between tokens</li>
+</ul></li>
+<li>已有工作：
+<ul>
+<li>PD 分离，将 Prefill 和 Decode
+两种不同特性的计算阶段解耦放在不同的集群上。</li>
+</ul></li>
+<li>Mooncake 更进一步：
+<ul>
+<li>将 GPU 集群的 CPU/DRAM/SSD/RDMA
+资源进一步解耦，看作一个存储池（Mooncake Store），用于存储更多的 KV
+Cache 提升前缀匹配命中率，降低计算资源需求（存储换计算）。</li>
+<li>效果：相同 SLO 约束下，Mooncake 的 goodput
+比已有系统明显更高，如下图所示：</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/1680983871/image-20261212213951416.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212213951416">
+<p><br></p>
+<ul>
+<li>拥有 KV Cache 存储池后，由此带来的另一个关键问题：如何进行 request
+和 KV Cache 的调度？即：request 应该发送到哪个节点计算；KV Cache
+应该如何在集群不同 Node/层级（VRAM/DRAM/Local SSD/Remote
+SSD）存储和传输？
+<ul>
+<li>Mooncake 提出的解决方法：以 KV Cache
+为中心的分离式架构，如下图所示：</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/1680983871/image-20261212214000409.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214000409">
+<p><br></p>
+<ul>
+<li>请求调度/执行流程如下：
+<ul>
+<li>一个请求到达后，全局调度器（Conductor）选择一个 Prefill 实例 + 一个
+Decode 实例用于执行该请求。</li>
+<li><strong>KV Cache 传输</strong>：将请求转发给选中的 Prefill
+实例，并将集群内命中的 KV Cache 传输到这个选中的 Prefill 实例。</li>
+<li><strong>流式 Prefill</strong>：以分块/按层的方式完成 Prefill
+阶段，并将生成的 KVCache 持续流式传输至对应的 Decoding 实例；</li>
+<li><strong>解码生成</strong>：在 Decoding 实例端加载该
+KVCache，并将请求加入连续批处理（continuous
+batching）流程中以生成输出结果。</li>
+</ul></li>
+<li>主要难点：如何选择一对 Prefill + Decode 实例执行请求？
+<ul>
+<li>Prefill &amp; Decode 阶段有不同的目标和约束：
+<ul>
+<li>Prefill：
+<ul>
+<li>目标：最大化 KV Cache 复用，以减少冗余计算。</li>
+<li>约束：
+<ul>
+<li>KV Cache 容量有限 &amp; 访问时延。</li>
+<li>Conductor 需要进行 cache-aware 调度 &amp; 管理 KV Cache block
+的复制和驱逐：对热点 KV Cache 复制；冷 KV Cache 驱逐。</li>
+</ul></li>
+</ul></li>
+<li>Decode：
+<ul>
+<li>目标：batch 更多 requests 以提高 MFU。</li>
+<li>约束：
+<ul>
+<li>TBT SLO。</li>
+<li>VRAM 容量需要能够满足一个 batch 所有 request 的 KV Cache
+存储需求。</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Solution：
+<ul>
+<li>以 KV Cache 为中心的调度算法，兼顾节点负载和 SLO 约束。</li>
+<li>主要技术：
+<ul>
+<li>启发式的热点 KV Cache block 自动迁移复制。</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>效果：
+<ul>
+<li>Mooncake 作为 Kimi 的服务平台，每天处理超 100B tokens。</li>
+<li>对比之前系统，在 NVIDIA A800 和 H800 集群上分别多处理了 115% 和 107%
+的请求量。</li>
+</ul></li>
+</ul>
+<h2 id="preliminary-and-problem-definition">2. Preliminary and Problem
+Definition</h2>
+<h3 id="service-level-objectives-of-llm-serving">2.1 Service Level
+Objectives of LLM Serving</h3>
+<ul>
+<li>Prefill：TTFT</li>
+<li>Decode：TBT</li>
+<li>Goodput</li>
+</ul>
+<h3 id="more-storage-for-less-computation">2.2 More Storage for Less
+Computation</h3>
+<ul>
+<li>用更少资源满足 SLO 的一个关键是：尽可能做前缀匹配及 KV Cache
+复用。</li>
+<li>已有工作问题：
+<ul>
+<li>仅利用一个节点本身的 VRAM/DRAM 存储 KV Cache 供后续复用。</li>
+<li>认为：进行全局 KV Cache 复用 &amp;
+请求调度所需的网络带宽很高，无法实际落地应用。</li>
+</ul></li>
+<li>本文观点：
+<ul>
+<li>在大模型/长上下文场景下，全局 KV Cache 复用 &amp; 调度所需的 KV
+Cache 传输带宽不需要很高，即可比重计算更节省时间。</li>
+</ul></li>
+</ul>
+<p>以 LLaMA3-70B 为例进行分析，相关符号如下：</p>
+<table>
+
+<thead>
+<tr class="header">
+<th>符号 (Notation)</th>
+<th>变量描述 (Description)</th>
+<th>取值/单位 (Value)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(l\)</span></td>
+<td>模型层数 (Num layers)</td>
+<td>80</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(d\)</span></td>
+<td>模型隐藏层维度 (Model dimension)</td>
+<td>8192</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(a, b\)</span></td>
+<td>下面公式中 Prefill 算力常数系数</td>
+<td><span class="math inline">\(a = 4, b = 22\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(gqa\)</span></td>
+<td>Grouped-Query Attention 组数比例 (<span
+class="math inline">\(Q\)</span> 头数 / <span
+class="math inline">\(KV\)</span> 头数)</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(s\)</span></td>
+<td>张量数据元素精度大小 (Tensor element size)</td>
+<td>2 B (BFloat16)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(G\)</span></td>
+<td>节点 GPU 算力吞吐量 (GPU computation throughput)</td>
+<td><span class="math inline">\(8 \times 312\)</span> TFLOPS</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(B_{h2d}\)</span></td>
+<td>主机到设备 (Host-to-Device / PCIe) 搬运带宽</td>
+<td>128 GB/s</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(B_{nic}\)</span></td>
+<td>网络接口卡 (NIC / RDMA) 传输带宽</td>
+<td>800 Gbps</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(n, p\)</span></td>
+<td>分别表示输入 Prompt 总长度与匹配到的前缀缓存长度</td>
+<td>变量 (<span class="math inline">\(p \le n\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(n\)</span> 个输入 tokens Prefill 阶段计算
+FLOPs 公式如下： <span class="math display">\[
+\text{flops}(n) = l \times (a \cdot n^2 \cdot d + b \cdot n \cdot d^2)
+\quad \text{(1)}
+\]</span></p>
+<p>其中第一项为 Attention FLOPs，第二项为 QKVO/FFN
+FLOPs。当新请求包含长度为 <span class="math inline">\(p\)</span>
+的已有前缀缓存时，重用该前缀可减少如下 GPU 算力开销：</p>
+<p><span class="math display">\[
+\Delta \text{flops} \approx l \times (a \cdot p^2 \cdot d + b \cdot p
+\cdot d^2) \quad
+\]</span> 但是，为了节省上述 FLOPs，需要将前 <span
+class="math inline">\(p\)</span> 个 tokens 对应的 KV Cache
+进行传输，传输数据量为：</p>
+<p><span class="math display">\[
+\text{Size} = p \times l \times \left(\frac{2 \cdot d}{gqa}\right)
+\times s \quad
+\]</span></p>
+<p>设 GPU 实际计算吞吐为 <span class="math inline">\(G\)</span>，KVCache
+实际加载速度为 <span class="math inline">\(B\)</span>（其中 <span
+class="math inline">\(B = \min(B_{h2d}, B_{nic})\)</span>，即受限于 PCIe
+带宽与网卡带宽的最小值）。</p>
+<p>为了确保“从网络/主机内存搬运 KVCache 的延迟”小于“用 GPU
+重新计算该前缀的延迟”（即优化首字延迟 TTFT），加载速度 <span
+class="math inline">\(B\)</span> 相对算力吞吐 <span
+class="math inline">\(G\)</span> 必须满足以下临界不等式：</p>
+<p><span class="math display">\[
+B &gt; \frac{2 \cdot d \cdot s \cdot G}{gqa \times (a \cdot p \cdot d +
+b \cdot d^2)} \quad \text{ (2)}
+\]</span></p>
+<p>进一步化简，分母提公因式 <span class="math inline">\(d\)</span>
+后消去分子的 <span
+class="math inline">\(d\)</span>，门槛条件可写为：</p>
+<p><span class="math display">\[
+B &gt; \frac{2 \cdot s \cdot G}{gqa \times (a \cdot p + b \cdot d)}
+\quad
+\]</span></p>
+<p>结论：</p>
+<ul>
+<li><strong>模型规模越大（</strong><span
+class="math inline">\(d\)</span> <strong>越大），传输门槛越低</strong>：
+观察公式 (2) 可以发现，随着模型参数规模变大，隐藏层维度 <span
+class="math inline">\(d\)</span> 显著增加。由于分母包含 <span
+class="math inline">\(b \cdot d^2\)</span> 项（属于 <span
+class="math inline">\(d\)</span> 的二次项），其增长速度远快于分子中与
+<span class="math inline">\(d\)</span>
+成线性关系的项。这意味着<strong>大模型越庞大，重新计算前缀的成本就越高昂，而传输
+KVCache 所需的临界带宽</strong> <span class="math inline">\(B\)</span>
+<strong>门槛反而相对更低</strong>。</li>
+<li><strong>实际硬件数值验证</strong>：
+<ul>
+<li>在由 <strong>8×A800</strong> GPU 构成的节点上运行 LLaMA3-70B
+且前缀长度 <span class="math inline">\(p = 8192\)</span> 时，由公式 (2)
+计算出的理论最低带宽门槛 <span class="math inline">\(B\)</span> 仅为
+<strong>6 GB/s</strong>。</li>
+<li>即使升级到算力更强劲的 <strong>8×H800</strong>
+节点，理论门槛也仅上升至 <strong>19 GB/s</strong>。</li>
+<li>现代 HGX 服务器中单节点配置的 100~400 Gbps RDMA 网卡实际传输带宽可达
+87~190 GB/s，远超 6~19 GB/s 的门槛要求。</li>
+</ul></li>
+</ul>
+<h2 id="design-of-mooncake">3. Design of MOONCAKE</h2>
+<h3 id="overview">3.1 Overview</h3>
+<ul>
+<li>如上面图 2 所示，Mooncake 分离式架构：
+<ul>
+<li>Prefill</li>
+<li>Decode</li>
+<li>CPU+DRAM+SSD+RDMA：KV Cache Pool，Mooncake Store 进行管理</li>
+<li>center global scheduler：Conductor，负责根据 KV Cache
+分布和集群节点负载情况进行 request 分发。</li>
+</ul></li>
+<li>请求处理流程如下图所示：</li>
+</ul>
+<img src="/posts/2026/12/1680983871/image-20261212214018313.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214018313">
+<p><br></p>
+<ul>
+<li>一个请求的推理执行流程如下：
+<ul>
+<li>KV Cache Reuse：将命中前缀 tokens 对应的 KV Cache 拉到本 Prefill
+实例的 GPU。</li>
+<li>Incremental Prefill：对未命中 KV Cache 的 Prompts tokens 增量计算 KV
+Cache，并写到 CPU 内存。如果未命中序列长度过长，将以流水线方式执行
+chunked Prefill。Chunk 切分标准是充分利用 GPU 算力，通常 1000+
+tokens。</li>
+<li>KV Cache Transfer：MOONCAKE Store 部署在所有节点，以进行 KV Cache
+管理和传输。该步骤与上述增量 Prefill 异步 &amp; overlapped
+方式执行，传输每层的 KV Cache 到 Decode Instance 的 CPU
+Memory，以减少等待时间。</li>
+<li>Decoding：Decode Instance 在 CPU Memory 收到所有 KV Cache
+后，request 将以 continuous batching 方式加入下一个 batch。</li>
+</ul></li>
+</ul>
+<h3 id="mooncake-store-cache-of-kvcache">3.2 MOONCAKE Store: Cache of
+KVCache</h3>
+<p>Mooncake 系统高效实现的核心就是全局 KV Cache 的管理，也就是 Mooncake
+Store。</p>
+<p><strong>核心挑战</strong>：如何高效利用节点高达 8×400 Gbps
+的聚合带宽。</p>
+<p>下面分别介绍 Mooncake Store 的：</p>
+<ul>
+<li>存储格式和驱逐策略。</li>
+<li>面向对象 API 和内存传输 API。</li>
+<li>Transfer Engine：高效利用 RDMA NICs 以实现 KV Cache
+高性能/零拷贝传输。</li>
+</ul>
+<h4 id="kvcache-management">3.2.1 KVCache Management</h4>
+<ul>
+<li>KV Cache 以 block 为单位存储，block size（每个 block tokens
+数）由模型决定，以充分利用网络传输带宽，通常范围在 16～512 之间。</li>
+<li>每个 block 拥有一个 hash，类似 vLLM 的链式哈希。</li>
+<li>Mooncake Store 负责在 KV Cache Pool 中给每个 KV Cache block
+分配地址。当 Pool 满时，使用 LRU 策略驱逐。</li>
+</ul>
+<h4 id="interface">3.2.2 Interface</h4>
+<p>API：</p>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs C++"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">registerLocalMemory</span><span class="hljs-params">(<span class="hljs-type">void</span> *vaddr, <span class="hljs-type">size_t</span> len,</span></span><br><span class="hljs-params"><span class="hljs-function">						<span class="hljs-type">const</span> string &amp;type)</span></span>;<br><br><span class="hljs-function">BatchID <span class="hljs-title">allocateBatchID</span><span class="hljs-params">(<span class="hljs-type">size_t</span> batch_size)</span></span>;<br><br><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">submitTransfer</span><span class="hljs-params">(BatchID batch_id,</span></span><br><span class="hljs-params"><span class="hljs-function">					<span class="hljs-type">const</span> vector&lt;Request&gt; &amp;entries)</span></span>;<br><br><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">getTransferStatus</span><span class="hljs-params">(BatchID batch_id,</span></span><br><span class="hljs-params"><span class="hljs-function">						<span class="hljs-type">int</span> request_index,</span></span><br><span class="hljs-params"><span class="hljs-function">						Status &amp;status)</span></span>;<br><br><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">freeBatchID</span><span class="hljs-params">(BatchID batch_id)</span></span>;<br></code></pre></td></tr></table></figure>
+<ul>
+<li>内存注册。</li>
+<li>分配 batch id。</li>
+<li>提交传输请求。</li>
+<li>查询传输状态。</li>
+<li>释放 batch id。</li>
+</ul>
+<h4 id="transfer-engine">3.2.3 Transfer Engine</h4>
+<p>Transfer Engine 设计实现时要达到的几个核心目标：</p>
+<ul>
+<li><strong>多网卡负载均衡</strong>：将传输任务高效分发到多张 RDMA
+网卡（NIC）设备上；</li>
+<li><strong>屏蔽底层连接复杂性</strong>：向 API 隐藏并抽象化 RDMA
+连接管理的复杂细节；</li>
+<li><strong>网络临时故障容错</strong>：妥善处理网络传输中的临时性故障。</li>
+</ul>
+<img src="/posts/2026/12/1680983871/image-20261212214036993.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214036993">
+<p><br></p>
+<ul>
+<li><strong>拓扑感知路径选择（Topology-aware Path
+Selection）</strong>：在硬件集群中，跨 NUMA 节点（通过 UPI 总线）或跨
+PCIe Switch
+传输数据会带来显著的带宽瓶颈。节点启动时会广播一份<strong>拓扑矩阵（Topology
+Matrix）</strong>，将网卡按内存类型划分为“首选（Preferred）”和“次选（Secondary）”。在正常传输时，系统只选择与当前
+CPU Socket 或 GPU 处于同一 PCIe 树下的首选网卡进行本地 RDMA 操作。</li>
+<li><strong>细粒度切片并发传输（Slicing）</strong>：为了彻底吃满多网卡的总带宽，单个传输请求在内部会被切分成
+16 KB 的细粒度 Slice。这些 Slice
+被分散到多张可用网卡上并行传输，从而实现了跨网卡的带宽聚合。</li>
+<li><strong>端点池化管理（Endpoint Pooling &amp;
+SIEVE）</strong>：节点之间的连接通过包含 Queue Pair 的 Endpoint
+表示，并采用按需（On-demand）建立机制。为了防止海量并发连接导致系统开销过大，传输引擎使用
+<strong>SIEVE 缓存淘汰算法</strong>
+对活跃连接池的数量进行了上限管控。</li>
+<li><strong>链路容错与自愈（Failure
+Handling）</strong>：在多网卡集群中，单张网卡或物理链路偶尔会出现网络抖动或临时不可用。Transfer
+Engine 能够感知 RDMA Context 与 Completion Queue
+的异常，在发现特定链路失效后，自动切换到拓扑矩阵中的替代路径重新提交请求。</li>
+</ul>
+<h3 id="mooncakes-prefill-pool">3.3 MOONCAKE’s Prefill Pool</h3>
+<ul>
+<li>Chunked Pipeline Parallelism（CPP）
+<ul>
+<li>工作原理
+<ul>
+<li>将 Prefill 集群中每 <span class="math inline">\(X\)</span>
+个节点编为一个流水线组（Pipelined Group）。</li>
+<li>对于输入的长 Prompt，按固定大小（如大于 1000 tokens 的
+<code>prefill_chunk</code>）切分成多个 Chunk。</li>
+<li>不同的 Chunk 在流水线组的不同节点之间呈流水线式并行推进计算。</li>
+</ul></li>
+<li>核心优势
+<ul>
+<li><strong>通信开销极小，不争抢网络</strong>：与训练中的流水线并行类似，CPP
+仅在流水线 Stage 边界发生跨节点通信。这种通信极易与下一个 Chunk 的 GPU
+计算完全掩盖（Overlap），保持 MFU 的同时，避免与全局 KVCache
+跨节点传输争抢 RDMA 网卡带宽。</li>
+<li><strong>长短文本天然兼容，架构简单</strong>：CPP
+方案对于短文本几乎无额外开销，对长文本能自动完成流水线加速，无需动态增减或重组节点架构。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h2 id="scheduling">4. Scheduling</h2>
+<h3 id="prefill-global-scheduling">4.1 Prefill Global Scheduling</h3>
+<ul>
+<li>调度算法：
+<ul>
+<li>同时考虑负载均衡、前缀匹配长度以及 KV Cache blocks 分布情况。</li>
+</ul></li>
+<li>算法流程如下图所示：</li>
+</ul>
+<img src="/posts/2026/12/1680983871/image-20261212214049939.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214049939">
+<p><br></p>
+<p>算法流程解释如下：</p>
+<ul>
+<li><strong>前缀匹配</strong>：
+<ul>
+<li>按 block hash 方式进行 tokens 切分与 block hash 计算。</li>
+<li>随后在全局缓存索引中比对，找出集群中针对该请求的最高前缀匹配长度
+<code>best_len</code> 以及对应的持存节点
+<code>best_instance</code>。</li>
+</ul></li>
+<li><strong>逐 Prefill 节点评估预计 TTFT</strong>：<span
+class="math inline">\(\text{Estimated TTFT} = T_{\text{transfer}} +
+T_{\text{queue}} + T_{\text{prefill}}\)</span>
+<ul>
+<li><strong>传输时间</strong> <span
+class="math inline">\(T_{\text{transfer}}\)</span> ：
+<ul>
+<li>如果候选节点本地持有的缓存长度 <code>instance.prefix_len</code>
+显著低于全局最高匹配 <code>best_len</code>（超过设定阈值
+<code>kvcache_balancing_threshold</code>），则从
+<code>best_instance</code> 跨节点搬运差额部分的
+KVCache，并估算网络传输耗时 <span
+class="math inline">\(T_{\text{transfer}}\)</span>。</li>
+<li>否则，直接复用候选节点本地已有的前缀（不进行 KV Cache 搬运），<span
+class="math inline">\(T_{\text{transfer}} = 0\)</span>。</li>
+</ul></li>
+<li><strong>排队时间</strong> <span
+class="math inline">\(T_{\text{queue}}\)</span> ：
+<ul>
+<li>汇总当前节点队列中所有已排队请求的预估 Prefill 执行时间。</li>
+</ul></li>
+<li><strong>执行时间</strong> <span
+class="math inline">\(T_{\text{prefill}}\)</span> ：
+<ul>
+<li>结合 Prompt 总长度和最终确定的前缀命中长度
+<code>prefix_len</code>，利用离线拟合的多项式回归模型（Polynomial
+Regression Model）预测 GPU 实际 Prefill 计算耗时。</li>
+</ul></li>
+</ul></li>
+<li><strong>最佳节点选择与 SLO 校验</strong>：
+<ul>
+<li>调度器遍历所有 Prefill 节点，选出预计 TTFT 最小 的节点 <span
+class="math inline">\(p\)</span>。</li>
+<li>同时，为请求挑选一个合格的 Decoding 节点 <span
+class="math inline">\(d\)</span>，估算字间延迟 TBT。</li>
+<li><strong>SLO 硬性拒绝机制</strong>：若预测的 <span
+class="math inline">\(\text{TTFT} &gt; \text{TTFT\_SLO}\)</span> 或
+<span class="math inline">\(\text{TBT} &gt;
+\text{TBT\_SLO}\)</span>，Conductor 会直接触发过载保护，向客户端返回
+HTTP 429（Too Many Requests） 响应。</li>
+</ul></li>
+<li><strong>主动缓存迁移与热点复制</strong>：
+<ul>
+<li>如果最终选定的节点 <span class="math inline">\(p\)</span>
+本地缺失部分热点前缀（即
+<code>best_len &gt; threshold * p.prefix_len</code>），Conductor
+在下发计算任务的同时，会触发异步命令
+<code>TransferKVCache(best_instance, p)</code>，将
+<code>best_instance</code> 上的缓存拉取并存入节点 <span
+class="math inline">\(p\)</span> 本地，完成热点 KVCache
+的多副本复制。</li>
+</ul></li>
+</ul>
+<h3 id="cache-load-balancing">4.2 Cache Load Balancing</h3>
+<ul>
+<li>针对热点 KV Cache 问题，提出基于启发式机制的自动热点迁移方案：
+<ul>
+<li><strong>重定向与主动拉取副本（Proactive Retrieval &amp;
+Replication）</strong>：
+当最长前缀命中的节点由于排队过长、负载过高时，调度器 Conductor
+会将请求调度到另一个相对空闲的节点，并附带该 KVCache
+在源节点的位置信息。目标节点在接收到请求后，会通过 RDMA
+从源节点主动拉取（Pull）该 KVCache 并缓存在本地 DRAM
+中。这一过程在响应当前请求的同时，为该热点前缀在集群中增加了一个新副本。</li>
+<li><strong>基于阈值的本地重算权衡（Threshold-based Computation
+Tradeoff）</strong>：
+如果远端节点持有的最佳前缀匹配长度并不显著高于本地节点已有的前缀匹配（未超过设定的倍数阈值
+<code>threshold</code>），系统会倾向于直接在本地计算增量
+token，而不是盲目跨网络搬运。这既节省了网络带宽，也在本地生成并保存了新的缓存。</li>
+</ul></li>
+</ul>
+<h2 id="evaluation">5. Evaluation</h2>
+<img src="/posts/2026/12/1680983871/image-20261212214102911.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214102911">
+<p><br></p>
+<ul>
+<li>Tool&amp;Agent：在 200 ms TBT 门槛下，Mooncake 的有效请求容量比带有
+Prefix Caching 的 vLLM 高出 42%。</li>
+</ul>
+<img src="/posts/2026/12/1680983871/image-20261212214112406.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214112406">
+<p><br></p>
+<ul>
+<li><strong>全局 Cache vs. 本地 Cache</strong>：在 10 个 Prefill
+节点的对比测试中，全局池化共享 Cache 相比单节点本地
+Cache，缓存命中率最高提升了 136%（2.36 倍），Prefill 计算时间最多降低了
+48%。证明了 Mooncake Store 分布式存储的有效性。</li>
+</ul>
+<img src="/posts/2026/12/1680983871/image-20261212214121810.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214121810">
+<p><br></p>
+<ul>
+<li>Transfer Engine KV Cache 传输性能：在 4×200 Gbps 和 8×400 Gbps
+网络下，Transfer Engine 传输 40 GB 数据（对应 128k 长度
+KVCache）的实测带宽分别达到 87 GB/s 和 190 GB/s，相比 TCP 传输提速 2.4x
+至 4.6x，相比 PyTorch Gloo 提速 7.5x 至 16.2x。</li>
+</ul>
+<h2 id="conclusion">6. Conclusion</h2>
+<ul>
+<li>Mooncake
+<ul>
+<li>PD 分离 + Conductor（center scheduler）</li>
+<li>调度考虑的原则：TTFT，由 KV Cache 传输时间、排队时间、Prefill
+执行时间组成。</li>
+<li>Mooncake Store：自动对热点 KV Cache block 复制。</li>
+<li>Transfer Engine：高效 KV Cache 传输。</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/KV-Cache/">#KV Cache</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot</div>
+      <div>https://arcsin2.cloud/posts/2026/12/1680983871/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/4177574759/" title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/550873896/" title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving">
+                        <span class="hidden-mobile">DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

@@ -265,15 +265,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/11/3838233336/" target="_self">
-          LLM Systems 21: Parameter Efficient Fine-Tuning for LLM
+        <a href="/posts/2026/12/1374728453/" target="_self">
+          LLM Systems 30: Applications Stack and LLM Serving
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/11/3838233336/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/12/1374728453/" target="_self">
         <div>
-          0. Recap  Direct quantization for low-bit numbers  absmax: linearly scale according to max abs value zero-point: finding zero-point and scale  Layer-wise quantization approaches  AdaQuant / K
+          1. Architectures for LLM Applications 1.0 LLM App Stack Overview Reference:  https://a16z.com/emerging-architectures-for-llm-applications/    三大阶段：  数据预处理 / 向量嵌入（Data preprocessing / embed
         </div>
       </a>
 
@@ -281,7 +281,462 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-11-14 20:43" pubdate>
+            <time datetime="2026-12-12 21:08" pubdate>
+              2026-12-12
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/LLM-Serving/">#LLM Serving</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/12/4284483541/" target="_self">
+          LLM Systems 29: Disaggregating prefill and decode forgoodput-optimized LLM serving
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/12/4284483541/" target="_self">
+        <div>
+          1. LLM Serving 略。主要内容是：LLM 架构；自回归生成；KV Cache；Prefill/Decode 不同计算特性；由此带来的 batching 问题等。 2. Continuous Batching 略。ORCA paper 内容。 3. Disaggregated prefill and decode 略，DistServe paper 内容。 4. Dist
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-12-12 21:08" pubdate>
+              2026-12-12
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/PD-Disaggregation/">#PD Disaggregation</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/12/2597407591/" target="_self">
+          LLM Systems 28: LLM Serving on Heterogeneous Hardware
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/12/2597407591/" target="_self">
+        <div>
+          1. Motivation for Heterogeneous LLM Serving  LLM Inference  Prefill: TTFT Decode: TBT  KV Cache 不同硬件有不同的特性，协同使用能够以更低成本实现更好的 LLM Serving：  Prefill：需要高 FLOPs。 Decode：高显存带宽。 KV Cache：DRAM/SS
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-12-12 21:08" pubdate>
+              2026-12-12
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/KV-Cache/">#KV Cache</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/12/1325833992/" target="_self">
+          LLM Systems 27: Better KV Cache for LLM Serving
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/12/1325833992/" target="_self">
+        <div>
+          相关 paper：  CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion LMCache: An Effic
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-12-12 21:07" pubdate>
+              2026-12-12
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/KV-Cache/">#KV Cache</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/12/489834678/" target="_self">
+          LLM Systems 26: Serving with Disaggregated Prefill-Decoding
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/12/489834678/" target="_self">
+        <div>
+          1. Background TL, DR:  LLM 已经被各行各业广泛使用，随之带来了对 LLM 推理的巨大需求。  2. AI Inference 2.1 Training v.s. Inference       比较维度 LLM 训练 LLM 推理     核心定位与范式 通过大规模数据更新模型参数的集中式计算任务。 根据已训练好的模型响应海量并
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-12-12 21:07" pubdate>
+              2026-12-12
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/PD-Disaggregation/">#PD Disaggregation</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/12/1626115138/" target="_self">
+          LLM Systems 25: Efficient Reinforcement Learning System for LLMs
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/12/1626115138/" target="_self">
+        <div>
+          相关 paper：  ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning  代码：  ARe
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-12-12 21:07" pubdate>
+              2026-12-12
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/Reinforcement-Learning-System/">#Reinforcement Learning System</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/11/4224266858/" target="_self">
+          QLoRA: Efficient Finetuning of Quantized LLMs
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/11/4224266858/" target="_self">
+        <div>
+          QLoRA: Efficient Finetuning of Quantized LLMs arXiv 提交日期：23 May 2023 代码：QLoRA bitsandbytes 作者：    摘要  我们提出了 QLoRA，这是一种高效的微调方法，能够在保持完整 16 位微调任务性能的同时大幅降低显存占用，从而实现在单张 48GB GPU 上对 650 亿（65B）参
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-11-14 20:48" pubdate>
+              2026-11-14
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/CMU-11868/">#CMU 11868</a>
+            
+              <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/QLoRA/">#QLoRA</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h1 class="index-header">
+        
+        <a href="/posts/2026/11/112152009/" target="_self">
+          LoRA: Low-Rank Adaptation of Large Language Models
+        </a>
+      </h1>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/11/112152009/" target="_self">
+        <div>
+          LoRA: Low-Rank Adaptation of Large Language Models arXiv 提交日期：17 Jun 2021 代码：LoRA 作者：    摘要  自然语言处理的一个重要范式是在通用领域数据上进行大规模预训练，随后针对特定任务或领域进行适配。随着预训练模型规模的不断增大，重新训练所有模型参数的全参数微调（Full Fine-Tuning）
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-11-14 20:48" pubdate>
               2026-11-14
             </time>
           </div>
@@ -330,15 +785,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/11/4083942997/" target="_self">
-          LLM Systems 20: LLM Quantization: GPTQ
+        <a href="/posts/2026/11/2460294148/" target="_self">
+          SGLang: Efficient Execution of Structured Language Model Programs
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/11/4083942997/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/11/2460294148/" target="_self">
         <div>
-          0. Recap  low-bit number representation in computer  BF16: 16-bit half precision floating point numbers, better for ML int8  Direct quantization  Absmax: linearly scale according to max abs
+          SGLang: Efficient Execution of Structured Language Model Programs arXiv 提交日期：12 Dec 2023 代码：SGLang 作者：    摘要  大语言模型正越来越多地被用于处理复杂任务，这些任务往往需要多次生成调用、高级提示（Prompt）技术、控制流以及结构化输入/输出。然而，目前尚缺乏高效的系统来对
         </div>
       </a>
 
@@ -346,7 +801,7 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-11-14 20:42" pubdate>
+            <time datetime="2026-11-14 20:48" pubdate>
               2026-11-14
             </time>
           </div>
@@ -381,7 +836,9 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/LLM-Quantizatio/">#LLM Quantizatio</a>
+              <a href="/tags/LLM-Inference/">#LLM Inference</a>
+            
+              <a href="/tags/SGLang/">#SGLang</a>
             
           </div>
         
@@ -395,15 +852,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/11/2260193832/" target="_self">
-          LLM Systems 19: LLM Quantization: Basic methods
+        <a href="/posts/2026/11/3919429635/" target="_self">
+          PagedAttention: Efficient Memory Management for Large Language Model Serving with PagedAttention
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/11/2260193832/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/11/3919429635/" target="_self">
         <div>
-          0. Recap 之前课程主线：  LLM 简介 CUDA 编程基础 深度学习框架（自动求导） Transformer/Pre-trained LLM LLM 前后两个辅助组件：Tokenizer 与 Decoding Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory Management Optimiza
+          Efficient Memory Management for Large Language Model Serving with PagedAttention arXiv 提交日期：12 Sep 2023（发表于 SOSP 2023） 代码：vllm 作者：    摘要  大语言模型（LLM）的高吞吐量服务需要一次性对足够多的请求进行批处理（Batching）。 然而，由于
         </div>
       </a>
 
@@ -411,7 +868,7 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-11-14 20:42" pubdate>
+            <time datetime="2026-11-14 20:47" pubdate>
               2026-11-14
             </time>
           </div>
@@ -446,474 +903,9 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/LLM-Quantizatio/">#LLM Quantizatio</a>
+              <a href="/tags/LLM-Inference/">#LLM Inference</a>
             
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2026/10/1893709119/" target="_self">
-          LLM Systems Assignment 5: Distributed Training and Fine-Tuning
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1893709119/" target="_self">
-        <div>
-          本次 homework 的任务是：实现 DP/PP/LoRA 的核心代码，整体代码量非常少，本文对实现要点和一些注意事项进行介绍。 1. Data Parallel DP 部分的待实现代码非常简单，唯一需要提一点的是 ranndom 的相关使用方法：作业规定了不能使用普通的 random.shuffle 而是必须手动从指定 seed 构造 gen = random.Random(seed
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-31 23:57" pubdate>
-              2026-10-31
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/CMU-11868/">#CMU 11868</a>
-            
-              <a href="/tags/LLM-System/">#LLM System</a>
-            
-              <a href="/tags/Distributed-Training/">#Distributed Training</a>
-            
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2026/10/342151155/" target="_self">
-          ZeRO: Memory Optimizations Toward Training Trillion Parameter Models
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/342151155/" target="_self">
-        <div>
-          ZeRO: Memory Optimizations Toward Training Trillion Parameter Models arXiv 提交日期：4 Oct 2019（Megatron-LM v1 paper 提交约 2 周后，即：17 Sep 2019 -&gt; 4 Oct 2019） 代码：DeepSpeed ZeRO 作者：    摘要  大型深度
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-31 23:56" pubdate>
-              2026-10-31
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/CMU-11868/">#CMU 11868</a>
-            
-              <a href="/tags/LLM-System/">#LLM System</a>
-            
-              <a href="/tags/Distributed-Training/">#Distributed Training</a>
-            
-              <a href="/tags/ZeRO/">#ZeRO</a>
-            
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2026/10/3658107705/" target="_self">
-          DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/3658107705/" target="_self">
-        <div>
-          DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models arXiv 提交日期：11 Jan 2024 GitHub：DeepSeek-MoE 作者：    摘要  在大语言模型时代，混合专家（MoE）架构是在扩展模型参数规模时控制计算成本的一项极具前景的
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-31 23:56" pubdate>
-              2026-10-31
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/CMU-11868/">#CMU 11868</a>
-            
-              <a href="/tags/LLM-System/">#LLM System</a>
-            
-              <a href="/tags/Distributed-Training/">#Distributed Training</a>
-            
-              <a href="/tags/MoE/">#MoE</a>
-            
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2026/10/1842912647/" target="_self">
-          DeepSpeed-MoE: Advancing Mixture-of-Experts Inference and Training to Power Next-Generation AI Scale
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1842912647/" target="_self">
-        <div>
-          DeepSpeed-MoE: Advancing Mixture-of-Experts Inference and Training to Power Next-Generation AI Scale arXiv 提交日期：14 Jan 2022（发表于 ICML 2022） 代码：DeepSpeed 作者：    摘要  随着当下超大密集模型（Dense Models）的
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-31 23:56" pubdate>
-              2026-10-31
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/CMU-11868/">#CMU 11868</a>
-            
-              <a href="/tags/LLM-System/">#LLM System</a>
-            
-              <a href="/tags/Distributed-Training/">#Distributed Training</a>
-            
-              <a href="/tags/MoE/">#MoE</a>
-            
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2026/10/2155851389/" target="_self">
-          Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/2155851389/" target="_self">
-        <div>
-          Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity arXiv 发布日期：11 Jan 2021（发表于：Journal of Machine Learning Research 2022） 代码：t5x 作者：    摘要  在深度学习中，
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-31 23:55" pubdate>
-              2026-10-31
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/CMU-11868/">#CMU 11868</a>
-            
-              <a href="/tags/LLM-System/">#LLM System</a>
-            
-              <a href="/tags/Distributed-Training/">#Distributed Training</a>
-            
-              <a href="/tags/MoE/">#MoE</a>
-            
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2026/10/4164788123/" target="_self">
-          GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/4164788123/" target="_self">
-        <div>
-          GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding arXiv 提交日期：30 Jun 2020（发表于 ICLR 2021） 作者：    摘要  神经网络规模扩展（Scaling） 在拥有海量训练数据和计算资源的许多现实机器学习应用中，对提升模型质量起到了至关重要的
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-31 23:55" pubdate>
-              2026-10-31
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/CMU-11868/">#CMU 11868</a>
-            
-              <a href="/tags/LLM-System/">#LLM System</a>
-            
-              <a href="/tags/Distributed-Training/">#Distributed Training</a>
-            
-              <a href="/tags/MoE/">#MoE</a>
-            
-          </div>
-        
-      </div>
-    </article>
-  </div>
-
-  <div class="row mx-auto index-card">
-    
-    
-    <article class="col-12 col-md-12 mx-auto index-info">
-      <h1 class="index-header">
-        
-        <a href="/posts/2026/10/2121259635/" target="_self">
-          Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM
-        </a>
-      </h1>
-
-      
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/2121259635/" target="_self">
-        <div>
-          Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM arXiv 提交日期：9 Apr 2021 代码：Megatron-LM 作者：    摘要：  大语言模型在多项任务中均取得了当前最佳（SOTA）的准确率。然而，高效地训练这些模型面临着严峻挑战，原因在于： a) G
-        </div>
-      </a>
-
-      <div class="index-btm post-metas">
-        
-          <div class="post-meta mr-3">
-            <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-31 23:54" pubdate>
-              2026-10-31
-            </time>
-          </div>
-        
-        
-          <div class="post-meta mr-3 d-flex align-items-center">
-            <i class="iconfont icon-category"></i>
-            
-
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-          </div>
-        
-        
-          <div class="post-meta">
-            <i class="iconfont icon-tags"></i>
-            
-              <a href="/tags/CMU-11868/">#CMU 11868</a>
-            
-              <a href="/tags/LLM-System/">#LLM System</a>
-            
-              <a href="/tags/Distributed-Training/">#Distributed Training</a>
-            
-              <a href="/tags/3D-Parallel/">#3D Parallel</a>
+              <a href="/tags/PagedAttention/">#PagedAttention</a>
             
           </div>
         
@@ -925,7 +917,7 @@
 
   <nav aria-label="navigation">
     <span class="pagination" id="pagination">
-      <a class="extend prev" rel="prev" href="/"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/#board">3</a><a class="page-number" href="/page/4/#board">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/#board">11</a><a class="extend next" rel="next" href="/page/3/#board"><i class="iconfont icon-arrowright"></i></a>
+      <a class="extend prev" rel="prev" href="/"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/#board">3</a><a class="page-number" href="/page/4/#board">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/13/#board">13</a><a class="extend next" rel="next" href="/page/3/#board"><i class="iconfont icon-arrowright"></i></a>
     </span>
   </nav>
 

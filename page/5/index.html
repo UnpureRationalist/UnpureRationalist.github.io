@@ -265,15 +265,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/10/3099712915/" target="_self">
-          The Annotated Transformer
+        <a href="/posts/2026/10/1677524617/" target="_self">
+          LLM Systems 16: Model Parallel Training
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/3099712915/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1677524617/" target="_self">
         <div>
-          The Annotated Transformer code   本文仅摘录原始 blog 部分代码并添加部分注释，不涉及原文全部内容，推荐阅读原文。  Model Architecture 1234567891011121314151617181920212223class EncoderDecoder(nn.Module):    &quot;&quot;&quot;
+          0.Recap  Data Parallel via All Reduce Distributed Data Parallel Training  gradient bucketing overlay backward and AllReduce communication   1. Model Parallel Training Motivation： 模型规模呈指数增长，单
         </div>
       </a>
 
@@ -281,8 +281,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-05 20:10" pubdate>
-              2026-10-05
+            <time datetime="2026-10-31 23:52" pubdate>
+              2026-10-31
             </time>
           </div>
         
@@ -316,7 +316,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/Transformer/">#Transformer</a>
+              <a href="/tags/Distributed-Training/">#Distributed Training</a>
             
           </div>
         
@@ -330,15 +330,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/10/2017164533/" target="_self">
-          Transformer: Attention Is All You Need
+        <a href="/posts/2026/10/1691777268/" target="_self">
+          LLM Systems Assignment 4: Transformer CUDA Acceleration
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/2017164533/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1691777268/" target="_self">
         <div>
-          Attention Is All You Need 发表于 NIPS 2017（arXiv 提交日期：12 Jun 2017） 作者：   Abstract  主流的序列转换模型基于复杂的循环或卷积神经网络，这些网络包含一个编码器和一个解码器。性能最佳的模型还通过注意力机制连接编码器和解码器。我们提出了一种新的简单网络架构——Transformer，它完全基于注意力机制，彻底摒弃
+          本次 homework 主要内容是：实现 softmax 与 LayerNorm kernel fusion 形式的 fwd 与 bwd，完成 CUDA kernel 编写；接入 Python 层；接入 Transformer 模型并验证训练加速。 下面对本次 homework 实现时一些注意点进行介绍。 1. Softmax 1.1 forward 课程已经提供了 block_dim
         </div>
       </a>
 
@@ -346,8 +346,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-05 20:10" pubdate>
-              2026-10-05
+            <time datetime="2026-10-17 22:26" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -381,7 +381,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/Transformer/">#Transformer</a>
+              <a href="/tags/kernel/">#kernel</a>
             
           </div>
         
@@ -395,15 +395,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/10/3469689404/" target="_self">
-          TensorFlow: A system for large-scale machine learning
+        <a href="/posts/2026/10/1729875790/" target="_self">
+          DDP: PyTorch Distributed-Experiences on Accelerating Data Parallel Training
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/3469689404/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1729875790/" target="_self">
         <div>
-          TensorFlow: A system for large-scale machine learning  OSDI 2016 paper link  阅读该 paper 主要要了解：  TensorFlow 诞生背景  DistBelief 存在的问题  设计原则 关键概念&amp;实现（TensorFlow execution model） 如何支持大规模训练（E
+          PyTorch Distributed: Experiences on Accelerating Data Parallel Training 代码：PyTorch DDP arXiv 提交日期：28 Jun 2020 （发表于 VLDB 2020） 作者：    摘要：  本文介绍了 PyTorch 分布式数据并行（Distributed Data Parallel, D
         </div>
       </a>
 
@@ -411,8 +411,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-05 20:10" pubdate>
-              2026-10-05
+            <time datetime="2026-10-17 22:25" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -446,7 +446,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/TensorFlow/">#TensorFlow</a>
+              <a href="/tags/DDP/">#DDP</a>
             
           </div>
         
@@ -460,15 +460,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/10/957201169/" target="_self">
-          LLM Systems 07: Pre-trained LLMs
+        <a href="/posts/2026/10/2402940747/" target="_self">
+          LightSeq2: Accelerated Training for Transformer-based Models on GPUs
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/957201169/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/2402940747/" target="_self">
         <div>
-          0. Recap  Sequence-to-sequence encoder-decoder framework for conditional generation, including Machine Translation Key components in Transformer  Positional Embedding (to distinguish tokens at d
+          LightSeq2: Accelerated Training for Transformer-based Models on GPUs arXiv 提交日期：12 Oct 2021 GitHub：https://github.com/bytedance/lightseq 作者：    摘要  基于 Transformer 的神经网络模型已被广泛应用于许多人工智能领域。训练这
         </div>
       </a>
 
@@ -476,8 +476,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-05 20:09" pubdate>
-              2026-10-05
+            <time datetime="2026-10-17 22:25" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -511,7 +511,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/Transformer/">#Transformer</a>
+              <a href="/tags/kernel/">#kernel</a>
             
           </div>
         
@@ -525,15 +525,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/10/584140393/" target="_self">
-          LLM Systems 06: Transformer
+        <a href="/posts/2026/10/34805025/" target="_self">
+          LightSeq: A High Performance Inference Library for Transformers
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/584140393/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/34805025/" target="_self">
         <div>
-          0. Recap  Learning parameters of an NN needs gradient calculation Computation Graph  to perform computation: topological traversal along the DAG  Auto Differentiation  building backward compu
+          LightSeq: A High Performance Inference Library for Transformers arXiv 提交日期：23 Oct 2020 GitHub：https://github.com/bytedance/lightseq 作者：    摘要  Transformer、BERT 及其变体在自然语言处理领域取得了巨大的成功。由于 Tran
         </div>
       </a>
 
@@ -541,8 +541,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-05 20:08" pubdate>
-              2026-10-05
+            <time datetime="2026-10-17 22:25" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -576,7 +576,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/Transformer/">#Transformer</a>
+              <a href="/tags/kernel/">#kernel</a>
             
           </div>
         
@@ -590,15 +590,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/10/1257763040/" target="_self">
-          LLM Systems 05: Deep Learning Framework and Auto Differentiation
+        <a href="/posts/2026/10/3021269970/" target="_self">
+          LLM Systems 15: Distributed Data Parallel Training
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1257763040/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/3021269970/" target="_self">
         <div>
-          0. Recap  Tiling for efficient matrix computation  Use shared memory to reduce global memory access Roofline Model &amp; Computational Intensity  Coalesced memory access  Understanding the ch
+          0. Recap  Overall idea: partition the data, distribute the forward/backward Parameter Server  server to update and distribute parameters, worker to get local grad  NCCL Multi-GPU communicatio
         </div>
       </a>
 
@@ -606,8 +606,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-10-05 20:08" pubdate>
-              2026-10-05
+            <time datetime="2026-10-17 22:24" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -640,6 +640,8 @@
               <a href="/tags/CMU-11868/">#CMU 11868</a>
             
               <a href="/tags/LLM-System/">#LLM System</a>
+            
+              <a href="/tags/Distributed-Training/">#Distributed Training</a>
             
           </div>
         
@@ -653,15 +655,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/911210382/" target="_self">
-          LLM Systems Assignment 1: CUDA Programming
+        <a href="/posts/2026/10/3321773915/" target="_self">
+          LLM Systems 14: Distributed Training
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/911210382/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/3321773915/" target="_self">
         <div>
-          本次作业主要涉及两个文件：  llmsys_hw1/minitorch/cuda_kernel_ops.py：Python 侧调用 kernel 编译成的 .so 接口 llmsys_hw1/src/combine.cu：CUDA kernel 实现  完成本次作业的主要预备知识要求是掌握基本的 CUDA 编程能力（如：按照课程 readings 要求完成 PMPP 这本书前 6
+          0. Recap 之前课程主线：  LLM 简介 CUDA 编程基础 深度学习框架（自动求导） Transformer/Pre-trained LLM LLM 前后两个辅助组件：Tokenizer 与 Decoding Transformer 加速：Kernel Fusion &amp; Mix-precision &amp; Memory Management Optimiza
         </div>
       </a>
 
@@ -669,8 +671,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:54" pubdate>
-              2026-09-19
+            <time datetime="2026-10-17 22:24" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -704,7 +706,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/CUDA/">#CUDA</a>
+              <a href="/tags/Distributed-Training/">#Distributed Training</a>
             
           </div>
         
@@ -718,15 +720,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/2846274018/" target="_self">
-          PMPP Chapter 06: Performance considerations
+        <a href="/posts/2026/10/1546113425/" target="_self">
+          LLM Systems 10 &amp; 11: Accelerating Transformer Training and Inference
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/2846274018/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1546113425/" target="_self">
         <div>
-          本章主要内容  present the off-chip memory (DRAM) architecture and discuss related performance considerations such as memory coalescing and memory latency hiding. discuss an important type of optimizati
+          0. Recap Transformer Architecture：  1. Accelerated GPU Computation for Transformer Training Overview:   对应下面将要介绍的 4 个优化手段：  Kernel Fusion：计算图级别优化，通过算子融合减少计算图节点。 Reduce synchronization：算子内优化
         </div>
       </a>
 
@@ -734,8 +736,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:53" pubdate>
-              2026-09-19
+            <time datetime="2026-10-17 22:22" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -769,9 +771,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/CUDA/">#CUDA</a>
-            
-              <a href="/tags/PMPP/">#PMPP</a>
+              <a href="/tags/kernel/">#kernel</a>
             
           </div>
         
@@ -785,15 +785,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/881023638/" target="_self">
-          PMPP Chapter 05: Memory architecture and data locality
+        <a href="/posts/2026/10/1367290113/" target="_self">
+          LLM Systems 09: Decoding: Sampling, Beam Search and Speculative Decoding
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/881023638/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/1367290113/" target="_self">
         <div>
-          本章主要关注 GPU 的 on-chip memory，重点是利用 shared memory 减少 global memory 访问，提升 kernel 性能。  Importance of memory access efficiency Compute to Global Memory Access Ratio（算术强度 / 计算强度）  定义：  指程序某区域内，每
+          0. Recap  Subword tokenization: Byte-Pair-Encoding  iteratively merging most frequent pairs of tokens  Information-theoretic vocabulary (VOLT)  solving entropy constrained optimal transport pr
         </div>
       </a>
 
@@ -801,8 +801,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:53" pubdate>
-              2026-09-19
+            <time datetime="2026-10-17 22:22" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -836,9 +836,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/CUDA/">#CUDA</a>
-            
-              <a href="/tags/PMPP/">#PMPP</a>
+              <a href="/tags/Decoding/">#Decoding</a>
             
           </div>
         
@@ -852,15 +850,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h1 class="index-header">
         
-        <a href="/posts/2026/09/2233186881/" target="_self">
-          PMPP Chapter 04: Compute architecture and scheduling
+        <a href="/posts/2026/10/2166139914/" target="_self">
+          LLM Systems 08: Tokenization and Embedding
         </a>
       </h1>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/09/2233186881/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/posts/2026/10/2166139914/" target="_self">
         <div>
-          Architecture of a modern GPU    GPU 计算单元由若干个 SM 组成（通常几十到一百多）  每个 SM 有若干个处理单元，称为 CUDA Cores（简称 cores） Memory（on-chip memory） Example：A100 GPU，108 SMs，每个 SM 64 个 cores  global memory（off-chip
+          0. Recap  Pretraining: Mask-labeled recovery of random spans + next token prediction Multitask supervised fine-tuning with instruction templates Relative position instead of absolute position: Ro
         </div>
       </a>
 
@@ -868,8 +866,8 @@
         
           <div class="post-meta mr-3">
             <i class="iconfont icon-date"></i>
-            <time datetime="2026-09-19 20:53" pubdate>
-              2026-09-19
+            <time datetime="2026-10-17 22:21" pubdate>
+              2026-10-17
             </time>
           </div>
         
@@ -903,9 +901,7 @@
             
               <a href="/tags/LLM-System/">#LLM System</a>
             
-              <a href="/tags/CUDA/">#CUDA</a>
-            
-              <a href="/tags/PMPP/">#PMPP</a>
+              <a href="/tags/Tokenization/">#Tokenization</a>
             
           </div>
         
@@ -917,7 +913,7 @@
 
   <nav aria-label="navigation">
     <span class="pagination" id="pagination">
-      <a class="extend prev" rel="prev" href="/page/4/#board"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/3/#board">3</a><a class="page-number" href="/page/4/#board">4</a><span class="page-number current">5</span><a class="page-number" href="/page/6/#board">6</a><a class="page-number" href="/page/7/#board">7</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/#board">11</a><a class="extend next" rel="next" href="/page/6/#board"><i class="iconfont icon-arrowright"></i></a>
+      <a class="extend prev" rel="prev" href="/page/4/#board"><i class="iconfont icon-arrowleft"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/3/#board">3</a><a class="page-number" href="/page/4/#board">4</a><span class="page-number current">5</span><a class="page-number" href="/page/6/#board">6</a><a class="page-number" href="/page/7/#board">7</a><span class="space">&hellip;</span><a class="page-number" href="/page/13/#board">13</a><a class="extend next" rel="next" href="/page/6/#board"><i class="iconfont icon-arrowright"></i></a>
     </span>
   </nav>
 

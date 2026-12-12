@@ -1,0 +1,1359 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference arXiv 提交日期：8 Oct 2025 代码：LMCache 作者：    摘要  传统上，KV Cache（键值缓存）被存储在 GPU 显存中，用来加速大语言模型（LLM）推理的 Decode（解码）阶段。然而，将 KV Ca">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inferencen">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/3834781751/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference arXiv 提交日期：8 Oct 2025 代码：LMCache 作者：    摘要  传统上，KV Cache（键值缓存）被存储在 GPU 显存中，用来加速大语言模型（LLM）推理的 Decode（解码）阶段。然而，将 KV Ca">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215611539.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215627339.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215640215.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215704889.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215717297.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215727544.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215739080.png">
+<meta property="article:published_time" content="2026-12-12T13:12:48.000Z">
+<meta property="article:modified_time" content="2026-12-12T13:58:15.590Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="KV Cache">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/3834781751/image-20261212215611539.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inferencen - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inferencen"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:12" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          33 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inferencen</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.09665">LMCache: An Efficient KV
+Cache Layer for Enterprise-Scale LLM Inference</a></li>
+<li>arXiv 提交日期：8 Oct 2025</li>
+<li>代码：<a target="_blank" rel="noopener" href="https://github.com/LMCache/LMCache">LMCache</a></li>
+<li>作者： <img src="/posts/2026/12/3834781751/image-20261212215611539.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215611539"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>传统上，KV Cache（键值缓存）被存储在 GPU
+显存中，用来加速大语言模型（LLM）推理的 Decode（解码）阶段。然而，将 KV
+Cache 移出 GPU
+设备变得越来越有必要，以此来实现跨不同请求与推理引擎的缓存复用。我们的真实上线统计数据证实了这一趋势：随着时间的推移，用户存储的
+KV Cache 总量迅速增长，远远超过了 GPU
+显存的物理容量。尽管存在这一迫切需求，目前仍缺乏高效的 KV Cache
+卸载（Offload）与传输解决方案。</p>
+<p>我们推出了 <strong>LMCache</strong>，这是首个且截至目前最高效的开源
+KV 缓存解决方案。它能够将现代 LLM 推理引擎（如 vLLM 和 SGLang）生成的 KV
+Cache 提取并存储到 GPU 显存之外，实现跨引擎与跨请求的缓存共享。LMCache
+同时支持缓存卸载（跨请求的前缀复用）以及
+Prefill-Decode（PD）分离架构（跨引擎与跨 GPU 的 KV 缓存传输）。</p>
+<p>LMCache 的高性能与广泛应用源于以下三大核心贡献：1）<strong>高度优化的
+KV 缓存数据搬运</strong>：由批处理数据搬运算子、计算与 I/O
+重叠流水线强力驱动；2）<strong>模块化的 KV 缓存
+Connector（适配器）组件</strong>：将 LMCache
+与推理引擎的快速代码迭代解耦；3）<strong>一等公民控制
+API</strong>：提供固定（Pinning）、查找（Lookup）、清理（Cleanup）、搬运（Movement）和压缩（Compression）等控制接口，实现跨
+GPU、CPU、存储层和网络层的弹性缓存编排。</p>
+<p>我们的评估表明，将 LMCache 与 vLLM
+结合使用，在多轮问答和文档分析等工作负载下，可实现最高 <strong>15
+倍</strong> 的吞吐量提升。LMCache
+在企业级场景的大规模落地还为我们带来了宝贵的实践洞察，例如：从远端存储调取
+KV Cache 对降低 Prefill
+延迟有着显而易见的巨大好处；此外，工业界广泛采用的上下文截断（Context
+Truncation）技术会导致前缀缓存的命中率直接砍半。LMCache
+的源代码已开源在：<a
+target="_blank" rel="noopener" href="https://github.com/LMCache/LMCache">LMCache</a> 。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li>LLM 广泛应用带来推理需求增长。</li>
+<li>两个趋势导致了对 KV Cache offload/存储的需求：
+<ul>
+<li>跨请求 KV Cache 复用以减少重复计算；</li>
+<li>PD 分离以提升整体 SLO limited 吞吐；</li>
+</ul></li>
+<li>由此带来的对推理系统/KV Cache 管理系统的需求：
+<ul>
+<li>推理系统：
+<ul>
+<li>需要提供接口在一次推理同时提取 KV Cache；</li>
+<li>需要支持后续其他 query 到来时重新加载 KV Cache 到 VRAM；</li>
+</ul></li>
+<li>KV Cache 管理系统：
+<ul>
+<li>支持 KV Cache 持久化存储；</li>
+<li>支持在不同推理节点间传输 KV Cache；</li>
+</ul></li>
+</ul></li>
+<li>本文实现的系统：LMCache，主要贡献如下：
+<ul>
+<li><strong>高度优化的性能</strong>：优化 KV Cache 存取性能。
+<ul>
+<li>批量/流水线化 KV Cache 存取，GPU 当前层计算与下一层 KV Cache
+加载流水线化；</li>
+<li>以 chunk 为单位（而不是推理引擎的 page size）进行 KV Cache
+存取，以充分利用 GPU 与不同存储设备间带宽；</li>
+<li>利用零拷贝技术最小化 KV Cache 在不同层级间传输时的拷贝。</li>
+</ul></li>
+<li><strong>与推理引擎的标准接口</strong>：定义标准 connector
+接口，以适应推理引擎的快速迭代变化。
+<ul>
+<li>设计并实现了模块化的 KV Cache Connector
+接口，与推理引擎后端解耦。</li>
+</ul></li>
+<li><strong>灵活的 KV Cache 管理接口</strong>：LMCache 接口设计让 KV
+Cache 成为 LLM 推理中的新数据结构。
+<ul>
+<li>暴露了 KV Cache locate, move, pin, and even compress
+接口，允许上层应用（如：请求调度器）做出更好的决策（如：KV Cache aware
+routing）。</li>
+</ul></li>
+</ul></li>
+<li>效果：
+<ul>
+<li>LMCache 对比推理引擎本身 KV Cache 管理机制，在不同场景下（local
+prefix caching, distributed prefix reuse, and PD
+disaggregation）实现了最高 15x 吞吐提升；最少 2x 时延降低。</li>
+<li>LMCache 已被开源项目/企业广泛使用。</li>
+</ul></li>
+</ul>
+<h2 id="motivation-and-real-world-usage-statistics">2. Motivation and
+Real-world Usage Statistics</h2>
+<h3 id="kv-cache-in-llm-inference">2.1 KV Cache in LLM Inference</h3>
+<p><em>略。</em></p>
+<h3 id="real-world-usage-statistics">2.2 Real-world Usage
+Statistics</h3>
+<ul>
+<li>KV Cache 大小快速增长，远超 GPU 显存容量。</li>
+<li>KV Cache 复用率很高。</li>
+</ul>
+<h3 id="need-an-efficient-kv-caching-layer-for-moving-kv-cache">2.3 Need
+an Efficient KV Caching Layer for Moving KV Cache</h3>
+<p>目前工业界需要 KV Cache 搬运的场景：</p>
+<ul>
+<li>前缀匹配 KV Cache 复用。</li>
+<li>PD 分离需要传输 KV Cache。</li>
+</ul>
+<h2 id="challenges-of-efficient-kv-caching">3. Challenges of Efficient
+KV Caching</h2>
+<ul>
+<li>I/O inefficiency under paged memory
+<ul>
+<li>Paged Attention 场景下，一个 page/block 的 KV Cache 很小，导致 IO
+效率低下。需要更大的 chunk size 以达到传输带宽上限。</li>
+</ul></li>
+<li>Compatible with fast-evolving inference engines
+<ul>
+<li>推理引擎迭代迅速，KV Cache 管理系统需要保持兼容性。</li>
+</ul></li>
+<li>Lack of management APIs
+<ul>
+<li>上层 Router 需要 API 以实现对 KV Cache 细粒度的感知与控制。</li>
+</ul></li>
+</ul>
+<h2 id="overview-of-lmcache">4. Overview of LMCACHE</h2>
+<img src="/posts/2026/12/3834781751/image-20261212215627339.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215627339">
+<p><br></p>
+<ul>
+<li>LMCache 位于推理引擎与存储后端之间。</li>
+</ul>
+<img src="/posts/2026/12/3834781751/image-20261212215640215.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215640215">
+<p><br></p>
+<ul>
+<li>LMCache 架构模块：
+<ul>
+<li><strong>Connector（模块化适配器）</strong>
+<ul>
+<li><strong>作用</strong>：作为 LMCache 与 LLM 推理引擎（如
+vLLM/SGLang）之间的解耦屏障。</li>
+<li><strong>职责</strong>：它不参与任何神经网络算子计算，只负责在推理流程的关键节点进行轻量插桩：在请求到达时拦截
+Prompt 并查询缓存；在 Prefill/Decode 产生新 KV
+时，提取显存张量并交给下层存储系统。</li>
+</ul></li>
+<li><strong>Storage Engine（本地多级存储引擎）</strong>
+<ul>
+<li><strong>作用</strong>：管理单机内部跨介质的 KV 数据生命周期。</li>
+<li><strong>职责</strong>：负责管理 GPU 显存、CPU 钉住内存（Pinned
+Memory）以及 NVMe SSD 的数据布局。维护全局的 Chunk 级哈希索引（Chunk
+Hash Index），并执行缓存淘汰（Eviction）和内存池化管理。</li>
+</ul></li>
+<li><strong>Transport Layer &amp; Control
+APIs（网络传输与一等公民控制面）</strong>
+<ul>
+<li><strong>作用</strong>：搞定跨机器节点的数据搬运，并向上层调度器暴露编程接口。</li>
+<li><strong>职责</strong>：内嵌针对网络传输（RDMA/TCP）优化的序列化逻辑，同时暴露
+<code>Pinning</code>（常驻锁定）、<code>Lookup</code>（哈希检索）、<code>Cleanup</code>（内存清理）、<code>Movement</code>（跨节点调度）与
+<code>Compression</code>（压缩）等控制 API，让外部集群调度器（如 Ray
+Serve/KServe）能够显式编排 KV 布局。</li>
+</ul></li>
+</ul></li>
+<li>当一个带有长 Prompt 的请求进入系统时，LMCache 的工作 Pipeline
+如下：</li>
+</ul>
+<figure class="highlight txt"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs txt">1. 拦截与哈希检索 (Intercept &amp; Hash Lookup)<br>   └─ 请求到达，Connector 提取 Prompt 并拆分为 Chunk，计算 Hash。<br>   └─ 查询 LMCache 全局索引：确认哪些 Chunk 已在 CPU DRAM/SSD 或远端节点中。<br><br>2. 批处理数据填充 (Batched Ingestion)<br>   └─ 对于命中的 Chunk，Storage/Transport Layer 将数据从外存/网络拉取到 GPU。<br>   └─ 运行 GPU 内置的 Batched Unpack 算子：将连续的数据块极速 Scatter（散射）写回 vLLM 的离散 Paged Block 显存中。<br><br>3. 增量 Prefill 计算 (Incremental Prefill Execution)<br>   └─ 推理引擎跳过已命中前缀的计算，仅对未命中的少量新 Token（如尾部 Query）进行微量 Prefill。<br><br>4. 异步打包与卸载 (Async Batched Offloading)<br>   └─ Prefill 生成的新 KV 块，由 Connector 捕获。<br>   └─ 运行 GPU 内置的 Batched Pack 算子：在显存内将离散 Block 打包为连续张量。<br>   └─ 启动后台 CUDA Stream，异步（Non-blocking）写回 CPU DRAM/SSD，或者发送给 Decode 节点。<br><br></code></pre></td></tr></table></figure>
+<h2 id="performance-optimizations">5. Performance Optimizations</h2>
+<h3 id="batched-operations">5.1 Batched Operations</h3>
+<p>为解决小 KV Cache block 导致的传输效率问题，提出以下优化：</p>
+<ul>
+<li>可配置的 chunk size：
+<ul>
+<li>通过一块 GPU buffer 作为中转，实现专门 CUDA kernel 进行 KV Cache
+gather/scatter 进行 KV Cache block 与中转 buffer 传输；然后通过 DMA 进行
+GPU/CPU 间传输。</li>
+</ul></li>
+<li>并行存储/加载操作：
+<ul>
+<li>支持不同 device（link）间并发传输以最大化利用带宽。</li>
+</ul></li>
+<li>Decode 阶段 KV Cache 延迟存储：
+<ul>
+<li>支持存储 Decode 阶段产生的 KV Cache，不逐个 token 产生 KV Cache
+立即触发存储，而是等待若干个 token（chunk）再写入，以减少 IO
+次数和最大化带宽利用率。</li>
+</ul></li>
+</ul>
+<h3 id="compute-io-overlapping">5.2 Compute-I/O Overlapping</h3>
+<p>overlap GPU 计算与 IO 以最大化 GPU 利用率的优化点：</p>
+<ul>
+<li>逐层流水线：
+<ul>
+<li>计算与 IO 在不同 CUDA Stream
+上执行。当执行当前层推理时，同时异步加载下一层 KV Cache。中转 buffer
+大小只需要一层 KV Cache 大小即可。</li>
+</ul></li>
+<li>异步计算与 prefetch：
+<ul>
+<li>请求达到时刻与计算时刻之间存在一定间隙，LMCache 利用这段时间进行 KV
+Cache prefetch，从较慢的存储层间加载到本地 DRAM 或
+VRAM（可配置），以降低加载 KV Cache 延迟。</li>
+</ul></li>
+</ul>
+<h3 id="minimum-data-copy">5.3 Minimum Data Copy</h3>
+<ul>
+<li>Zero-Copy Operations：
+<ul>
+<li>当需要传输 KV Cache 到多个 device
+时，利用引用计数以最小化数据重复/拷贝。如从 CPU 同时写到本地 disk
+和远程对象存储时，增加共享数据的引用计数以避免拷贝。</li>
+</ul></li>
+<li>Dynamic Offloading：
+<ul>
+<li>解决 free pages（无 active request 引用的 KV Cache page）offload
+问题。</li>
+<li>整体机制：不全量拷贝到下层存储，而是只拷贝部分。</li>
+<li>实现机制：三个指针
+<ul>
+<li>Start pointer：free page 开始地址。</li>
+<li>Current pointer：已经被 offload 的 free page 地址。</li>
+<li>End pointer：被调度 offload 的 free page 结束地址。</li>
+</ul></li>
+<li>4 个可能状态：如下图所示。
+<ul>
+<li>Initialization：
+<ul>
+<li><strong>状态特征</strong>：起始指针（Start
+pointer）与当前指针（Current pointer）重合。</li>
+<li><strong>物理意义</strong>：系统刚刚划定了卸载计划，当前指针与结束指针（End
+pointer）之间的区间就是本次<strong>待复制的窗口（Duplication
+Window）</strong>。此时数据传输尚未大规模展开。</li>
+</ul></li>
+<li>In-progress：
+<ul>
+<li><strong>状态特征</strong>：后台 DMA
+传输启动，<strong>当前指针（Current pointer）逐步向结束指针（End
+pointer）推进</strong>。</li>
+<li><strong>物理意义</strong>：起始指针与当前指针之间的页面已经成功写入
+CPU 内存；当前指针与结束指针之间的页面正在通过 PCIe 总线异步搬运。</li>
+</ul></li>
+<li>Query Arrival：
+<ul>
+<li><strong>状态特征</strong>：新请求（New Queries）进入推理引擎，需要从
+GPU 空闲池中申请并占用一部分 free pages。</li>
+<li><strong>物理意义</strong>：为了防止卸载任务与推理引擎争抢 GPU
+内存导致 Stall，系统会<strong>将结束指针（End
+pointer）向前收缩（即向前移动已被新请求占用的页面数量）</strong>。这样可以确保优先将足够的
+GPU 物理页面留给活跃请求使用。</li>
+</ul></li>
+<li>Steady state：
+<ul>
+<li><strong>状态特征</strong>：当前指针（Current
+pointer）追上并与结束指针（End pointer）完全重合。</li>
+<li><strong>物理意义</strong>：计划窗口内的所有空闲页面均已完成了向 CPU
+内存的复制。此时系统处于等待下一次触发的稳定状态。</li>
+</ul></li>
+</ul></li>
+<li>Tradeoff：复制窗口的大小调优
+<ul>
+<li><strong>窗口设得过小</strong>：虽然能极大地节省 CPU 内存和 PCIe
+带宽，但如果突发大流量请求需要大量 page，系统很难及时提供足够的 CPU
+缓存（需要等待 offload 完成），容易引发内存分配 Stall。</li>
+<li><strong>窗口设得过大</strong>：虽然能减少 Stall
+风险，但会导致大量空闲页面被频繁往 CPU 搬运，白白浪费 PCIe 总线带宽和
+CPU DRAM 资源。</li>
+</ul></li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/3834781751/image-20261212215704889.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215704889">
+<p><br></p>
+<h2
+id="standardized-interface-for-connecting-the-kv-caching-layer-and-inference-engine">6.
+Standardized Interface for Connecting the KV Caching Layer and Inference
+Engine</h2>
+<ul>
+<li>问题：
+<ul>
+<li>推理引擎快速迭代，引擎内部 KV Cache 的内存管理逻辑频繁变更，使得
+Ad-hoc 式的硬编码适配难以进行。</li>
+</ul></li>
+<li>解决方法：
+<ul>
+<li>设计实现了 <strong>KV Cache Connector</strong> 接口，将 KV Cache
+存储管理与推理引擎后端解耦。</li>
+</ul></li>
+<li>设计目标：
+<ol type="1">
+<li><strong>最大灵活性（Maximum flexibility）</strong>：支持尽可能多的
+KV Cache 缓存操作。</li>
+<li><strong>原生契合 vLLM 架构（vLLM-native）</strong>：对齐 vLLM
+的调度器–执行器分离、前缀缓存一等公民及分段 CUDA Graph 机制。</li>
+<li><strong>树外插件友好（Friendly to out-of-tree
+connector）</strong>：无需修改 vLLM 源码即可直接集成自定义
+Connector。</li>
+<li><strong>最小 API 开销（Minimum API-level overhead）</strong>：在 API
+层不引入额外延迟（如 IPC 通信）。</li>
+</ol></li>
+<li>Connector API 接口分类：适配 vLLM 的 Scheduler（调度器）– Model
+Runner（模型执行器）分离设计。
+<ul>
+<li><strong>Scheduler 侧接口</strong>：将 LMCache 检索到的额外命中 Token
+视为普通的 Prefix-cached Token，直接影响调度器的批处理决策（减少需要重新
+Prefill 的新 Token 数量）。</li>
+<li><strong>Model Runner 侧接口</strong>：在模型执行及 Attention
+计算的前后插入轻量 Hook
+钩子，支持整块（Bulky）以及层级（Layer-wise）的异步 KV Cache
+加载与写回。</li>
+</ul></li>
+<li>7 个标准化 API 接口定义如下表所示：</li>
+</ul>
+<table>
+
+<thead>
+<tr class="header">
+<th>运行位置</th>
+<th>函数接口</th>
+<th>核心作用与行为逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Scheduler</strong></td>
+<td><strong>get_num_new_matched_tokens(query)</strong></td>
+<td>查询 LMCache 后端的命中 Token 数。若返回
+<code>None</code>，代表策略性地让 vLLM
+将该请求挂起放回等待队列，从而用其他请求的计算掩盖其 I/O 搬运。</td>
+</tr>
+<tr class="even">
+<td><strong>Scheduler</strong></td>
+<td><strong>update_state_after_alloc(...)</strong></td>
+<td>根据命中 Token 信息更新 Page 状态，决定哪些 Page
+需要从外部存储拉取。</td>
+</tr>
+<tr class="odd">
+<td><strong>Scheduler</strong></td>
+<td><strong>build_connector_meta(...)</strong></td>
+<td>构建传输元数据（包含 GPU Paged 显存的物理地址映射）。</td>
+</tr>
+<tr class="even">
+<td><strong>Model Runner</strong></td>
+<td><strong>start_load_kv(kv_pointers)</strong></td>
+<td>启动从低层级存储向 GPU 显存加载预计算 KV Cache 的异步传输。</td>
+</tr>
+<tr class="odd">
+<td><strong>Model Runner</strong></td>
+<td><strong>wait_load_kv(kv_pointers, layer_id)</strong></td>
+<td>层间同步关卡，确保当前层计算前 KV 数据已就位，并同时触发下一层 KV
+的拉取。</td>
+</tr>
+<tr class="even">
+<td><strong>Model Runner</strong></td>
+<td><strong>start_store_kv(kv_pointer)</strong></td>
+<td>模型计算结束后，启动将新生成的 KV Cache
+异步写回/卸载至低层级存储。</td>
+</tr>
+<tr class="odd">
+<td><strong>Model Runner</strong></td>
+<td><strong>wait_store_kv(kv_pointer, layer_id)</strong></td>
+<td>层间同步关卡，等待上一层 KV 完成写回后，再发起当前新层 KV
+的卸载。</td>
+</tr>
+</tbody>
+</table>
+<img src="/posts/2026/12/3834781751/image-20261212215717297.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215717297">
+<p><br></p>
+<ul>
+<li>端到端请求流水线调用 Connector 相关 API 流程如下：
+<ul>
+<li><strong>调度阶段（Scheduler Phase）</strong>：
+<ul>
+<li>请求到达 <span class="math inline">\(\to\)</span> 调用
+<code>get_num_new_matched_tokens</code> 进行前缀匹配；</li>
+<li>调用 <code>update_state_after_alloc</code> 标记外部调取的
+Block；</li>
+<li>若命中 Token &gt; 0，调用 <code>build_connector_meta</code>
+生成显存映射元数据。</li>
+</ul></li>
+<li><strong>执行阶段（Model Runner Phase）</strong>：
+<ul>
+<li><strong>层级流水线模式（Layer-wise Case）</strong>：推理前调用
+<code>start_load_kv</code> 启动第 1 层加载 <span
+class="math inline">\(\to\)</span> 每层计算前调用
+<code>wait_load_kv</code>（同步当前层数据并预取下一层）<span
+class="math inline">\(\to\)</span> 计算后调用 <code>wait_store_kv</code>
+与 <code>start_store_kv</code> 异步卸载新生成的 KV。</li>
+<li><strong>非流水线模式（Non-layerwise
+Case）</strong>：推理前阻塞式调用 <code>start_load_kv</code>
+一口气加载全量 KV <span class="math inline">\(\to\)</span>
+跑完整个推理迭代 <span class="math inline">\(\to\)</span> 结束时同步调用
+<code>start_store_kv</code> 卸载写回。</li>
+</ul></li>
+</ul></li>
+<li>工业界生态影响：
+<ul>
+<li>该 Connector 标准接口在 vLLM 上游公开发布并维护 6
+个月以上，目前已成为 NVIDIA Dynamo、RedHat llm-d、ByteDance AIBrix 以及
+vLLM Production Stack 等企业级基础设施栈的底层标准对接组件。</li>
+</ul></li>
+</ul>
+<h2 id="controller-interfaces">7. Controller Interfaces</h2>
+<img src="/posts/2026/12/3834781751/image-20261212215727544.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215727544">
+<p><br></p>
+<ul>
+<li>两层级 Controller 设计：
+<ul>
+<li><strong>Centralized Controller
+Manager（集中式控制器管理器）</strong>：作为一个独立的进程运行，维护整个集群内全局内存视图中的
+KV Cache 状态元数据。</li>
+<li><strong>Per-instance Workers（单实例 Worker）</strong>：与每个
+LMCache 实例同节点部署，负责处理本地缓存操作，并通过接口向 Centralized
+Manager 汇报更新或发起全局查询。</li>
+</ul></li>
+<li>两类 API：内部接口（Internal APIs）与外部接口（External
+APIs），如上图所示：
+<ul>
+<li>Internal APIs（单实例 Worker 与控制器的交互）
+<ul>
+<li><code>batched_admit / batched_evict(hashes, inst_id, device)</code>：当某个
+LMCache 实例写入或剔除 KV 块时，异步批量向 Controller Manager
+上报状态更新，更新全局视图。</li>
+<li><code>batched_p2p_lookup(hashes)</code>：当本地未命中缓存时，Worker
+查询 Controller Manager，返回存有对应 KV 块的其他 Peer 节点信息。</li>
+</ul></li>
+<li>External APIs（面向用户、运维与上层集群调度器）
+<ul>
+<li><code>lookup(tokens)</code>：全局查询指定 Token
+序列在哪些实例（<code>inst_id</code>）、哪些存储介质（<code>device</code>：GPU/CPU/Disk）中存在，并返回命中的
+Token 数量。</li>
+<li><code>move((src_inst_id, src_device), (dst_inst_id, dst_device), tokens)</code>：显式触发将指定
+Token 的 KV Cache 从源实例/介质搬运至目标实例/介质。</li>
+<li><code>clear(tokens, inst_id, device)</code>：强制清理指定实例和介质上的
+KV Cache，用于模型切换或回收空间。</li>
+<li><code>pin / unpin(tokens, instance, storage_device)</code>：锁定或解锁指定位置的
+KV Cache，被 Pin 住的缓存不会被 LRU 机制误剔除。</li>
+<li><code>compress / decompress(tokens, instance, device, method)</code>：使用指定压缩方法对特定介质上的
+KV Cache 进行量化压缩或解压缩，节省存储空间和传输带宽。</li>
+</ul></li>
+</ul></li>
+<li>典型应用场景：
+<ol type="1">
+<li><strong>缓存感知路由（KV Cache–aware Routing）</strong>： 全局
+Router 在收到新请求后调用 <code>lookup(tokens)</code>，Controller
+Manager 根据全局内存试图返回各节点缓存命中情况，Router
+据此将请求发往预估命中率最高的实例。</li>
+<li><strong>动态缓存迁移（KV Cache Migration）</strong>：
+在节点缩容（Scale-down）或集群负载均衡时，Controller 触发
+<code>move(...)</code>，源实例主动与目标实例建立网络连接并传输 KV
+数据。</li>
+<li><strong>P2P 点对点共享（P2P Sharing）</strong>： 当实例发生 Local
+Miss 时，Worker 调用 <code>batched_p2p_lookup</code>
+查询全局节点，并直接向命中 Chunk 最多的 Peer
+实例发起网络拉取，实现节点间点对点共享。</li>
+<li><strong>应用层显式管控（Clearance &amp; Pinning）</strong>： 在 RAG
+或 Agent 应用中，开发者可以通过 <code>pin</code> 将全局高频文档或 System
+Prompt 锁定在 CPU Pinned Memory 中，并在会话彻底销毁时调用
+<code>clear</code> 释放资源。</li>
+</ol></li>
+</ul>
+<h2 id="evaluation">8. Evaluation</h2>
+<img src="/posts/2026/12/3834781751/image-20261212215739080.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215739080">
+<p><br></p>
+<ul>
+<li>对比系统：
+<ul>
+<li>LMCache</li>
+<li>GPU Cache Only vLLM：vLLM v0.10.2</li>
+<li>CPU offload vLLM：vLLM v0.11.0</li>
+<li>另外两个商业推理服务</li>
+</ul></li>
+<li>对比指标：TTFT 与 ITL（inter-token-latency）</li>
+<li>实验结果：
+<ul>
+<li>在多种不同 setting 下，在相同 QPS 下 LMCache TTFT/ITL
+指标都比其他系统好。</li>
+</ul></li>
+<li>LMCache 优势来源：
+<ul>
+<li>使用 CPU DRAM 扩展 KV Cache 容量与前缀匹配命中率，减少 Prefill
+计算。</li>
+<li>vLLM CPU offload 实现按 per-layer &amp; per-block(16 tokens)
+方式实现，导致带宽利用率低下，不如 LMCache chunk + 专门 CUDA kernel 实现
+gather/scatter 方式高效。</li>
+</ul></li>
+</ul>
+<h2 id="real-world-lessons-and-experience">9. Real-World Lessons and
+Experience</h2>
+<ul>
+<li><strong>远端存储加载可快于全量重算</strong>：随着高性能对象存储（如
+Amazon S3 Express）的普及，从远端拉取 KV Cache 的速度已超越全量
+Prefill，使首字延迟（TTFT）降低了 22%–32%。</li>
+<li><strong>上下文截断导致缓存命中率腰斩</strong>：滑动窗口等截断机制会破坏前缀哈希对齐，使前缀缓存命中率从约
+85% 剧降至 45%。</li>
+<li><strong>容器化部署是工业界绝对主流</strong>：大多数企业直接基于 K8s
+运行官方 Docker 镜像开箱即用，极少修改底层源码。</li>
+<li><strong>生产环境缓存命中率远超预期</strong>：除了固定 System Prompt
+外，代码助手、多轮对话和 RAG
+中存在大量“动态可复用上下文”，使生产环境命中率高达 50%。</li>
+<li><strong>工业界与学术界需求明显分化</strong>：工业界核心诉求是数据传输吞吐、稳定性与引擎兼容性；而学术界更侧重修改
+Attention 算法原型（如 Token 丢弃）。</li>
+<li><strong>开发演进效率优于纯语言性能</strong>：坚持 Python
+主干架构搭配 CUDA/C++
+底层优化，能获得更快的代码演进与社区融合，且性能毫不落后于 Rust
+重写方案。</li>
+<li><strong>社区贡献推动异构生态演进</strong>：在工业界伙伴的共同维护下，系统已支持
+8 种以上存储后端、4 种芯片架构（NVIDIA/AMD/Ascend/TPU）及 2
+大推理引擎（vLLM/SGLang）。</li>
+</ul>
+<h2 id="conclusion-and-outlook">10. Conclusion and Outlook</h2>
+<ul>
+<li>LMCache
+<ul>
+<li><strong>以 KV Cache 为中心</strong>：
+<ul>
+<li>将 KV Cache 提升为第一类（一等公民）数据结构，推动 LLM
+推理引擎从孤立的 Token 处理器转向计算与存储分布式的生态系统。</li>
+</ul></li>
+<li>Connector 接口
+<ul>
+<li><strong>面向 Scheduler</strong>：
+<ul>
+<li>提供 <code>get_num_new_matched_tokens</code>
+等接口，查询缓存命中并生成传输元数据，将匹配 Token
+转化为调度器的前缀缓存决策，直接减少新 Prefill 算力消耗。</li>
+</ul></li>
+<li><strong>面向 Model Runner</strong>：
+<ul>
+<li>在 Transformer 执行前后及 Attention 计算前后插入 Hook（如
+<code>start_load_kv</code>/<code>wait_load_kv</code> 与
+<code>start_store_kv</code>/<code>wait_store_kv</code>），实现整块（Bulky）及层级（Layer-wise）的异步
+KV Cache 加载与写回卸载。</li>
+</ul></li>
+</ul></li>
+<li>性能优化
+<ul>
+<li><strong>Batched IO</strong>
+<ul>
+<li>通过 GPU 缓冲区将散乱的 Paged Block 打包为连续的大 Chunk（默认 256
+Token）集体传输，消除小 I/O 和 CUDA API
+调度开销，压榨满总线与网络带宽。</li>
+</ul></li>
+<li><strong>Compute/IO overlap</strong>
+<ul>
+<li>利用独立 CUDA Stream 实现层级流水线（Layer-wise
+Pipelining），将当前层的 Attention 计算与下一层 KV
+的加载/卸载并行重叠，并支持排队请求的异步预取。</li>
+</ul></li>
+<li><strong>Zero-copy</strong>
+<ul>
+<li>利用引用计数（Reference
+Counter）避免多设备并发传输时的重复数据复制；采用三指针动态卸载（Dynamic
+Offloading）控制 GPU 显存空闲页面的复制与按需退让。</li>
+</ul></li>
+</ul></li>
+<li>控制接口
+<ul>
+<li>暴露一等公民管理
+API（<code>lookup</code>、<code>pin</code>/<code>unpin</code>、<code>move</code>、<code>clear</code>、<code>compress</code>/<code>decompress</code>），支持全局缓存检索、显式跨节点/介质搬运、内存锁定及量化压缩，赋予上层调度器集群级
+KV 布局编排能力。</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/KV-Cache/">#KV Cache</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inferencen</div>
+      <div>https://arcsin2.cloud/posts/2026/12/3834781751/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/2224188896/" title="ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/128351466/" title="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion">
+                        <span class="hidden-mobile">CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

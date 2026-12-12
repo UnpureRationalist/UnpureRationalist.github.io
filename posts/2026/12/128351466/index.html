@@ -1,0 +1,894 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion arXiv 提交日期：26 May 2024（发表于 EuroSys &#39;25） 代码：LMCache 作者：    摘要  大语言模型（LLM）的输入通常需要包含多个文本块（Text Chunk）来提供必要的上下">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/128351466/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion arXiv 提交日期：26 May 2024（发表于 EuroSys &#39;25） 代码：LMCache 作者：    摘要  大语言模型（LLM）的输入通常需要包含多个文本块（Text Chunk）来提供必要的上下">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/128351466/image-20261212215425993.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/128351466/image-20261212215438363.png">
+<meta property="article:published_time" content="2026-12-12T13:12:30.000Z">
+<meta property="article:modified_time" content="2026-12-12T13:54:41.356Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="KV Cache">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/128351466/image-20261212215425993.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:12" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          9 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2405.16444">CacheBlend: Fast Large
+Language Model Serving for RAG with Cached Knowledge Fusion</a></li>
+<li>arXiv 提交日期：26 May 2024（发表于 EuroSys '25）</li>
+<li>代码：<a target="_blank" rel="noopener" href="https://github.com/LMCache/LMCache">LMCache</a></li>
+<li>作者： <img src="/posts/2026/12/128351466/image-20261212215425993.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215425993"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>大语言模型（LLM）的输入通常需要包含多个文本块（Text
+Chunk）来提供必要的上下文信息。为了加速长文本输入的
+Prefill（首字预填）阶段，常见的做法是预先计算某个文本块的 KV
+Cache，并在该上下文作为另一个输入的前缀（Prefix）时直接复用。然而在实际应用中，被复用的文本块并不总是排在输入的最前端，这导致预计算的
+KV Cache
+无法直接使用，因为它忽略了该文本与前面已有文本之间的跨文本块注意力（Cross-Attention）。因此，复用
+KV Cache 本应带来的性能红利在很大程度上无法落到实处。</p>
+<p>本文专门解决这一个核心挑战：当 LLM
+的输入包含多个文本块时，如何在极短的时间内融合它们预先计算好的 KV
+Cache，同时保持与开销昂贵的全量 Prefill（即完全不复用 KV
+Cache）完全一致的生成质量？这一需求在检索增强生成（RAG）场景中表现得尤为突出，因为模型输入通常会拼接多个检索得到的上下文段落。</p>
+<p>我们提出了 CacheBlend
+方案。无论文本块是否处于前缀位置，它都能直接复用预计算的 KV
+Cache，并通过选择性地重算极少部分 Token 的 KV 值，对每个复用的 KV Cache
+进行局部增量更新。同时，重算这少量 Token 带来的微小开销可以与 KV Cache
+的读取搬运在同一任务中形成高效的流水线重叠。这使得 CacheBlend 能够将 KV
+Cache
+存储在容量更大、成本更低但速度较慢的设备中，并且在调取缓存时不会增加额外的推理延迟。在三种不同规模的开源
+LLM 和四个涵盖不同任务的常用基准数据集上的实验表明，CacheBlend
+在保证生成质量的前提下，相比全量重算将首字到达时间（TTFT）降低了 2.2 至
+3.3 倍，将推理吞吐量提升了 2.8 至 5 倍。项目代码已在
+https://github.com/LMCache/LMCache 开源。</p>
+</blockquote>
+<p><em>备注：由于本文提出的方法实际工业界很少使用，因此不详细阅读本
+paper。Google notebook 总结如下：</em></p>
+<img src="/posts/2026/12/128351466/image-20261212215438363.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212215438363">
+<p><br></p>
+<h3 id="核心矛盾速度与质量的二元对立">1.
+核心矛盾：速度与质量的二元对立</h3>
+<p>在检索增强生成（RAG）场景中，系统往往需要将多个检索到的文本块（Chunk）拼接到
+Query 前面作为上下文。这导致 Prefill
+阶段的计算量剧增，极大拉高了首字到达时间（TTFT）。</p>
+<p>为了加速 Prefill，此前主要有两种思路，但各有明显缺陷：</p>
+<ul>
+<li><strong>前缀缓存（Prefix Caching，如
+vLLM、SGLang）</strong>：只能复用位于最前端的第一个
+Chunk。只要输入包含多个独立检索到的 Chunk，后续非前缀 Chunk
+依然需要重新计算 Prefill，加速效果急剧退化。</li>
+<li><strong>全量 KV 复用（Full KV Reuse /
+PromptCache）</strong>：调整位置编码后直接拼接独立预计算的 KV
+Cache。但这种做法完全丢弃了不同 Chunk
+之间的<strong>跨文本块注意力（Cross-Attention）</strong>。在需要联合多块信息推理的场景下，缺乏
+Cross-Attention 会导致输出混乱，生成质量严重滑坡。</li>
+</ul>
+<h3 id="核心-intuition注意力稀疏性与-hkvd-token">2. 核心
+Intuition：注意力稀疏性与 HKVD Token</h3>
+<p>论文的核心假设建立在 Transformer
+的一个物理特性上：<strong>注意力矩阵具有高度稀疏性（Attention
+Sparsity）</strong>。</p>
+<p>跨文本块拼接时，并不是所有 Token 的注意力都在剧烈变化。绝大部分 Token
+的内部表示变化极小；只有约 <strong>10%–15%</strong> 的 Token
+会产生剧烈的 Cross-Attention 交互。</p>
+<p>作者将这些与 Ground-Truth 相比 KV 向量偏差最大的 Token 命名为
+<strong>HKVD Tokens（High-KV-Deviation
+Tokens）</strong>。因此，无需重算整段长文本，<strong>在每一层只针对极少数
+HKVD Token 进行选择性增量重算（Selective KV
+Recompute）</strong>，即可恢复 99% 的 Cross-Attention 信息。</p>
+<h3 id="算法机制逐层渐进筛选gradual-filtering">3.
+算法机制：逐层渐进筛选（Gradual Filtering）</h3>
+<p>如何在不计算完整 Prefill 的前提下找到每一层的 HKVD Token？</p>
+<p>作者观察到：<strong>相邻 Transformer 层之间 Token 的 KV
+偏差存在强烈的 Spearman 秩相关性（Rank Correlation）</strong>。由于
+Transformer 层间表征变化平缓，上一层偏差大的
+Token，在下一层大概率依然是高偏差 Token。</p>
+<ul>
+<li><strong>第一层</strong>：对第一层执行全量 Prefill，对比预计算 KV
+与真实 KV，选出偏差最大的前 (r_1%) 个 Token。</li>
+<li><strong>后续各层</strong>：在前向传播中利用上一层算出的偏差索引，在当前层按一定比例逐层收窄（Gradual
+Filtering），仅计算并更新这些 Token 的 Q、K、V 向量。</li>
+</ul>
+<h3 id="系统工程重算与数据传输流水线重叠pipelining">4.
+系统工程：重算与数据传输流水线重叠（Pipelining）</h3>
+<p>如果重算比例控制在 5%–18%，GPU 的单层计算耗时会非常短。</p>
+<p>CacheBlend 设计了<strong>计算与传输异步流水线</strong>：</p>
+<ul>
+<li>在 GPU 计算第 (i) 层选择性重算的同时，后台线程从 NVMe SSD 或 CPU
+内存中异步加载第 (i+1) 层的预计算 KV Cache 到显存中。</li>
+<li>只要重算时间小于等于 KV
+数据搬运时间，重算带来的额外延迟就会被读取延迟<strong>彻底掩盖</strong>，实现“零额外开销”的高速融合。</li>
+</ul>
+<h3 id="核心实验表现">5. 核心实验表现</h3>
+<ul>
+<li><strong>首字延迟（TTFT）</strong>：在 Mistral-7B、Yi-34B 和
+Llama-70B 上，相比全量重算（Full KV Recompute）降低了 <strong>2.2–3.3
+倍</strong>。</li>
+<li><strong>系统吞吐量</strong>：在相同 TTFT 限制下，推理吞吐量提升了
+<strong>2.8–5 倍</strong>。</li>
+<li><strong>生成质量</strong>：在 2WikiMQA、Musique、SAMSum 和 MultiNews
+上，F1 / Rouge-L 得分相比全量重算仅有 <strong>0.01–0.03</strong>
+的微小浮动，成功弥补了全量复用带来的质量滑坡。</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/KV-Cache/">#KV Cache</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion</div>
+      <div>https://arcsin2.cloud/posts/2026/12/128351466/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/3834781751/" title="LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inferencen">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inferencen</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/1653520465/" title="CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving">
+                        <span class="hidden-mobile">CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

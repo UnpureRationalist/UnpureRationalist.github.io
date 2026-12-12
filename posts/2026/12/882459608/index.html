@@ -1,0 +1,1139 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning arXiv 提交日期：30 May 2025（发表于 NeurIPS 2025） 代码：AReal 作者：    摘要  强化学习（RL）已成为训练大语言模型（LLM）的流行范式，特别是在推理任务中。针对">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/882459608/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning arXiv 提交日期：30 May 2025（发表于 NeurIPS 2025） 代码：AReal 作者：    摘要  强化学习（RL）已成为训练大语言模型（LLM）的流行范式，特别是在推理任务中。针对">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/882459608/image-20261212220226464.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/882459608/image-20261212220240362.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/882459608/image-20261212220250208.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/882459608/image-20261212220301144.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/882459608/image-20261212220317317.png">
+<meta property="article:published_time" content="2026-12-12T13:13:27.000Z">
+<meta property="article:modified_time" content="2026-12-12T14:05:27.319Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta property="article:tag" content="Reinforcement Learning System">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/882459608/image-20261212220226464.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:13" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          23 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2505.24298">AReaL: A Large-Scale
+Asynchronous Reinforcement Learning System for Language
+Reasoning</a></li>
+<li>arXiv 提交日期：30 May 2025（发表于 NeurIPS 2025）</li>
+<li>代码：<a
+target="_blank" rel="noopener" href="https://github.com/areal-project/AReaL">AReal</a></li>
+<li>作者： <img src="/posts/2026/12/882459608/image-20261212220226464.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220226464"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>强化学习（RL）已成为训练大语言模型（LLM）的流行范式，特别是在推理任务中。针对
+LLM
+的有效强化学习需要大规模并行化，这对应对高效训练系统提出了迫切需求。大多数现有的
+LLM 大规模 RL
+系统采用同步模式，通过在批次设置中交替进行生成与训练，其中每个训练批次中的
+rollout 均由相同（或最新）的模型生成。这种方式虽然稳定了 RL
+训练，但遭遇了严重的系统级低效问题。在模型更新前，生成过程必须等待批次中最长的输出生成完毕，从而导致
+GPU 利用率不足。</p>
+<p>我们提出了 AReaL，一个完全异步的 RL
+系统，它将生成与训练彻底解耦。AReaL 中的 Rollout
+Worker（生成节点）无需等待即可持续生成新输出，而 Trainer
+Worker（训练节点）则在收集到一批数据时随时更新模型。AReaL
+还结合了一系列系统级优化，从而大幅提升了 GPU 利用率。为了稳定 RL
+训练，AReaL 通过平衡 Rollout Worker 和 Trainer Worker
+的工作负载来控制数据过期度（Data
+Staleness），并采用了一种增强数据过期处理能力的 PPO
+变体，以更好地处理过期的训练样本。</p>
+<p>在数学和代码推理基准测试上的广泛实验表明，在相同 GPU
+数量下，与同步系统相比，AReaL 实现了最高 2.77 倍
+的训练加速，同时保持甚至提升了最终的模型性能。AReaL 的源代码已开源：<a
+target="_blank" rel="noopener" href="https://github.com/inclusionAI/AReaL/">https://github.com/inclusionAI/AReaL/</a>。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<ul>
+<li>问题与背景：
+<ul>
+<li>Large Reasoning Models (LRMs)
+：强化学习（RL）已成为提升大语言推理模型（LRMs）思考能力的关键范式。但
+RL 训练需要对数万 Token 的长推理链及数千条样本的大 Batch
+进行大规模并行采样与探索，训练成本很高且难以高效训练。</li>
+<li><strong>已有同步训练系统的长尾与低效</strong>：
+<ul>
+<li><strong>长尾等待与 GPU 资源空闲：</strong>：不同 Prompt
+生成的推理序列长度差异极大。现有系统多采用批次同步范式（交替执行生成与训练），每次更新前必须等待
+Batch 中最长的序列解码完成，导致 GPU 计算闲置。</li>
+<li><strong>已有异步（1～2 steps older
+generation）训练尝试：</strong>：部分系统尝试让 generation 权重比
+training 权重过时 1～2 个 step，以实现 generation 与 training
+同时进行，但是这一方法仍受限于 Batch
+级别的单模型版本同步约束，未能根本解决解码阶段的系统低效问题。</li>
+</ul></li>
+</ul></li>
+<li>本文提出的方法：
+<ul>
+<li><strong>完全异步系统 AReaL</strong>：提出解耦生成与训练的完全异步 RL
+训练框架 AReaL。</li>
+<li><strong>流式解耦与连续更新</strong>：Rollout Worker
+以流式方式持续生成文本，无需挂起等待；Trainer Worker 只要集齐 Batch
+数据即并行更新参数，随后向生成端同步最新权重。</li>
+<li><strong>算法与系统协同设计</strong>：
+<ol type="1">
+<li><strong>解耦 PPO 目标（Decoupled PPO
+Objective）</strong>：解耦行为策略与近邻策略，使模型能够高效吸收过期样本及打断生成导致的多版本混合轨迹，且不损失训练稳定性。</li>
+<li><strong>受控数据过期度（Staleness
+Control）</strong>：通过数据过滤机制动态约束训练 Batch
+的最大过期度，保障 PPO 收敛。</li>
+<li><strong>系统级架构优化</strong>：引入可打断生成（Interruptible
+Rollout Worker）、变长序列无 Padding 动态批处理（Dynamic
+Batching）以及并行奖励计算服务（Parallel Reward Service）。</li>
+</ol></li>
+</ul></li>
+<li>取得的效果：
+<ul>
+<li><strong>显著加速与线性扩展</strong>：在最高 32B 参数模型和 512 张
+H800 GPU 规模下，相比最先进的同步系统实现了最高 <strong>2.77 倍</strong>
+的端到端训练加速（训练吞吐提升高达 2.57
+倍），并展现出近乎理想的线性扩展效率。</li>
+<li><strong>无损甚至提升解题准确率</strong>：在 AIME24 数学竞赛与
+LiveCodeBench 代码生成的评估中，AReaL
+在大幅削减训练耗时的同时，保持了与同步 Baseline
+相当乃至更高的最终解题准确率。</li>
+</ul></li>
+</ul>
+<h2 id="background">2. Background</h2>
+<h3 id="preliminaries-about-rl-training">2.1 Preliminaries about RL
+Training</h3>
+<p><strong>RL Formulation and PPO</strong></p>
+<ul>
+<li><p><strong>MDP(Markov Decision Process)
+马尔可夫决策过程形式化</strong>：</p>
+<ul>
+<li>将大语言推理模型（LRM）的强化学习训练建模为元组 <span
+class="math inline">\(\langle S, A, r, P, \gamma, H
+\rangle\)</span>。</li>
+<li><strong>Action (</strong><span
+class="math inline">\(a_t\)</span><strong>)</strong>：词表中生成的一个
+Text Token。</li>
+<li><strong>State (</strong><span
+class="math inline">\(s_t\)</span><strong>)</strong>：由输入 Question
+(<span class="math inline">\(q\)</span>) 与此前已生成的所有 Response
+Token (<span class="math inline">\(a_1, \dots, a_{t-1}\)</span>)
+拼接而成。</li>
+<li><strong>Reward 与 Discount Factor</strong>：采用规则驱动的标量
+Reward，仅在序列终点（最终
+Action）给予衡量答案正确与否的非零反馈，并将折扣因子 <span
+class="math inline">\(\gamma\)</span> 设为 1。</li>
+</ul></li>
+<li><p><strong>PPO 算法与 Mini-batch 更新机制</strong>：</p>
+<ul>
+<li>使用标准的近端策略优化（PPO）目标函数：</li>
+</ul>
+<p><span class="math display">\[J_{PPO}(\theta) = \mathbb{E} \left[
+\sum_{t=1}^H \min \left( u_t(\theta) \hat{A}(s_t, a_t),
+\text{clip}(u_t(\theta), 1-\epsilon, 1+\epsilon) \hat{A}(s_t, a_t)
+\right) \right]\]</span></p>
+<p>其中 <span class="math inline">\(u_t(\theta) =
+\frac{\pi_\theta(a_t|s_t)}{\pi_{old}(a_t|s_t)}\)</span>
+为重要性采样比率（Importance Ratio），<span
+class="math inline">\(\hat{A}\)</span> 为优势估计。</p>
+<ul>
+<li>在训练阶段，系统将全局 Batch 切分为多个 Mini-batches
+进行顺序参数更新。这与在多个 Mini-batch
+间累积梯度的“梯度累积”不同，每一个 Mini-batch
+都会触发实际的参数更新。</li>
+</ul></li>
+</ul>
+<h3 id="motivation-for-asynchronous-rl-system">2.2 Motivation for
+Asynchronous RL System</h3>
+<img src="/posts/2026/12/882459608/image-20261212220240362.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220240362">
+<p><br></p>
+<p>同步 RL 系统存在的问题：</p>
+<ol type="1">
+<li><strong>推理设备空闲（Underutilized Inference Devices）</strong>：
+<ul>
+<li>在同步模式下，进入训练阶段前，生成阶段必须强行挂起等待整个 Batch
+中<strong>最长的那条序列</strong>解码结束。由于不同 Prompt
+产生的思考链长度不一，导致各 GPU 解码耗时极不均衡，短序列对应的 GPU
+计算资源大量闲置挂起。</li>
+</ul></li>
+<li><strong>扩展性差（Poor Scalability）</strong>：
+<ul>
+<li>同步系统通常将生成任务均匀平摊到集群的所有设备上，大幅降低了单张 GPU
+上的解码 Batch Size。</li>
+<li>过低的 Batch Size 导致自回归解码处于显存带宽受限（Memory-IO
+Bound）。此时增加 GPU 数量无法提升生成吞吐。</li>
+</ul></li>
+</ol>
+<h2 id="system-architecture">3. System Architecture</h2>
+<h3 id="system-overview">3.1 System Overview</h3>
+<img src="/posts/2026/12/882459608/image-20261212220250208.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220250208">
+<p><br></p>
+<p>AReal 系统架构如上图所示，其由 4 个部分组成：</p>
+<ul>
+<li><strong>Interruptible Rollout Worker（可打断生成节点）</strong>：
+<ul>
+<li>负责处理两类请求：
+<ul>
+<li><code>generate</code> 请求：接收输入 Prompt，生成 Response。</li>
+<li><code>update_weights</code> 请求：当 Trainer Worker
+产生新版本模型权重时，立即中断当前所有进行中的生成任务并加载新版本权重。</li>
+</ul></li>
+<li><strong>中断与 KV Cache 重算机制</strong>：收到中断信号后，Worker
+会丢弃基于旧权重计算的 KV Cache，利用新权重重新计算已生成 Token 的 KV
+Cache，随后接续解码直到生成终止或下一次打断（只是 prompts + 已生成
+tokens 的 KV Cache 重算，已生成的 tokens 不删除重新 decode）。如下面图 3
+所示。</li>
+<li><strong>多版本分段轨迹</strong>：这种中途打断机制会导致单条轨迹的前后
+Token 是由不同版本的模型权重拼接生成的。</li>
+</ul></li>
+<li><strong>Reward Service（奖励评估服务）</strong>：
+<ul>
+<li>CPU 上运行，负责计算模型生成 Response 的准确率与标量 Reward。</li>
+</ul></li>
+<li><strong>Trainer Workers（训练节点）</strong>：
+<ul>
+<li><strong>连续采样与更新</strong>：不断从 Replay Buffer
+中采样并累积数据，一旦达到设定的全局训练 Batch Size，立即触发 PPO
+梯度计算与参数更新。</li>
+<li><strong>分布式保存</strong>：将更新后的最新模型参数保存至分布式存储（Parameter
+Service）中。</li>
+<li><strong>数据单次消耗</strong>：Replay Buffer 中的样本在被 Trainer
+Worker 使用一次后即被移除，确保数据新鲜度。</li>
+</ul></li>
+<li><strong>Rollout Controller（Rollout
+控制器）</strong>：作为连接生成端、奖励端与训练端的总控中枢：
+<ul>
+<li>从数据集读取 Prompt 并触发 Rollout Worker 的 <code>generate</code>
+请求。</li>
+<li>将生成的文本发往 Reward Service 结算得分，随后将包含轨迹与 Reward
+的数据存入 Replay Buffer 供训练节点使用。</li>
+<li>在 Trainer Worker 完成参数更新后，负责向 Rollout Worker 发送
+<code>update_weights</code> 广播指令，发起打断与权重同步。</li>
+</ul></li>
+</ul>
+<img src="/posts/2026/12/882459608/image-20261212220301144.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220301144">
+<p><br></p>
+<h3 id="algorithmic-challenges">3.2 Algorithmic Challenges</h3>
+<p>完全解耦的异步流式设计带来了极高的 GPU 硬件利用率，但也破坏了传统 PPO
+的数学前提，带来了两个挑战：</p>
+<ol type="1">
+<li><strong>数据过期（Data Staleness）</strong>：
+<ul>
+<li>由于训练与生成异步运行，Trainer Worker 接收到的 Batch
+中包含大量来自于历史旧版本模型采样的轨迹。</li>
+<li>在长推理链（LRM）场景下，自回归生成时间极长，数据过期导致的训练数据与当前最新模型的分布偏移（Distribution
+Gap）极其严重，容易拖累甚至摧毁 RL 的收敛过程。</li>
+</ul></li>
+<li><strong>策略版本不一致（Inconsistent Policy Versions）</strong>：
+<ul>
+<li>鉴于 Rollout Worker 存在打断重算机制，单条轨迹内部不同位置的 Token
+实际上是由不同版本的策略模型生成的。</li>
+<li>标准 PPO 的公式严格假设整条轨迹全部来自于同一个单一旧策略 <span
+class="math inline">\(\pi_{old}\)</span>，这种跨版本拼接的轨迹直接违背了标准
+PPO 的基本数学前提。</li>
+</ul></li>
+</ol>
+<h2 id="addressing-the-algorithmic-challenges-in-areal">4. Addressing
+the Algorithmic Challenges in AREAL</h2>
+<h3 id="staleness-aware-training">4.1 Staleness-Aware Training</h3>
+<p>为了防止使用严重过期的历史数据训练导致模型性能崩溃，引入超参数 <span
+class="math inline">\(\eta\)</span>，代表<strong>单个训练 Batch
+中允许的最大数据过期度</strong>。</p>
+<ul>
+<li><strong>极端情况映射</strong>：当 <span class="math inline">\(\eta =
+0\)</span> 时，系统逻辑上退化为传统的同步
+RL，即所有的训练样本均由当前最新的策略模型生成。</li>
+<li><strong>工程速率控制（Rate-Limiting
+Protocol）</strong>：为了在异步流水线中硬性约束过期度， Rollout
+Controller 追踪当前的策略版本 <span
+class="math inline">\(i\)</span>、已生成的总轨迹数 <span
+class="math inline">\(N_r\)</span> 以及训练 Batch 大小 <span
+class="math inline">\(B\)</span>。每当提交新的生成请求时，必须满足以下判别式：</li>
+</ul>
+<p><span class="math display">\[
+\lfloor (N_r - 1) / B \rfloor \le i + \eta
+\]</span></p>
+<p>如果新的生成请求可能违反该约束，控制器会拒绝提交。 - <strong>Replay
+Buffer 挑选策略</strong>：在组装训练 Batch 时，Replay Buffer
+会优先挑选较老的历史轨迹，以加快旧数据的消耗。 -
+<strong>系统与算法的权衡</strong>：如果 <span
+class="math inline">\(\eta\)</span>
+设得太小，当遇到个别极长序列的生成时，整个生成吞吐会被强行打断拉慢。因此在实际工程中，更推荐设置较大的
+<span class="math inline">\(\eta\)</span>（如 <span
+class="math inline">\(\eta = 4\)</span> 或 <span
+class="math inline">\(8\)</span>）来释放异步流式生成的吞吐潜能，但这必须依赖一种对过期数据更有效的改进版
+PPO 算法。</p>
+<h3 id="decoupled-ppo-objective">4.2 Decoupled PPO Objective</h3>
+<p>传统的 PPO（Eq. 2）严格假设训练数据来自于单一的旧策略 <span
+class="math inline">\(\pi_{old}\)</span>，并围绕 <span
+class="math inline">\(\pi_{old}\)</span> 建立信任区域（Trust
+Region）48。在完全异步且存在打断的场景下，这一假设彻底失效。论文引入了解耦
+PPO 目标函数，将行为策略（Behavior Policy <span
+class="math inline">\(\pi_{behav}\)</span>）与近邻策略（Proximal Policy
+<span class="math inline">\(\pi_{prox}\)</span>）解耦。</p>
+<ul>
+<li><strong>概念界定</strong>：
+<ul>
+<li><strong>行为策略</strong> <span
+class="math inline">\(\pi_{behav}\)</span>：实际用于采样生成轨迹的策略（可能是过期的，甚至是跨版本拼接的）。</li>
+<li><strong>近邻策略</strong> <span
+class="math inline">\(\pi_{prox}\)</span>：近期的高质量目标策略，专门用于构建约束策略更新的
+Trust Region。</li>
+</ul></li>
+<li><strong>解耦后的目标函数公式</strong>： 在引入重要性采样修正后，异步
+PPO 的目标函数推导为：</li>
+</ul>
+<p><span class="math display">\[
+J(\theta) = \mathbb{E}_{q \sim D, a_t \sim \pi_{behav}} \left[
+\sum_{t=1}^H \frac{\pi_{prox}(a_t|s_t)}{\pi_{behav}(a_t|s_t)} \min
+\left( u_t^{prox}(\theta) \hat{A}_t, \text{clip}(u_t^{prox}(\theta),
+1-\epsilon, 1+\epsilon) \hat{A}_t \right) \right]
+\]</span> 其中近邻 Importance Ratio 为 <span
+class="math inline">\(u_t^{prox}(\theta) =
+\frac{\pi_\theta(a_t|s_t)}{\pi_{prox}(a_t|s_t)}\)</span>。 -
+<strong>为什么能解决朴素 PPO 的崩溃问题</strong>：
+在异步训练中，如果直接像朴素 PPO 那样把行为策略 <span
+class="math inline">\(\pi_{behav}\)</span> 作为 Clip
+截断中心，当前的最新策略 <span class="math inline">\(\pi_\theta\)</span>
+会被强行拉向过期的、低质量的历史老模型，导致训练大幅变慢甚至崩溃。解耦后，Clip
+截断中心被重新锚定在高质量的近邻策略 <span
+class="math inline">\(\pi_{prox}\)</span>
+附近，确保模型更新始终受控于高质量的信任区域内。</p>
+<h2 id="implementation">5. Implementation</h2>
+<ul>
+<li>AReal 系统实现：
+<ul>
+<li>generation：SGLang</li>
+<li>训练：Megatron-LM</li>
+<li>集群调度（Resource Scheduling）：SLURM</li>
+</ul></li>
+<li>CPU/GPU 计算解耦与异步协程管线
+<ul>
+<li>计算与传输解耦：将 CPU 侧的规则 Reward 计算以及 TCP 数据传输从 GPU
+主计算路径中解耦，放在独立线程中运行。</li>
+<li>流水线重叠（Pipelining）：将上一步的 Reward 计算与 TCP
+数据传输，与下一步的 Rollout 生成请求并行重叠（Overlap），使 CPU IO
+完全被 GPU 生成计算隐藏。</li>
+<li>asyncio 异步协程：在 Rollout Worker 内部使用 Python
+<code>asyncio</code> 协程并发处理多路请求，避免阻塞式等待。</li>
+</ul></li>
+</ul>
+<h2 id="experiments">6. Experiments</h2>
+<img src="/posts/2026/12/882459608/image-20261212220317317.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212220317317">
+<p><br></p>
+<ul>
+<li>AReal 在维持甚至超越同步 Baseline 最终解题准确率的前提下，AReaL
+实现了最高 2.77 倍 的端到端训练加速。</li>
+<li>在 32 至 512 张 GPU 的扩展性测试中，AReaL
+的有效训练吞吐量（Effective Training
+Throughput，token/s）展现出接近理想的线性扩展趋势，相比 verl 获得了最高
+2.5 倍 的吞吐提速。</li>
+</ul>
+<h2 id="conclusion">7. Conclusion</h2>
+<ul>
+<li>AReal
+<ul>
+<li>System：
+<ul>
+<li>Rollout Controller：总控中枢。分发 Prompt，将生成轨迹送往 Reward
+Service 并存入 Replay Buffer；广播 <code>update_weights</code> 触发
+Worker 打断与更新；执行流控约束过期度。</li>
+<li>Interruptible Rollout Worker：流式生成节点。收到打断信号后丢弃旧 KV
+Cache，用新权重重算（Recompute）已生成 Token 的 KV
+Cache，接续解码。</li>
+<li>Reward Service：独立计算标量 Reward（规则匹配/单测）。运行在
+CPU/独立线程，与 GPU 生成及训练无缝重叠（Overlap）。</li>
+<li>Trainer Worker：训练节点。集齐全局 Batch 执行 PPO
+梯度更新，存入最新权重至 Parameter Service。</li>
+</ul></li>
+<li>Algorithm：
+<ul>
+<li>Decoupled PPO Objective：解耦行为策略 <span
+class="math inline">\(\pi_{behav}\)</span> 与近邻策略 <span
+class="math inline">\(\pi_{prox}\)</span>，将 Clip
+锚定在最新策略附近，防止更新被历史策略拖累，保障打断重算轨迹的数学合法性。</li>
+<li>Staleness-Aware Training：设置最大允许过期步数 <span
+class="math inline">\(\eta\)</span>，利用判别式动态调控生成速率，优先消耗旧数据，在稳固
+PPO 收敛的同时最大化吞吐。</li>
+</ul></li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+        <a href="/tags/Reinforcement-Learning-System/">#Reinforcement Learning System</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>AReaL: A Large-Scale Asynchronous Reinforcement Learning System for Language Reasoning</div>
+      <div>https://arcsin2.cloud/posts/2026/12/882459608/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/2069725485/" title="torch cimpile paper: PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">torch cimpile paper: PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/2224188896/" title="ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation">
+                        <span class="hidden-mobile">ReaL: Efficient RLHF Training of Large Language Models with Parameter Reallocation</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

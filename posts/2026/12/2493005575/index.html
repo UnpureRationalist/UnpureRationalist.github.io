@@ -1,0 +1,1230 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/back.jpg">
+  <link rel="icon" href="/img/back.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="arcsin2">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="KTransformers: Unleashing the Full Potential of CPU&#x2F;GPU Hybrid Inference for MoE Models 发表于 SOSP 2025 代码：ktransformers 作者：    摘要  由于混合专家（MoE）模型的稀疏特性，它们特别适合在低并发场景下进行 CPU&#x2F;GPU 混合推理。这种混合方法同时利用">
+<meta property="og:type" content="article">
+<meta property="og:title" content="KTransformers: Unleashing the Full Potential of CPU GPU Hybrid Inference for MoE Models">
+<meta property="og:url" content="https://arcsin2.cloud/posts/2026/12/2493005575/index.html">
+<meta property="og:site_name" content="arcsin2 的个人博客">
+<meta property="og:description" content="KTransformers: Unleashing the Full Potential of CPU&#x2F;GPU Hybrid Inference for MoE Models 发表于 SOSP 2025 代码：ktransformers 作者：    摘要  由于混合专家（MoE）模型的稀疏特性，它们特别适合在低并发场景下进行 CPU&#x2F;GPU 混合推理。这种混合方法同时利用">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214705123.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214715774.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214727605.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214737887.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214750306.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214801937.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214816003.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214829848.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214842234.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214856399.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214905853.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214915463.png">
+<meta property="og:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214924316.png">
+<meta property="article:published_time" content="2026-12-12T13:11:44.000Z">
+<meta property="article:modified_time" content="2026-12-12T13:49:25.852Z">
+<meta property="article:author" content="arcsin2">
+<meta property="article:tag" content="CMU 11868">
+<meta property="article:tag" content="LLM System">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://arcsin2.cloud/posts/2026/12/2493005575/image-20261212214705123.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>KTransformers: Unleashing the Full Potential of CPU GPU Hybrid Inference for MoE Models - arcsin2 的个人博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"arcsin2.cloud","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>arcsin2&#39;s blog</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/links/">
+                <i class="iconfont icon-link-fill"></i>
+                <span>友链</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/en/">
+                <i class="iconfont icon-icon_English"></i>
+                <span>English</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="KTransformers: Unleashing the Full Potential of CPU GPU Hybrid Inference for MoE Models"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 21:11" pubdate>
+          2026年12月12日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          22 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">KTransformers: Unleashing the Full Potential of CPU GPU Hybrid Inference for MoE Models</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <ul>
+<li><a
+target="_blank" rel="noopener" href="https://dl.acm.org/doi/10.1145/3731569.3764843">KTransformers:
+Unleashing the Full Potential of CPU/GPU Hybrid Inference for MoE
+Models</a></li>
+<li>发表于 SOSP 2025</li>
+<li>代码：<a
+target="_blank" rel="noopener" href="https://github.com/kvcache-ai/ktransformers">ktransformers</a></li>
+<li>作者： <img src="/posts/2026/12/2493005575/image-20261212214705123.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214705123"> <br></li>
+</ul>
+<p><strong>摘要</strong></p>
+<blockquote>
+<p>由于混合专家（MoE）模型的稀疏特性，它们特别适合在低并发场景下进行
+CPU/GPU 混合推理。这种混合方法同时利用了 CPU/DRAM
+庞大且性价比高的内存容量，以及 GPU/VRAM
+的高带宽优势。然而，现有的混合推理方案依然受制于 CPU 的计算瓶颈以及
+CPU-GPU 之间的同步开销，严重限制了它们高效运行当下最先进巨型 MoE
+模型（如 671B 的 DeepSeek-V3/R1）的能力。</p>
+<p>本文提出了 KTransformers，这是一个专为各种 MoE
+模型高效异构计算而设计的高性能推理系统。KTransformers 采用了专门针对 AMX
+架构优化的算子内核，充分释放现代 CPU 的计算潜能，并引入了异步 CPU-GPU
+任务调度机制以最小化系统开销。相比现有系统，KTransformers 实现了 4.62 至
+19.74 倍的 Prefill 阶段加速，以及 1.25 至 4.09 倍的 Decode
+阶段加速。</p>
+<p>此外，我们提出了一种全新的专家延迟（Expert
+Deferral）机制，从策略层面增强了 CPU 与 GPU 计算重叠的潜力，将 CPU
+利用率从通常的 75% 以下提升至接近
+100%。在上述优化的基础之上，该机制额外带来了最高 1.45
+倍的吞吐量提升，同时在多项基准测试中，模型平均精度下降控制在 0.5%
+以内。</p>
+<p>最终构建的 KTransformers 系统，极大地降低了巨型 MoE
+模型的部署门槛，极大方便了那些重视数据安全或希望深入探究模型内部机制的本地用户。目前，该系统已在开源社区和工业界获得了广泛应用。</p>
+</blockquote>
+<h2 id="introduction">1. Introduction</h2>
+<img src="/posts/2026/12/2493005575/image-20261212214715774.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214715774">
+<p><br></p>
+<ul>
+<li>MoE 模型
+<ul>
+<li>shared expert</li>
+<li>routed expert</li>
+</ul></li>
+<li>MoE 模型本地 GPU/CPU 混合部署：
+<ul>
+<li>部署策略：
+<ul>
+<li>Attention &amp; shared expert 放在 GPU 计算。</li>
+<li>routed expert CPU 计算。</li>
+</ul></li>
+<li>问题：
+<ul>
+<li>如上图 b 所示，routed expert CPU 侧计算很慢，造成 GPU
+等待和利用率低下。</li>
+</ul></li>
+</ul></li>
+<li>已有混合部署系统低效的原因分析：
+<ul>
+<li><strong>Prefill 阶段 CPU 计算未被充分利用</strong>：Prefill
+阶段需要同时处理数千 Token，CPU 计算负担沉重。现有框架（如 PyTorch
+集成的 oneDNN 库）虽然支持 Intel AMX 矩阵扩展指令，但由于内存布局未针对
+AMX Tile 寄存器进行优化，导致缓存效率低下与带宽浪费，实际仅达到了 AMX
+理论算力峰值的 7%。</li>
+<li><strong>Decode 阶段 CPU-GPU 及跨 NUMA 协调开销巨大</strong>：Decode
+阶段逐 Token 生成，单层计算耗时极短，频繁的 CPU-GPU 同步触发了海量的
+CUDA Kernel Launch 延迟。此外，非对齐的内存访问以及多 Socket 上的跨 NUMA
+远端内存传输开销，进一步降低了系统吞吐。</li>
+</ul></li>
+<li>本文提出的解决方案：kTransformers
+<ul>
+<li><strong>算术密度感知的混合推理内核（ARI-Aware
+Kernel）</strong>：针对 Prefill 阶段的高算术密度（High-ARI）任务，设计了
+AMX Tiling 物理内存布局（分块量化、64 字节对齐），提升缓存局部性；在
+Decode 阶段的低算术密度（Low-ARI）任务中，动态自适应切换至轻量级的
+AVX-512 内核，同时采用 NUMA 感知张量并行策略避开跨 Socket
+访存惩罚。</li>
+<li><strong>异步 CPU-GPU 任务调度机制</strong>：利用 CUDA-spinning
+技术将单 Token 的完整异构 Decode 执行贯穿并封装至单个 CUDA Graph
+实例中，消除了频繁的 Host 端中断与 Kernel Launch 开销，将 Decode
+吞吐提升了最高 1.23×。</li>
+<li><strong>专家延迟机制（Expert Deferral）</strong>：分析发现标准
+Transformer 的层间严格串行依赖导致 CPU/GPU
+频繁空闲。通过将路由专家拆分为立即专家（Immediate
+Experts）和延迟专家（Deferred Experts），将延迟专家的计算推迟至后续
+Layer（如 Layer <span
+class="math inline">\(k+2\)</span>）并入残差主干，实现了 CPU 专家计算与
+GPU 下一层 Attention 计算的完全重叠。</li>
+</ul></li>
+<li>取得的效果：
+<ul>
+<li>在全精度下实现了比现有基线 4.62–19.74× 的 Prefill 加加速 和
+1.25–4.09× 的 Decode 加速。</li>
+<li>Expert Deferral：带来最高 1.45× 的额外 Decode 吞吐提升（总体 Decode
+加速达 1.66–4.90×），且在 HumanEval、MBPP、GSM8K、LiveBench
+等基准测试中的平均精度下降控制在 0.5% 以内。</li>
+</ul></li>
+</ul>
+<h2 id="background">2. Background</h2>
+<h3 id="mixture-of-experts-models">2.1 Mixture-of-Experts Models</h3>
+<img src="/posts/2026/12/2493005575/image-20261212214727605.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214727605">
+<p><br></p>
+<ul>
+<li>MoE
+<ul>
+<li>Router</li>
+<li>Shared Expert</li>
+<li>Routed Expert</li>
+</ul></li>
+<li>特性：
+<ul>
+<li>计算稀疏</li>
+<li>内存/权重存储需求大</li>
+</ul></li>
+<li>缓解内存需求方法：
+<ul>
+<li>weight offload：需要使用时加载权重到 GPU
+<ul>
+<li>问题：PCIE 带宽受限。</li>
+</ul></li>
+<li>computation offload：专家权重一直放在 DRAM 并直接使用 CPU 进行计算
+<ul>
+<li>优点：内存带宽较高，避免了 PCIE 带宽受限问题。</li>
+<li>问题：瓶颈转移到 CPU 计算吞吐较低。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="advanced-cpu-instructions">2.2 Advanced CPU Instructions</h3>
+<img src="/posts/2026/12/2493005575/image-20261212214737887.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214737887">
+<p><br></p>
+<ul>
+<li>现代高端 CPU 装备了硬件级矩阵扩展指令集（如 Intel AMX 和 ARM
+SME）。在 Intel Xeon 8452Y 处理器上，Intel AMX 的理论算力峰值达到 73.7
+TFLOPS。</li>
+<li>基于 PyTorch 和 Intel 官方的 oneDNN 库，对 DeepSeek-V3 的 MoE
+层进行了底层实测，如上图所示：
+<ul>
+<li>在算术密度较高（ARI 高，每个专家分配多个 Token）的 Prefill
+场景下，PyTorch 的 AMX 内核峰值吞吐达到 5.4 TFLOPS，明显优于 AVX-512 的
+1.8 TFLOPS。
+<ul>
+<li>实测的 5.4 TFLOPS 仅达到了 AMX 理论峰值 73.7 TFLOPS 的
+<strong>7%</strong>。</li>
+</ul></li>
+<li>低效原因：传统软件框架的物理内存布局未针对 AMX Tile
+寄存器优化，导致频繁出现 Cache
+Miss、有效内存带宽严重受限以及线程同步开销巨大。</li>
+</ul></li>
+</ul>
+<h3 id="cpu-gpucpu-coordination">2.3 CPU-GPU/CPU Coordination</h3>
+<img src="/posts/2026/12/2493005575/image-20261212214750306.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214750306">
+<p><br></p>
+<p><strong>CPU-GPU 协调</strong></p>
+<ul>
+<li>在逐 Token 生成的 Decode
+阶段，由于单层算子计算粒度极小，频繁的设备间同步引发了严重的硬件空转。</li>
+<li>DeepSeek-V3 解码过程 Profiling 结论：
+<ul>
+<li><strong>Fiddler</strong>：生成单 Token 触发 7000 次以上 CUDA Kernel
+Launch，单次平均 Launch 延迟为 16 μs，仅 Launch 开销就占据了 73% 的 GPU
+执行时间。</li>
+<li><strong>Llama.cpp</strong>：通过 C++ 底层优化与算子融合，将 Launch
+次数降至约 3000 次/Token，平均 Launch 延迟降至 5 μs，但 Launch
+开销依然占据了 GPU 21% 的时间。</li>
+</ul></li>
+<li><strong>CUDA Graph 破碎</strong>：传统框架常用 CUDA Graph 将多个 GPU
+算子融合成单一可执行图来消除 Launch 开销，但在 CPU/GPU 异构场景下，CPU
+侧的算子插入和数据同步打断了 CUDA Graph 的连续性（PyTorch
+<code>torch.compile</code> 会在 MoE 边界将 Graph 切得碎裂，Llama.cpp
+则直接禁用了 CUDA Graph）。</li>
+</ul>
+<p><strong>CPU-CPU 协调</strong></p>
+<ul>
+<li>现代多路 CPU 服务器采用非统一内存访问（NUMA）架构，跨 Socket
+访问远端 DRAM 的延迟和带宽惩罚极高。</li>
+<li>现有框架（Fiddler 和 Llama.cpp）假定内存是均匀可达的，未考虑 NUMA
+硬件拓扑。</li>
+<li>在 DeepSeek-V3 单 MoE 层的 Decode 实测中，Fiddler 在单 Socket 上耗时
+6.9 ms，而开启双 Socket 后耗时仅降至 5.8 ms，双路 CPU 仅换来 16%
+的微弱提升。</li>
+</ul>
+<h2 id="ktransformers-system">3. KTransformers System</h2>
+<h3 id="overview-of-ktransformers">3.1 Overview of KTransformers</h3>
+<img src="/posts/2026/12/2493005575/image-20261212214801937.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214801937">
+<p><br></p>
+<ul>
+<li>适配 Transformers 库接口，底层进行算子替换等优化。</li>
+<li>算子优化：
+<ul>
+<li>CPU：
+<ul>
+<li>替换 PyTorch MoE 模块实现为自定义 C++ fused-MoE
+实现，降低调度开销。</li>
+<li>替换默认 GEMM 算子为 AMX/AVX-512
+算子，利用专门指令提升计算效率。</li>
+</ul></li>
+<li>GPU：
+<ul>
+<li>将 Attention 模块替换为高性能的 FlashInfer 注意力内核。</li>
+<li>集成 Marlin 量化内核，加速 GPU 上的权重计算并压缩显存开销。</li>
+</ul></li>
+</ul></li>
+<li>异步 task 调度以降低 device 协同开销：
+<ul>
+<li>GPU 完成 Gating 路由计算后，CPU 侧控制线程异步分发专家任务，使 CPU
+专家计算与 GPU 共享专家/Attention 计算并发执行。</li>
+<li>将 Decode 阶段动态形状的 CPU/GPU 混合前向传播过程，capture 到一个
+CUDA Graph，消除了主机端频繁启动 Kernel 的开销。</li>
+</ul></li>
+</ul>
+<h3 id="unleashing-the-full-potential-of-the-cpu">3.2 Unleashing the
+Full Potential of the CPU</h3>
+<p><strong>AMX Tiling-aware Memory Layout</strong></p>
+<ul>
+<li>Intel’s Advanced Matrix Extensions (AMX)
+指令能够提供很高的计算吞吐，导致内存访问成为瓶颈。</li>
+<li>优化：
+<ul>
+<li><strong>预转换物理布局</strong>：在模型加载阶段，系统直接将专家权重预处理为与
+AMX Tile 物理结构完全匹配的子矩阵分块，消除推理过程中的转置与 Reshape
+开销。</li>
+<li><strong>64 字节 Cache Line 物理对齐</strong>：所有分块严格按照 64
+字节边界对齐，适应现代 CPU 的 Cache 预取（Prefetching）机制。</li>
+<li><strong>量化</strong>：采用分组对称线性量化（Int8/Int4）。对于 Int4
+格式，将其打包入 Int8 块中，并利用 SIMD 原语在运行时高效解包，同时将
+Scale 缩放因子独立存储以保持内存对齐。</li>
+</ul></li>
+</ul>
+<p><strong>Cache-Friendly AMX Kernels</strong></p>
+<img src="/posts/2026/12/2493005575/image-20261212214816003.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214816003">
+<p><br></p>
+<p>AMX Batch GEMM kernel 执行流程如上图所示，解释如下：</p>
+<ol type="1">
+<li><strong>垂直切分与任务分发</strong>：将专家权重矩阵垂直切分为多个任务分发给多线程，输入激活值（Input
+Activations）保持常驻在共享的 L3 Cache 中。</li>
+<li><strong>L2 Block
+切分</strong>：每个线程将分配到的专家权重水平切分为正好能装进 L2 Cache
+的 Block。</li>
+<li><strong>数据单次加载</strong>：输入激活与专家权重分别从 L3 Cache 和
+DRAM 极少重复地加载至 L2 Cache。</li>
+<li><strong>Tile 级硬件计算</strong>：在 Tile 寄存器中直接使用 AMX
+指令完成子矩阵乘法与累加，中间中间结果暂存入 L1 Cache。</li>
+<li><strong>专家协同调度</strong>：在无锁任务队列中优先协同调度针对同一个专家的计算任务，最大化共享激活值的
+Cache 复用。</li>
+</ol>
+<p><strong>Adaptive AVX-512 Kernel for Low ARI Scenarios</strong></p>
+<ul>
+<li>问题：
+<ul>
+<li>AMX 指令以 tile 为单位计算，在 decode 阶段 AMX 指令的 full tile
+为单位引入了 overhead。</li>
+</ul></li>
+<li>解决方法：
+<ul>
+<li>根据输入 tokens 数判断 ARI 决定使用 AMX 或者 AVX 指令 kernel。</li>
+<li>实现了一套与 AMX 内存布局完全兼容的轻量级 AVX-512 内核，在 ARI
+低时性能比 AMX kernel 更好。</li>
+</ul></li>
+</ul>
+<p><strong>Fused MoE Operator</strong></p>
+<ul>
+<li><strong>Operator Fusion</strong>：
+<ul>
+<li>问题：
+<ul>
+<li>MoE 层内部包含 Gate、Up 和 Down
+多个小矩阵乘法，频繁触发线程同步。</li>
+</ul></li>
+<li>Solution：
+<ul>
+<li>将不同专家的 Gate 投影合并为一个 Batch，对 Up 和 Down
+投影也独立合并，并将无数据依赖的 Gate/Up 算子进一步融合，把复杂的 MoE
+层计算压缩为两次批次执行。</li>
+</ul></li>
+</ul></li>
+<li><strong>动态任务队列（Dynamic Work Scheduling）</strong>：
+<ul>
+<li>问题：
+<ul>
+<li>Prefill 阶段专家负载不均衡。</li>
+</ul></li>
+<li>Solution：
+<ul>
+<li>将大任务细分为微小的子任务放入无锁队列，由 CPU
+工作线程动态抢占执行。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="cpu-gpucpu-coordination-1">3.3 CPU-GPU/CPU Coordination</h3>
+<p><strong>Asynchronous CPU-GPU Task Scheduling Mechanism</strong></p>
+<ul>
+<li>朴素实现：
+<ul>
+<li>GPU 完成 Route Gate 计算后需要同步，发送激活值到 CPU。</li>
+<li>CPU 完成 routed expert forward 后需要同步，结果发送到 GPU
+继续后续计算。</li>
+</ul></li>
+<li>问题：
+<ul>
+<li>每层需要两次同步，打破了 CUDA Graph 并增加了 kernel launch
+开销。</li>
+</ul></li>
+<li>解决方法：
+<ul>
+<li>利用 <code>cudaLaunchHostFunc</code> CUDA API，将 CPU
+端任务的提交（Submit）与同步（Sync）回调直接封装在当前 CUDA Stream
+内部。这样一来，GPU 可以在流内部异步触发 Host 端回调，无需打断
+Host-Device 通信，使得单 Token 的整个 Decode
+前向传播路径能够完整封装进单个 CUDA Graph 实例中。</li>
+</ul></li>
+<li>效果：
+<ul>
+<li>Decode 阶段的推理速度提升了最高 1.23 倍。</li>
+</ul></li>
+</ul>
+<p><strong>NUMA-aware Tensor Parallelism</strong></p>
+<img src="/posts/2026/12/2493005575/image-20261212214829848.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214829848">
+<p><br></p>
+<ul>
+<li>大规模服务端部署通常采用 EP。</li>
+<li>kTransformers 为了消除 NUMA socket 间负载不均衡，采用 TP。
+<ul>
+<li>把每个专家的权重矩阵（按 Linear 层的行/列）拆分并固定存储在各个 NUMA
+Socket 的本地 DRAM 中。</li>
+<li>运行时，各个 NUMA Socket 仅对其本地分片的专家权重进行本地 GEMM
+计算。</li>
+<li>计算完成后，通过轻量级的 <code>reduce-scatter</code> 原语合并各
+Socket 的局部输出。</li>
+</ul></li>
+<li>效果：
+<ul>
+<li>在双 Socket CPU 服务器上，NUMA 感知张量并行相比忽视 NUMA
+拓扑的基线方法，将 Decode 吞吐量提升了最高 1.63 倍。</li>
+</ul></li>
+</ul>
+<h2 id="cpu-gpu-overlap">4. CPU-GPU Overlap</h2>
+<h3 id="expert-deferral">4.1 Expert Deferral</h3>
+<img src="/posts/2026/12/2493005575/image-20261212214842234.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214842234">
+<p><br></p>
+<ul>
+<li>问题：
+<ul>
+<li>由于 MoE 模型计算的严格顺序依赖性，GPU/CPU 混合部署模式下，GPU
+很快完成 shared expert 计算；而 CPU 还没有完成 routed expert 计算，导致
+GPU 出现空闲和等待。</li>
+</ul></li>
+<li>Motivation：
+<ul>
+<li>现代 Transformer 凭借深度的残差连接（Residual
+Connections），对中间计算结果的短暂延迟具有天然的鲁棒性。</li>
+<li>在标准 MoE 中，Layer <span class="math inline">\(k\)</span>
+路由专家的输出本质上只是给残差主干向量添加一个微小的语义增量。如果允许将一部分专家的输出推迟
+1 个 Layer（在 Layer <span class="math inline">\(k+2\)</span>
+时）再并入残差主干，向量在表示空间中的方向微调几乎不受影响，却能彻底打断
+CPU 与 GPU 之间的串行依赖。</li>
+</ul></li>
+<li>解决方法：
+<ul>
+<li>在每个 MoE 层中，选中的路由专家被拆分为两类：
+<ul>
+<li><strong>Immediate
+Experts（立即专家）</strong>：挑选路由得分最高的前几个专家，其计算结果在当前层立刻并入残差，直接提供给
+Layer <span class="math inline">\(k+1\)</span> 的 Attention 使用。</li>
+<li><strong>Deferred
+Experts（延迟专家）</strong>：其余得分较低的专家，其计算被推迟，计算结果在
+Layer <span class="math inline">\(k+2\)</span> 的 Attention
+之前才合并进残差主干。</li>
+</ul></li>
+<li><em>为了保障模型最终输出概率分布（Logits）的准确性，在模型的最后一层（Layer</em>
+<span
+class="math inline">\(L\)</span><em>）强制禁用延迟机制，同步计算所有专家</em>。且仅在
+Decode 阶段开启。</li>
+<li>具体过程如上图 b 所示。</li>
+</ul></li>
+<li>效果：
+<ul>
+<li>提升推理吞吐的同时基本不影响正确性。</li>
+</ul></li>
+</ul>
+<h3 id="determining-the-number-of-deferred-experts">4.2 Determining the
+Number of Deferred Experts</h3>
+<img src="/posts/2026/12/2493005575/image-20261212214856399.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214856399">
+<p><br></p>
+<ul>
+<li>配置原则：
+<ul>
+<li><strong>延迟最小数量原则</strong>：只延迟<strong>刚好能让 CPU
+利用率达到 100% 的最少专家数</strong>。一旦 CPU
+利用率饱和，继续增加延迟专家不会带来任何额外吞吐收益。</li>
+<li><strong>立即专家底线原则</strong>：无论怎么延迟，每一层必须保留<strong>至少
+2 个立即专家（Immediate
+Experts）</strong>，以保障模型的行为稳定性和表示精度。</li>
+</ul></li>
+<li>上述原则核心还是：如何让 PP 流水线气泡最少。
+<ul>
+<li>GPU 计算 shared expert 耗时应该和 CPU 计算 immediate expert
+耗时相同，这样 GPU 无等待 bubble。</li>
+<li>CPU 计算 defer expert 耗时应该和 GPU 计算下一层 Attention
+耗时相同，这样 CPU 不会提前结束有 bubble。</li>
+</ul></li>
+</ul>
+<h2 id="flexible-module-injection-framework">5. Flexible Module
+Injection Framework</h2>
+<img src="/posts/2026/12/2493005575/image-20261212214905853.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214905853">
+<p><br></p>
+<ul>
+<li>给定配置文件，在模型构造时遍历 model
+tree，根据配置文件进行模式匹配，替换相应模块实现为 kTransformers
+高效实现。</li>
+</ul>
+<h2 id="evaluation">6. Evaluation</h2>
+<img src="/posts/2026/12/2493005575/image-20261212214915463.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214915463">
+<p><br> <img src="/posts/2026/12/2493005575/image-20261212214924316.png" srcset="/img/loading.gif" lazyload class="" title="image-20261212214924316"> <br></p>
+<ul>
+<li>Prefill/Decode 吞吐明显高于已有框架。</li>
+<li>其他实验略。</li>
+</ul>
+<h2 id="conclusion">7. Conclusion</h2>
+<ul>
+<li>kTransformers
+<ul>
+<li>CPU AMX/AVX-512 GEMM kernel</li>
+<li>CPU-GPU/CPU Coordinate
+<ul>
+<li>Decode Stage only one whole CUDA Graph</li>
+<li>NUMA aware TP</li>
+</ul></li>
+<li>GPU/CPU overlap by Expert Deferral</li>
+</ul></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/ML-System/" class="category-chain-item">ML System</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/CMU-11868/">#CMU 11868</a>
+      
+        <a href="/tags/LLM-System/">#LLM System</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>KTransformers: Unleashing the Full Potential of CPU GPU Hybrid Inference for MoE Models</div>
+      <div>https://arcsin2.cloud/posts/2026/12/2493005575/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>arcsin2</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="NC - 非商业性使用">
+                    <i class="iconfont icon-nc"></i>
+                  </span>
+                </a>
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="SA - 相同方式共享">
+                    <i class="iconfont icon-sa"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/posts/2026/12/1653520465/" title="CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/posts/2026/12/4177574759/" title="Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving">
+                        <span class="hidden-mobile">Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+  
+</div>
+
+  
+  
+    <!-- 备案信息 ICP for China -->
+    <div class="beian">
+  <span>
+    <a href="http://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">
+      苏ICP备2021026429号-1
+    </a>
+  </span>
+  
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            loader : {
+              load: ['ui/lazy']
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
